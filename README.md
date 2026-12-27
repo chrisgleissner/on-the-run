@@ -3,6 +3,7 @@
 **A two-player chase for the Commodore 64. Written in 1991, picked up again in 2026.**
 
 [![build](https://github.com/chrisgleissner/on-the-run/actions/workflows/build.yml/badge.svg)](https://github.com/chrisgleissner/on-the-run/actions/workflows/build.yml)
+[![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE)
 
 Two serpents, two halves of the screen, one hunt. One player is the hunter, the other the prey. Get close enough for long enough and the prey is caught: now the hunter has to run.
 
@@ -123,6 +124,8 @@ The scripts in [`tests/`](tests) run in VICE through [C64 Bridge](https://github
 
 [`tools/record.py`](tools/record.py) records the video, frame by frame.
 
-## Licence notes
+## Licence
 
-The unpacker in [`shared/boot.asm`](shared/boot.asm) is part of ZX02 by DMSC, [MIT licence](shared/ZX02-LICENSE.txt).
+On the Run is free software under the [GNU General Public License, version 3](LICENSE). Copyright (c) 1991-2026 Christian Gleissner.
+
+The unpacker in [`shared/boot.asm`](shared/boot.asm) is part of ZX02 by DMSC and has the [MIT licence](shared/ZX02-LICENSE.txt).
