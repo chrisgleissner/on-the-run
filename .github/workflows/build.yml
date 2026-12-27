@@ -1,0 +1,39 @@
+name: build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ZX02_COMMIT: 7ffa0e782c9f5718a8d77ba021c6babc78c7fe19
+      SIDWAVE_VERSION: 0.15.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install the assembler, the packer and the music compiler
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq 64tass
+          npm install -g "sidwave@$SIDWAVE_VERSION"
+          git clone -q https://github.com/dmsc/zx02.git "$RUNNER_TEMP/zx02"
+          git -C "$RUNNER_TEMP/zx02" checkout -q "$ZX02_COMMIT"
+          make -C "$RUNNER_TEMP/zx02"
+          echo "ZX02=$RUNNER_TEMP/zx02/build/zx02" >> "$GITHUB_ENV"
+          64tass --version
+      - name: Build both editions and check their size limits
+        run: ./build.sh
+      - name: Checksums
+        run: sha256sum build/*.prg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: on-the-run
+          path: build/*.prg
+          if-no-files-found: error
