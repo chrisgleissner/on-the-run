@@ -1,17 +1,14 @@
 ; ON THE RUN
 ; Two serpents, two halves of the screen, one hunt. (c) 1991-2026 C. Gleissner
-; 64tass. EXT = 0: 2 KB edition, EXT = 1: extended edition.
-        .weak
-EXT     = 0
-        .endweak
+; 64tass.
         .cpu "6502"
         .enc "caps"             ; screen codes
         .cdef " ?",$20
         .cdef "@Z",0
 
 GRID    = $1e                   ; two characters, one for each half
-GOLD    = EXT ? $1b : $5a       ; diamond
-MINE    = EXT ? $1c : $56       ; cross
+GOLD    = $5a       ; diamond
+MINE    = $56       ; cross
 SCREEN  = $0400
 CHARS   = $0800
 XMIN    = 12                    ; positions: x in steps of 2 pixels
@@ -40,7 +37,7 @@ grace   .fill 1
 tick    .fill 1
 d0      .fill 1                 ; distance between the heads
 pfrac   .fill 1
-ITEMS   = EXT ? 6 : 2           ; even: gold, odd: mine
+ITEMS   = 2           ; even: gold, odd: mine
 ix      .fill ITEMS
 iy      .fill ITEMS
 tx      .fill 1
@@ -58,23 +55,6 @@ bf      .fill 1
 sf      .fill 1
 sd      .fill 1
 sl      .fill 1
-.if EXT
-stage   .fill 1                 ; 0-4
-secs    .fill 1                 ; seconds in this stage
-wr      .fill 1                 ; shock wave: radius, centre
-wx      .fill 1
-wy      .fill 1
-wl      .fill 1                 ; its left and right end
-we      .fill 1
-was     .fill 2                 ; energy one frame ago
-think   .fill 2                 ; computer: frames until the next decision, target
-aimx    .fill 2
-aimy    .fill 2
-hunger  .fill 1                 ; makes a hunter without success faster
-mode    .fill 1                 ; menu: 0 easy, 1 medium, 2 hard, 3 two players
-held    .fill 1
-song    .fill 1
-.endif
 p1      .fill 2
 p2      .fill 2
 hx      .fill 2
@@ -82,11 +62,7 @@ hy      .fill 2
 buf     .fill 40                ; per half: 16 positions, msb, pointer, 2 colours
 
         * = $2000
-.if EXT
-sprites .binary "../build/sprites-ext.bin"
-.else
-sprites .binary "../build/sprites.bin"
-.endif
+sprites .binary "../build/sprites-2k.bin"
 
 start   sei
         jsr $e544               ; clear; also fills the line table at $d9
@@ -132,9 +108,6 @@ start   sei
         sta $d800+24*40,x
         dex
         bpl -
-.if EXT
-        jsr setup
-.endif
         ldy #0                  ; title, with a demonstration
         ldx #1
         stx cpu
@@ -145,9 +118,6 @@ start   sei
 main    ldx #20
         lda #147
         jsr zone                ; lower half
-.if EXT
-        jsr sidwave_play
-.endif
         ldx #0
         lda #243
         jsr zone                ; upper half
@@ -161,33 +131,19 @@ main    ldx #20
         dec wait
         bne ready
 +
-.if EXT
-        jsr menu
-        beq begin
-.else
         ldx #1
 -       lda $dc00,x
         and #$10
         beq begin
         dex
         bpl -
-.endif
 ready   lda state
         bne main
         beq play
 begin
-.if EXT
-        ldx #1                  ; easy, medium, hard: against the computer
-        lda mode
-        cmp #3
-        bne +
-        dex
-+       stx cpu+1
-.else
         txa                     ; port 2: against the computer, port 1: two players
         eor #1
         sta cpu+1
-.endif
         ldx #0
         stx cpu
         ldy #1
@@ -204,30 +160,17 @@ play    ldx #1
         jsr paint
         jsr clock
         jsr points
-.if EXT
-        jsr effects
-        jmp main
-.else
         jsr sound
         jmp main
-.endif
 
 ; ---------------------------------------------------------------- new game
 newgame sty state
-        ldx #hy-hunter-1        ; clear all game variables except cpu
+        ldx #hy-hunter          ; clear all game variables except cpu
 -       lda #0
         cpx #cpu-hunter
         beq +
         cpx #cpu-hunter+1
         beq +
-.if EXT
-        cpx #mode-hunter
-        beq +
-        cpx #held-hunter
-        beq +
-        cpx #song-hunter
-        beq +
-.endif
         sta hunter,x
 +       dex
         bpl -
@@ -281,27 +224,14 @@ _n      dex
         sta (hy),y
         iny
         bne -
-.if !EXT
         jsr place
-.endif
         dex
         bpl --
-.if EXT
-        jmp dress
-.else
         rts
-.endif
 
 ; ---------------------------------------------------------------- one half on the screen
 ; >= and not =: with 8 sprites on it, line 147 leaves too few cycles to be seen for sure
 zone
-.if EXT
-        cmp #243
-        bne +
-        bit $d011               ; a long pass may end below the picture
-        bmi _go
-+
-.endif
         cmp $d012
         beq _go
         bcs zone
@@ -327,13 +257,7 @@ player  lda grace               ; after a catch the new hunter has to wait
         cpx hunter
         beq pout
 +       lda cpu,x
-.if EXT
-        beq _hand
-        jmp aim
-_hand
-.else
         bne ai
-.endif
         lda $dc00,x
 go      sta joy
         and #$10
@@ -351,21 +275,9 @@ _rest   lda frame
         bcs _norm
         inc en,x
 _norm
-.if EXT
-        lda speed
-        cpx hunter
-        bne +
-        clc
-        adc hunger
-        bcc +
-        lda #$ff
-+       clc
-        adc acc,x
-.else
         lda acc,x
         clc
         adc speed
-.endif
         sta acc,x
         bcs step
 pout    rts
@@ -393,15 +305,6 @@ _l      lsr u
 _n      iny
         cpy #4
         bne _l
-.if EXT
-        lda joy                 ; diagonal heads
-        and #$0f
-        tay
-        lda heads,y
-        bmi +
-        sta hd,x
-+
-.endif
         lda joy
         and #$0f
         cmp #$0f
@@ -423,7 +326,6 @@ path    txa
         rts
 
 ; the computer: hunts, runs to the far corner, or collects gold
-.if !EXT
 ai      lda frame
         and #3
         beq pout
@@ -482,7 +384,6 @@ _go     lda frame               ; sprints now and then
         bcc +
         and #$ef
 +       jmp go
-.endif
 
 ; ---------------------------------------------------------------- sprite data of half X
 build   jsr path
@@ -529,9 +430,6 @@ _l      sty joy
         lda col2,x
         sta buf+19,y
         ldx u
-.if EXT
-        jmp weave
-.else
         ; the grid moves against the player
         lda px,x
         and #7
@@ -557,7 +455,6 @@ _s      sta CHARS+GRID*8,y
         and #7
         bne -
         rts
-.endif
 
 ; ---------------------------------------------------------------- distance of player X to tx, ty
 dst     lda px,x
@@ -638,20 +535,9 @@ hunt    lda grace
         sta grace
         lda #0
         sta heat
-.if EXT
-        sta hunger
-        sta think
-        sta think+1
-.endif
-.if EXT
-        lda #sidwave_fx_caught
-        jsr sfx
-        jmp burst
-.else
         ldy #$ff
         lda #22
         bne sfx
-.endif
 _far    lda heat
         beq _out
         lda frame
@@ -665,26 +551,14 @@ reward  clc
         sta pend,x
         rts
 
-.if EXT
-sfx     stx t                   ; A = effect of the music player
-        ldy #$ff
-        jsr sidwave_sfx
-        ldx t
-        rts
-.else
 sfx     sta sf
         sty sd
         lda #12
         sta sl
         rts
-.endif
 
 ; ---------------------------------------------------------------- gold and mines
 items
-.if EXT
-        lda state
-        beq _none
-.endif
         ldy #ITEMS-1
 _i      lda ix,y
         sta tx
@@ -696,31 +570,16 @@ _p      jsr dst
         bcs _n
         tya
         pha
-.if EXT
-        lsr
-        bcc _gold
-        lda #5
-        sta loss,x
-        lda #0                  ; and the sprint is gone
-        sta en,x
-        lda #sidwave_fx_mine
-        bne +
-.else
         beq _gold
         lda #5
         sta loss,x
         ldy #$ff
         lda #14
         bne +
-.endif
 _gold   lda #5
         jsr reward
-.if EXT
-        lda #sidwave_fx_gold
-.else
         ldy #1
         lda #10
-.endif
 +       jsr sfx
         pla
         tax
@@ -861,22 +720,11 @@ _z      stx cnt
         dex
         bpl _z
         rts
-.if EXT
-_row    stx cnt
-        ldx stage
-        lda huntc,x
-        cpy hunter
-        beq +
-        lda preyc,x
-+       sta t
-        ldx cnt
-.else
 _row    lda gridc
         cpy hunter
         beq +
         lda gridc+1
 +       sta t
-.endif
         tya
         pha
         ldy #39
@@ -939,15 +787,9 @@ _e      lda en,x
         dec tick
         bne _out
         lda #50
-.if EXT
-        ldy $02a6               ; PAL or NTSC
-        bne +
-        lda #60
-+       sta tick
-        jsr second
-.else
         sta tick
-.endif
+        lda state               ; the title has no clock
+        beq _out
         inc speed
         lda hunter
         eor #1
@@ -957,22 +799,24 @@ _e      lda en,x
         dec $0500+7,x
         lda $0500+7,x
         cmp #"0"
-        bcs _out
+        bcs +
         lda #"9"
         sta $0500+7,x
         dec $0500+6,x
-        lda $0500+6,x
++       lda $0500+6,x
+        ora $0500+7,x
         cmp #"0"
-        bcs _out
-        ldy state               ; time is up
-        beq _demo
+        bne _out
+        lda #30                 ; time is up: pay all open points
+        sta cnt
+-       jsr points
+        dec cnt
+        bne -
+        ldy state
         iny
         sty state
         lda #100
         sta wait
-.if EXT
-        jsr finish
-.endif
         ldx #80
         jsr msg
         ldx #0
@@ -991,13 +835,8 @@ _e      lda en,x
         bpl -
         rts
 +       bcs _out
-.if EXT
-        jsr second2
-.else
         inc SCREEN+12*40+10
-.endif
 _out    rts
-_demo   jmp newgame
 
 msg     ldy #0
 -       lda texts,x
@@ -1056,7 +895,6 @@ _n      dex
         bpl _p
         rts
 
-.if !EXT
 ; ---------------------------------------------------------------- sound: a low heartbeat and soft effects
 sound   lda bf
         cmp #5
@@ -1090,7 +928,6 @@ _fx     ldx #$40
         sta $d408
 +       stx $d40b
         rts
-.endif
 
 ; ---------------------------------------------------------------- data
 vic     .fill 17,0
@@ -1100,7 +937,7 @@ sid     .byte 0,0,0,0,$10,$09,0
         .byte 0,0,0,8,$40,$0a,0
         .byte 0,0,0,0,0,0,0
         .byte 0,$38,$03,$1f
-BODY    = $84+EXT*4
+BODY    = $84
 bodies  .byte BODY,BODY,BODY,BODY,BODY+1,BODY+1,BODY+2
 limit   .byte YMIN,YMAX,XMIN,XMAX
 delta   .byte $ff,1,$ff,1
@@ -1112,24 +949,14 @@ col1    .byte 2,2,14,14
 col2    .byte 10,10,3,3
 gridc   .byte 9,6
 glowc   .byte 2,2,14
-.if EXT
-chr     .byte GOLD,MINE,GOLD,MINE,GOLD,MINE
-icol    .byte 7,5,7,5,7,5
-.else
 chr     .byte GOLD,MINE
 icol    .byte 7,5
-.endif
 scorelo .byte <(SCREEN+10),<(SCREEN+970)
 scorehi .byte >(SCREEN+10),>(SCREEN+970)
 barlo   .byte $1e,$de
 barhi   .byte $d8,$db
-.if EXT
-texts   .text "  UP/DOWN: CHOOSE        FIRE: START    "
-        .text " TIME 90  S1  CAUGHT  "
-.else
 texts   .text " ON THE RUN 1991-2026   JOY2:1P JOY1:2P "
         .text " TIME 90      CAUGHT  "
-.endif
         .fill 16,$a0
         .fill 2,$20
         .text "   PLAYER 1 WINS    -    PRESS FIRE     "
@@ -1140,7 +967,4 @@ row0    .text " PLAYER 1 000        SPRINT   "
 row24   .text " PLAYER 2 000        SPRINT   "
         .fill 8,$a0
         .fill 2,$20
-.if EXT
-        .include "extended.asm"
-.endif
 end

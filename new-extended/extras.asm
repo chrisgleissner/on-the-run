@@ -156,7 +156,7 @@ _r      lda #12
 +       sta t
         lda chlo,x
         sta p2
-        lda #$da
+        lda chhi,x
         sta p2+1
         ldy #15
         lda t
@@ -171,7 +171,8 @@ _r      lda #12
 aim     ldy mode
         lda frame
         and pause,y
-        bne +
+        cmp skips,y
+        bcs +
         rts
 +       lda think,x
         beq _new
@@ -246,13 +247,17 @@ _go     ldy #$ff
         lda #$fd
 +       and joy
         sta joy
-_sprint lda frame               ; now and then
+_sprint lda mode                ; now and then, never on easy
+        beq +
+        lda frame
         and #$60
         cmp #$60
-        lda joy
         bcc +
+        lda joy
         and #$ef
-+       jmp go
+        jmp go
++       lda joy
+        jmp go
 
 ; ---------------------------------------------------------------- once a second
 second  lda state
@@ -519,10 +524,12 @@ patterns .byte $ff,$01,$01,$01,$01,$01,$01,$01
         .byte $ff,$01,$01,$01,$ff,$10,$10,$10
         .byte $81,$42,$24,$18,$18,$24,$42,$81
         .byte $18,$3c,$66,$c3,$81,$00,$00,$00
-pause   .byte 3,3,15,15         ; the easier, the more often it hesitates
+pause   .byte 7,3,15,15         ; the easier, the more often it hesitates:
+skips   .byte 3,1,1,1           ; easy 3 of 8 frames, medium 1 of 4, hard 1 of 16
 lazy    .byte 44,20,8,8         ; frames between decisions
 huntc   .byte 9,2,9,2,8
 preyc   .byte 6,6,11,6,14
+chhi    .byte $da,$da,$da,$db
 chlo    .byte <($d800+16*40+13),<($d800+17*40+13),<($d800+18*40+13),<($d800+19*40+13)
 shine   .byte 6,6,14,14,3,3,1,1,3,3,14,14,6,6,4,4
 roles   .text "HUNTERPREY  "

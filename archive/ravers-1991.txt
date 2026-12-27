@@ -1,0 +1,1242 @@
+
+          R  A@ V  E  R  S
+         R  A  V  E  R  S   !!!!
+        R  A  V  E  R  S
+
+ SPRITE - IRQ - ROUTINE ZUM VERWALTEN
+  UND POSITIONIEREN VON 16 SPRITES
+
+      BEGONNEN AM 5.MAI '91
+          (C)91 BY GREEZ
+
+
+.setpc $c000
+
++rashi  =$d011 ;raster-register hi
++raslo  =$d012 ;                lo
++irr    =$d019 ;irq request register
++imr    =irr+1 ;irq mas register
++border =$d020 ;rahmen und
++pic    =$d021 ;bildschirm
++irqold =$ea31 ;alter sytem-irq
++irqend =$ea81 ;end of irq
++freqhi =$d401 ;hifrequenz des sid
++loudness=$d418 ;lautstaerke !
++zgr0   =$02   ;fuer sprite sub-routs !
++joy    =$91   ;nach abfrage -> wert
++zgr1   =$96   ;fuer koo-set !
++zgr2   =$97   ;fuer ras1 oder ras2 !
+
++stage  =$9b   ;spielstufe (1-5)
++player =$9e   ;player one or two
++time1  =$9f   ;zeit-1.ziffer(3-0)
++time2  =$a0   ;     2.ziffer(9-0)
++timelow=$a4   ;low-zeit (von 20-00)
++stel1  =$05f5    ;die 2 stellen
++stel2  =stel1+1 ;der time !
+
++pnt1lo =$7c
++pnt1hi =$7d   ;punkte player 1 und 2
++pnt2lo =$80
++pnt2hi =$81
++hi1lo  =$7e
++hi1hi  =$7f
++hi2lo  =$82   ;hiscores player 1 und 2
++hi2hi  =$83
+
++dislo  =$84   ;abstand der
++dishi  =$85   ;beiden kopf-sprites
++port   =$86   ;joy von pl1 (0=1,1=2 !)
++rechen1=$87   ;rechn.-zwisch.speicher1
++rechen2=$88   ;                      2
++rechen3=$89   ;                      3
++rechen4=$8a   ;                      4
++celle1 =$a5
++celle2 =$a6   ;zwischen-speicher
++celle3 =$a7
++bt1    =$a8   ;zw-speicher fuer player-
++bt2    =$a9   ;changing
++cely   =$fb
++celxlo =$fc   ;zwischen-speicher fuer
++celxhi =$fd   ;pos.von ext.sprite
++zeiger1=$fe   ;in welche richtung ?
++char   =$d000
++spr0   =$d000
++spr1   =$d002
++spr2   =$d004 ;sprite
++spr3   =$d006 ;x-koordinaten
++spr4   =$d008 ;fuer
++spr5   =$d00a ;alle sprites
++spr6   =$d00c
++spr7   =$d00e
++sprhi  =$d010 ;ueberlauf der x-koo.
++tab1   =$c800 ;tabelle 1 (fuer sprites)
++tab2   =$c900 ;tabelle 2 (same as up)
++random =$d41b ;rauschgenerator !
+
++chrout =$ffd2 ;char ausgeben
++intout =$bdcd ;integer-wert ausgeben
++setpos =$fff0 ;cursor setzen
++strout =$ab1e ;ac=lo/y=hi !!
++picinit=$e5a0 ;vicregs loeschen usw.
++clrhome=$e544 ;pic loeschen
++intout =$bdcd ;integer-zahl ausgeben
+
+
+
+
+
+          HAUPTPROGRAMM !!!!
+
+
+      .begin
++masprg   lda #00       ;einsprung beim
+          ldx #07       ;1. aufruf,
+-lp       sta pnt1lo,x  ;deshalb alle
+          dex           ;punkte loeschen
+          bpl lp
+
++masteprg sei           ;hier bei nmi !
+          ;ton vorbereiten
+          lda #$f0     ;endlos
+          sta $d406    ;release
+          sta $d40d
+          sta $d418
+          lda #$21       ;welle !
+          sta $d404      ;(rechteck)
+          lda #01      ;niedriger
+          sta $d408              ton !
+          ldy #<masteprg
+          ldx #>masteprg
+          sty $0318   ;nmi auf masterprg
+          stx $0319   ;verstellen
+          jsr picinit ;pic loeschen
+      .end
+
+      .begin
+          jsr clrhome
++initmas  lda #00
+          ldx #03       ;nur die punkte
+-lp       sta pnt1lo,x  ;clearen !
+          dex
+          bpl lp
+          ldx #00
+          stx player  ;player=1 !
+          stx freqhi-1 ;lofreq loeschen
+          inx
+          stx stage   ;stage 1
+
++zeigtitel ldx #00     ;von 00
+          stx $d015   ;sprites aus
+          stx border  ;alles
+          stx pic     ;auf black
+          ldy #21     ;bis 21
+          jsr showpic ;titelbild !!
+
+          ;evtl. berichtigen
+          ldx player
+          beq jumpwei ;falls ohnehin 1 !
+          inc $07b2   ;sonst 2 !
+
++jumpwei  jsr waitmove ;auf joy warten
+
+          jsr showgame ;game-pic bauen!
+
+          jmp setplr  ;player bericht.
+      .end            ;und los gehts !
+
+
+
+          FIRST IRQ !!!!!
+
+
++irqinit  sei        ;irq sperren
+          lda #<irqnew
+          ldx #>irqnew
+          sta $0314    ;neuer irq
+          stx $0315
+          lda #$81
+          sta imr
+          lda #$c0  ;irq auf unteren
+          sta raslo ;rand stellen(c0)
+          lda rashi
+          and #$7f
+          sta rashi
+
+          SPRITES VORBEREITEN
+      .begin
+          lda #$80  ;zeiger auf $80
+          sta 2040  ;   (fuer fuehrer)
+          lda #$81  ;und 81(fuer begl.)
+          ldx #7
+-l1       sta 2040,x ;richten !!
+          dex
+          bne l1
+
+          lda #$ff  ;sprites ein
+          sta $d015
+          sta $d01c ;multicolor !!
+          lda #15
+          ldx #06
+-l9       sta $d027,x ;sprites nr.1-6
+          dex       ;auf hellgrau
+          bne l9    ;stellen !!
+       .end
+          SPRITE-SPEICHER 1+2 BELEGEN
+          ldx #00   ;groesse des memor.
+
+          stx zgr2  ;auf 1.irq stellen
+
++fill1    lda #140  ;x-koordinate !
+          sta tab1,x
+          lda #200
+          sta tab2,x
+          inx
+          lda #92   ;y-koordinate
+          sta tab1,x
+          lda #188
+          sta tab2,x
+          inx
+          lda #00   ;x-ueberlauf
+          sta tab1,x
+          sta tab2,x
+          inx
+          cpx #93   ;groesse=93  bytes
+          bcc fill1 ;(15bytes*7sprites)
+                    ;(abstand=5pixels)
+
+          POS FUER EXTSPRITE HOLEN
+          jsr extsprite
+
+          cli     ;freigabe !!
+
+          DAUERNDE AUSGABE DES SCORES !
+      .begin
+
+          ;distance ausgeben
++showscore
+-during   lda #158     ;auf gelb !
+          jsr chrout
+          clc
+          ldy #34      ;xpos
+          ldx #12      ;ypos
+          jsr setpos
+          lda dishi    ;ueberlauf ?
+          bne ueber    ;falls ja !
+          ldx dislo    ;distance laden
+          jsr intout   ;und ausgeben
+          jmp raus
+
+
+-ueber    lda #33      ;bei ueberlauf
+          jsr chrout   ;ein '!' raus !
+          jsr chrout
+-raus     ldx #02
+          jsr spaces
+
+          ;score ausgeben (player2)
+          lda #05
+          jsr chrout   ;score=weiss !
+          clc
+          ldy #14
+          ldx #24      ;cursor setzen
+          jsr setpos
+          ldx pnt2lo
+          lda pnt2hi   ;score laden
+          jsr intout   ;und raus !
+          ldx #04
+          jsr spaces   ;4 spaces
+          ;hiscore von player 2
+          ldy #31
+          ldx #24
+          clc
+          jsr setpos
+          ldx hi2lo  ;hiscore pl2
+          lda hi2hi
+          jsr intout
+          jmp showscore ;und again
+
+-spaces   ;spaces ausgeben (im xreg)
+          lda #32      ;spaces
+-lp3      jsr chrout   ;ausgeben
+          dex
+          bne lp3      ;schon fertig
+-aende    rts          ;dann ende !
+      .end
+
+
+
+
+      IRQ - HAUPT - CODING !!!!!
+
+
+          IRQ VOM VIC ?
++irqnew   lda irr
+          sta irr
+          bmi rasirq   ;falls vom vic !
+          lda $dc0d
+          cli
+          jmp $ea81   ;sonst zum system
+
+          RASTER-IRQ-ROUT 1 ODER 2 ??
++rasirq   lda zgr2
+          beq rasirq1 ;1te ras-rout
+          jmp rasirq2 ;2te ras-rout
+
+
++rasirq1  SPRITE-SPEICHER SCROLLEN
+
+          inc zgr2  ;auf 2te rout setzen
+
+          ldy #03   ;(am anfang der tab
++l3       ldx #92    ;werden 3bytes
++l4       lda tab1-1,x ;frei !!!)
+          sta tab1,x ;speicher
+          lda tab2-1,x   ;verschieben
+          sta tab2,x
+          dex
+          bne l4  ;um 1 byte
+          dey     ;3mal scrollen
+          bne l3  ;insgesamt also 3bytes
+          SPRITE-WERTE RICHTIG STELLEN
+          (FUER DAS 1. SPRITE !
+       .begin
+          ldx #05
+-l5       lda tab1,x
+          sta tab1-3,x
+          lda tab2,x
+          sta tab2-3,x
+          dex
+          bne l5
+      .end
+
+          SPRITE-COLOURS SETZEN
++col1     ldx #10    ;hellrot !
+          stx $d025  ;color0
+          ldx #01
+          stx $d026  ;color1 =weiss !
+          dex
+          stx $d027  ;color2=schwarz  !
+
+          JOYSTICK 1+2 ABFRAGEN
+          ;port 1
+       .begin
++joy1     lda $dc00 ;joy nr.2 abfragen
+          ldx #00   ;zeiger 1 auf port1
+          stx zgr0  ;(fuer unterrouts)
+          stx zgr1  ;fuer kooset
+
+-einsp    sta joy   ;joy sichern
+          ror       ;um 1 bit scrollen
+          bcs w0
+          jsr up
+-w0       ror       ;die einzelnen
+          bcs w1
+          jsr down  ;richtungen
+-w1       ror
+          bcs w2    ;werden abgefragt
+          jsr left
+-w2       ror
+          bcs w3
+          jsr right
+-w3       ror
+          bcs ende  ;kein bit gesetzt
+          jsr fire
+
+          ;port 2
+-ende     ldx zgr0
+          bne tabset ;falls schon 2.mal
+          inc zgr0  ;sonst erhoehen !
+
+          lda zeiger1 ;kollision ?
+          bne tabset ;falls ja !
+
++joy2     lda $dc01 ;joy nr.1 abfragen
+          jmp einsp
+      .end
+
+          TABELLENZEIGER BERICHTIGEN
+      .begin
+          ERST TAB 1 SETZEN !!
+
++tabset   ldx #$de   ;code fuer dec,x
+          ldy #$ce   ;code fuer dec(abs)
+          stx b10
+          sty b11    ;und setzen !
+
++again    ldx #02
++b10      dec b1,x  ;decrem (c5->c4)
+          txa
+          clc       ;um 6 erhoehen
+          adc #06   ;(auf nexte tab !)
+          tax
+          cpx #39   ;schon fertig ?
+          bcc b10   ;falls noch nicht !
++b11      dec b9+2  ;last tab - zeiger !
+      .end
+          ldx zgr1
+          bne irqset ;ende,falls 2mal !
+
+          KOORDINATEN SETZEN
+          jsr kooset ;und sprites setzen
+
+          inc zgr1   ;sonst increment
+          ldx #$fe   ;code fuer inc,x
+          ldy #$ee   ;code fuer inc(abs)
+          stx b10
+          sty b11    ;und setzen !
+          bne again ;unbedingt again !
+
+          NEUEN IRQ ZUM EINSCHALTEN DER
+          ZWEITEN 8 SPRITES FESTLEGEN
+
++irqset   lda #145  ;neuer vic-irq !!
+          sta $d012   (145 !)
+
+          ENTFERNUNG DER BEIDEN
+          FUEHRER ERMITTELN;(dislo=wert)
+         ;(falls dishi=1 -> dis too big)
++jumpget  jsr getdis  ;distance holen
+
+          SCORE+TON BERECHNEN
+          jsr setpnt  ;score berechnen!
+
+          ENDE DES RASTERIRQ'S
+          jmp irqend  ;endeeeeeeeee !!!
+
+
+      SUB-ROUTS FUER SPRITE-MOVEMENT
+
+          UP UP UP UP UP
+       .begin
+
++up       ldx zgr0  ;sprite 1 oder 2 ?
+          bne s2    ;falls=1 dann spr2!
+        ;sprite nr 1
+          ldx tab1+1 ;ykoo.spr1 laden
+          ldy #58    ;oben = zeile 58
+          bne s4     ;unbedingt !!!
+        ;sprite nr 2
+-s2       ldx tab2+1 ;ykoo.spr2 laden
+          ldy #154   ;oben = zeile 154
+-s4       dex       ;um 1 eniedrigen
+          sty byte1+1 ;und speichern
++byte1    cpx #00   ;oberer rand ?
+          bcs wei1   ;falls nein weiter
+          inx       ;und wieder increm !
+-wei1     ldy zgr0
+          bne s3
+        ;sprite nr 1
+          stx tab1+1 ;sonst speichern
+          rts
+        ;sprite nr 2
+-s3       stx tab2+1 ;und speichern
+-movend   rts        ;und ende
+       .end
+          DOWN DOWN DOWN DOWN
+       .begin
++down     ldx zgr0 ;sprite 1 oder 2 ?
+          bne s2    ;falls=1 dann spr2!
+        ;sprite nr 1
+          ldx tab1+1 ;ykoo.spr1 laden
+          ldy #125   ;unten = zeile 125
+          bne s4     ;unbedingt !!!
+        ;sprite nr 2
+-s2       ldx tab2+1 ;ykoo.spr2 laden
+          ldy #221   ;unten = zeile 221
+-s4       inx       ;um 1 erhoehen
+          sty byte2+1
++byte2    cpx #00    ;unterer rand ?
+          bcc wei1   ;falls nein weiter
+          dex        ;sonst wieder dec!
+-wei1     ldy zgr0
+          bne s3
+        ;sprite nr 1
+          stx tab1+1 ;sonst speichern
+          rts
+        ;sprite nr 2
+-s3       stx tab2+1 ;und speichern
+-movend   rts        ;und ende
+       .end
+
+
+          LEFT LEFT LEFT
+       .begin
+
++left     ldx zgr0 ;sprite 1 oder 2 ?
+          bne s2    ;falls=1 dann spr2!
+        ;sprite nr 1
+          ldx tab1   ;xkoo.spr1 laden
+          ldy tab1+2 ;hi-byte
+          jmp s4     ;unbedingt !!!
+        ;sprite nr 2
+-s2       ldx tab2   ;xkoo.spr2 laden
+          ldy tab2+2 ;hi-byte
+-s4       dex       ;um 1 erniedrigen
+          cpx #23   ;linker  rand ?
+          bcs hibyt ;falls groesser !
+          cpy #1    ;hibyte not set ?
+          beq hibyt ;sonst weiter !!
+          inx       ;wieder berichtigen
+-hibyt    ldy zgr0
+          bne s3
+        ;sprite nr 1
+          stx tab1   ;sonst speichern
+          cpx #$ff   ;unterlauf ??
+          bne movend ;kein un£erlauf !
+          dec tab1+2 ;sonst hi-byte set
+          rts
+        ;sprite nr 2
+-s3       stx tab2   ;und speichern
+          cpx #$ff   ;unterlauf ??
+          bne movend ;kein unterlauf !
+          dec tab2+2 ;sonst hi-byte set
+-movend   rts        ;und ende
+       .end
+
+          RIGHT RIGHT RIGHT
+       .begin
+
++right    ldx zgr0 ;sprite 1 oder 2 ?
+          bne s2    ;falls=1 dann spr2!
+        ;sprite nr 1
+          ldx tab1   ;xkoo.spr1 laden
+          ldy tab1+2 ;x-hikoo nach yreg
+          jmp s4     ;unbedingt !!!
+        ;sprite nr 2
+-s2       ldx tab2   ;xkoo.spr2 laden
+          ldy tab2+2 ;x-hikoo nach yreg
+-s4       inx       ;um 1 erhoehen
+          php       ;status sichern !!
+          cpx #65   ;rechter rand ?
+          bcc hibyt ;falls kleiner !!
+          cpy #1    ;falls h-byte setted
+          bne hibyt ;ende !!
+          dex       ;wieder berichtigen
+-hibyt    ldy zgr0
+          bne s3
+        ;sprite nr 1
+          stx tab1   ;sonst speichern
+          plp        ;status holen
+          bne movend ;kein ueberlauf !
+          ldx #01
+          stx tab1+2 ;sonst hi-byte set
+          rts
+        ;sprite nr 2
+-s3       stx tab2   ;und speichern
+          plp        ;status holen
+          bne movend ;kein ueberlauf !
+          ldx #01
+          stx tab2+2 ;sonst hi-byte set
+-movend   rts        ;und ende
+       .end
+
+          FIRE FIRE FIRE
+       .begin
+
++fire     lda joy   ;joywert wieder hol.
+          ;
+          ror       ;und in carry
+          bcs unten ;falls nichtoben!
+          jsr up    ;1-mal y-koo dec
+          ;
+-unten    ror       ;in carry !
+          bcs links
+          jsr down  ;1-mal y-koo inc
+          ;
+-links    ror
+          bcs rechts
+          jsr left  ;1-mal x-koo dec
+          ;
+-rechts   ror
+          bcs end   ;garnix pushed !
+          jsr right ;1-mal x-koo inc
+          ;
+-end      rts
+       .end        ;deshalb ende !!
+
+     SETZEN DER SPRITES GEMAESS TAB
+      X-LO UND Y KOORDINATEN
+       .begin
++kooset   ldx #00
++b1       lda tab2,x  ;sprite 1
+          sta spr0,x    ;speichern
++b2       lda tab2+15,x ;sprite 2
+          sta spr1,x
++b3       lda tab2+30,x ;sprite 3
+          sta spr2,x
++b4       lda tab2+45,x ;sprite 4
+          sta spr3,x
++b5       lda tab2+60,x ;sprite 5
+          sta spr4,x
++b6       lda tab2+75,x ;sprite 6
+          sta spr5,x
++b7       lda tab2+90,x ;sprite 7
+          sta spr6,x
+          inx
+          cpx #02   ;zwei durchlaeufe
+          bne b1    ;schon gemacht ?
+          ;X-HI KOORDINATEN
+
+          lda #01 ;accu mit startwert
+          ldy #00
+          sty sprhi ;erstmal loeschen !!
++b9       ldx tab2+2,y
+          beq loop   ;falls=0 again
+          ora sprhi  ;sonst bit setzen
+          sta sprhi  ;und speichern
+-loop     pha        ;und sichern
+          tya        ;y-reg. in accu
+          clc
+          adc #15    ;15 addieren
+          tay        ;y nach accu
+          pla        ;accu wieder holen
+          rol        ;bit scrollen
+          bcc b9     ;falls nicht fertig
+       .end
+          rts       ;und ende
+
+          GAME-PIC AUFBAUEN !!
+
+     .begin
+          ;pic mit stage vollwriten
++showgame jsr clrhome ;pic clearen
+          lda #$04
+          ldx #$d8    ;werte wieder
+          sta lp1+2   ;richtig
+          stx lp2+2   ;herstellen
+          lda stage
+          clc         ;stage vorbereiten
+          adc #48
++col3     ldy #02     ;rot !
+-lp0      ldx #00
+-lp1      sta $0400,x ;255 zeichen !
+          pha
+          tya
+-lp2      sta $d800,x
+          pla
+          dex
+          bne lp1
+          inc lp1+2   ;hi-bytes
+          inc lp2+2   ;erhoehen
+          ldx lp2+2
+          cpx #$da
+          bcc lp0     ;falls noch oben!
++col4     ldy #05     ;gruen
+          cpx #$dc
+          bcc lp0
+
+          ;titel-zeilen ausgeben
+          ldx #21    ;von
+          ldy #30    ;bis !
+          jsr showpic
+          lda #32    ;space !
+          sta $0427  ;ausgeben
+          sta $07e7
+          lda #07    ;time auf
+          sta $d9f5      gelb
+          sta $d9f6
+          sta $d9ed
+
+          rts        ;ende
+     .end
+
+
+        RASTER-IRQ , 2. TEIL
+           (FUER DIE ZWEITEN 8 SPRITES)
+
+      .begin
++rasirq2
+          jsr kooset ;sprites setzen
+
+          KOLLISION ?
+          lda $d01e  ;sprite-sprite-kol.
+          bpl aend   ;ext.sprite nicht!
+          ldx #01
+          stx pic
+          stx border
+          ldx #12
+-l9       dex
+          bne l9
+          ldx #00
+          stx border
+          stx pic
+
+          lda #01    ;marke:kollision
+      .b $2c
+-aend     lda #00    ;marke:no koll.
+          sta zeiger1 ;und storen
+
+          lda #$c0  ;irq wieder auf
+          sta $d012 ;haupt-ras stellen
+          lda #00
+          sta zgr2  ;wieder auf 1.rasirq
+                    ;stellen !!
++col2     lda #13   ;farbe fuer 2.sprite
+          sta $d025 ;kette=hellgruen !!
+
+
+          ;ext.sprite setzen
+          lda celxlo
+          sta spr7   ;x-koo
+          lda cely
+          sta spr7+1 ;y-koo
+          lda sprhi  ;vicregister laden
+          ldx celxhi ;ext.sprite laden
+          beq clearen ;falls xhi = 0
+          ora #%10000000 ;setzen
+      .b $2c
+-clearen  and #%01111111 ;loeschen
+          sta sprhi   ;und in vic setzen
+
+          TIME NEU STELLEN
+
++settime  dec timelow ;timelow runter
+          lda timelow
+          beq get     ;falls 0
+          cmp #25
+          bne ggl
+          jsr extsprite ;falls 25
+          jmp ggl
+
+          ;JEDE SEKUNDE POS. AENDERN
+-get      jsr extsprite ;aendern
+
+          lda #50    ;falls 50 mal
+          sta timelow
+          dec time2  ;2.ziffer runter
+          bpl ggl    ;falls = 0
+          lda #09
+          sta time2  ;2.ziffer neu set!
+          dec time1  ;1.ziffer runter
+          bpl ggl    ;falls = 0
+
+          jmp stopirq ;falls ende
+
+          TIME SETZEN
+-ggl      clc        ;add.vorbereiten
+          lda time1
+          adc #$30   ;erhoehen
+          sta stel1  ;und setzen
+          lda time2
+          adc #$30   ;erhoehen
+          sta stel2  ;und setzen
+
+          jmp irqend ;irq beenden !!
+      .end
+
+
+
+
+
+          S U B R O U T S
+
+
+
+          AUF FIRE WARTEN
+          (VON PLAYER 1/2 !!)
+       .begin
++waitmove lda #00
+          sta $dc03  ;eingabe
+          sta $dc02
+
+-loop     ldx $dc01  ;port 1
+          ldy $dc00  ;port 2
+          lda player ;welcher spieler
+          bne pl2    ;muss joy moven ?
+          txa
+      .b $24      ;bit-befehl !
+-pl2      tya
+          and #%00010000 ;weg damit !
+          cmp #%00010000 ;fire pushed ?
+          beq loop   ;falls nix pushed
+-endwait  rts
+       .end
+
+          ENTFERNUNG DER BEIDEN
+          FUEHRER ERMITTELN
+      .begin
+          ;y-koordinate
+          ;werte voneinander abziehen
++getdis   lda tab2+1 ;y-koo2 laden
+          sec        ;und die koordinate
+          sbc #96    ;berichtigen (-96)
+          sec
+          sbc tab1+1 ;ykoo1 abziehen
+          bcs storey ;falls nicht < 0
+          eor #$ff   ;sonst umdrehen
+          tax
+          inx        ;plus 1
+          txa
+-storey   sta rechen1 ;und storen
+
+          ;x-koordinate
+          ;groesseren wert suchen
+          ldx tab1+2  ;xhi1 laden
+          cpx tab2+2  ;xhi2 abziehen
+          sec         ;carry set
+          bmi xh2xh1  ;xhi2>xhi1 !!
+          bne xh1xh2  ;xhi2<xhi1 !!
+          beq gleich
+          ;beide hi-werte ungleich
+-xh2xh1   lda tab2    ;tab2 ist groesser
+          sbc tab1    ;tab1 abziehen
+-show     bcs ueberl  ;nicht showbar
+
+-jump     sta rechen2 ;und speichern
+          jmp addkoo  ;ende
+
+-xh1xh2   lda tab1
+          sbc tab2   ;tab1-tab2
+          jmp show   ;zeigen oder nicht
+          ;beide hi-werte gleich
+-gleich   lda tab1
+          sbc tab2   ;subtrahieren
+          bcs jump   ;falls schon fertig
+          eor #$ff    ;umdrehen
+          tax
+          inx         ;plus 1
+          txa
+          jmp jump   ;und ende
+
+          ;x- und y-koordinaten addieren
+-addkoo   clc
+          lda rechen1
+          adc rechen2
+          sta dislo   ;in dislo !
+          bcs ueberl  ;falls zu gross
+          lda #00     ;kein ueberlauf
+      .b $2c
+-ueberl   lda #01     ;ueberlauf
+-weiii    sta dishi
+          rts         ;und ende !!
+      .end
+
+          PUNKTE UND TONHOEHE SETZEN
+
+     .begin
++setpnt   lda dishi   ;ueberlauf ?
+          bne ueber   ;falls ja !
+          lda dislo   ;sonst dis holen
+          bne wei2    ;nicht genau
+          inc pic     ;innen flimmern
+          lda #200    ;genau
+          bne addi    ;     gleich !!
+-wei2     ldx #00
+          stx pic
+          tay         ;sichern
+          cmp #16     ;kleiner als
+          bcs weiter  ;16 ?
+          inc border  ;flimmern ein !
+          eor #%00001111 ;umdrehen
+-addi     jsr add       ;zum punktestand
+          jmp pushfre
+
+-weiter   ldx #00
+          stx border
+          tya         ;holen
+          clc
+          lsr         ;teil groesser
+          lsr         ;16 an die
+          lsr         ;null-stelle
+          lsr         ;scrollen
+          and #%00001100
+          pha       ;sichern
+          beq weda  ;keine ueberschreit!
+          lda #$81  ;rauschen ein
+      .b $2c
+-weda     lda #00   ;rauschen aus
+          sta $d40b ;setzen
+          pla       ;wieder holen
+          jsr sub     ;subtrahieren !
+
+-pushfre  sty freqhi  ;in sid !
+          lda #$0f
+          sta loudness ;loudness full !
+          HI-SCORES SETZEN
++sethi    ;nur plr2 kann punkte machen!
+-pnts2    lda pnt2hi  ;pnts mit hiscore
+          cmp hi2hi   ;comparen
+          beq set1
+          bcc endpnts
+          bcs set2
+-set1     ldx pnt2lo
+          cpx hi2lo
+          bcc endpnts
+-set2     sta hi2hi   ;sonst
+          stx hi2lo   ;transfer !
+-endpnts  rts         ;und ende
+
+-ueber    lda #200    ;player2-verfolger
+          jsr sub    ;um 200 erniedrigen
+          lda #$ff
+          sta freqhi  ;und freq full !
+          bne sethi   ;hiscores setzen!
+
+-add      clc         ;ergebnis zum
+          adc pnt2lo  ;punktestand
+          sta pnt2lo  ;addieren (pl2!)
+          bcc endadd
+          inc pnt2hi  ;falls ueberlauf
+          bne endadd
+          dec pnt2hi  ;hi-byte-ueberlauf
+          ldx #$ff
+          stx pnt2lo
+-endadd   rts
+
+-sub      sec
+          sta bbt+1   ;ablegen
+          lda pnt2lo
+-bbt      sbc #00     ;von pl2 abziehen
+          bcs endsub  ;falls kein unterl
+          ldx pnt2hi
+          bne ww      ;falls nicht
+          txa         ;lo-byte
+          beq endsub  ;auch auf 00 !
+-ww       dec pnt2hi
+-endsub   sta pnt2lo  ;speichern
+          rts
+      .end
+
+
+
+          TITEL/GAME-BILD AUFBAUEN
+
+      .begin
++showpic
+          stx byt1+1   ;von
+          sty byt2+1    ;bis !
+-byt1     ldx #$00
+-looop    lda postab,x ;x-koordinate
+          tay
+          inx          ;erhoehen
+          lda postab,x ;y-koordinate
+          sta rechen3  ;zw-speicher !
+          inx
+          txa
+          ldx rechen3  ;wieder laden
+          jsr textout
+          lda rechen2
+          tax
+          inx         ;berichtigen !
++byt2     cpx #21     ;21 werte !!!
+          bcc looop    ;(6 zeilen!)
+          rts
+      .end
+
+
+          BEENDEN DES IRQ'S UND VER-
+          ZWEIGEN IN HAUPTPROGRAMM
+
+      .begin
+          ;game aus oder nur level ?
+
++stopirq  lda #00
+          sta loudness ;ton aus
+          sta imr      ;vicirq's sperren
+          pla
+          pla
+          pla          ;stack
+          pla          ;aufraeumen
+          pla          ;(=irq - end !!)
+          pla
+          jsr clrhome  ;pic clear
+          lda player
+          bne waita  ;falls schon beide!
+          inc player ;player auf 2
+          jmp zeigtitel ;falls noch nich
+          ;falls neue stage beginnt
+-waita    inc stage
+          dec player   ;player auf pl1
+          lda stage    ;schon alle
+          cmp #06      ;stages ?
+          beq gameend  ;falls game=emde!
+          jmp zeigtitel
+
+          GAME   IST  ZU  ENDE  !!!!
+         ;scores ausgeben
+
++gameend  lda #150    ;auf hellrot !
+          jsr chrout
+          ldx #30     ;die 3 anzeigen
+          ldy #44     ;ausgeben
+          jsr showpic ;und raus !
+          AUSGABE DES SCORES,DISTANCE
+          USW. AN BEST.PLAETZEN
+      .begin
++numout   ldx #00      ;init
+-lp1      ldy numtab,x ;x-pos
+          inx
+          lda numtab,x ;y-pos
+          inx
+          stx celle3   ;sichern
+          tax
+          clc          ;setzen !
+          jsr setpos   ;und cursor-set
+          ldx celle3   ;holen
+          ldy numtab,x ;herkunft-lo
+          sty bb1+1    ;sichern(lo-wert)
+          iny          ;erhoehen
+          sty bb2+1    ;sichern(hi-wert)
+          inx
+          stx celle3   ;xreg sichern
+-bb1      ldx $00      ;lo-
+-bb2      lda $00      ;hi-byte laden
+          jsr intout   ;und raus
+          ldx celle3  ;xreg wieder holen
+-bt4      cpx #11      ;fertig mit score
+          bcs aende    ;falls ja !
+          jmp lp1      ;und again
+-aende
+      .end
+
+         ;WINNER ERMITTELN
+          ldy #26     ;cursor setzen
+          ldx #13
+          jsr setpos
+
+          lda pnt1hi  ;hibytes
+          cmp pnt2hi  ;vergleichen
+          beq gleich  ;plr2=plr1
+          bcs plr2    ;plr2>plr1
+          bcc aendee  ;plr1>plr2(1 ist
+                      ;schon gesetzt !)
+-gleich   lda pnt1lo  ;lobytes
+          cmp pnt2lo  ;vergleichen
+          bcs plr2    ;'2' ausgeben
+          bcc aendee
+-plr2     inc $0622   ;1 zu 2 aendern
+
+-aendee   jmp initmas ;und zum hauptprg
+      .end
+
+
+          SPIELER WEXELN
+     .begin
+          ;player(1/2)berichtigen
+          ;zeit setzen
+
++setplr   lda #5     ;auf weiss !
+          jsr chrout
+          ldy #50
+          lda #3
+          ldx #0     ;auf 30 !
+          sta time1
+          stx time2
+          sty timelow
+
+          lda player ;plr1or2 ?
+          beq plr1   ;falls plr 1 !
+
+-plr2     lda #02    ;oben auf rot
+          ldx #05
+          sta col3+1 ;unten auf gruen
+          stx col4+1
+          lda #13    ;pl1=gruen
+          ldy #10    ;pl2=rot
+          dec joy1+1 ;joy umstellen
+          inc joy2+1 ;1 zu 0 und anders
+          dec $07c6  ;unten auf 1
+          jmp out    ;(oben ist 2)
+
+-plr1     lda #05    ;oben auf gruen
+          ldx #02
+          sta col3+1 ;unten auf rot
+          stx col4+1
+          lda #10    ;pl1=rot
+          ldy #13    ;pl2=gruen
+          inc joy1+1
+          dec joy2+1 ;joys umstellen
+          dec $0406  ;oben auf 1
+          dec $05ed  ;mitte auf 1
+                     ;(unten ist 2)
+
+-out      sta col1+1 ;und farben
+          sty col2+1 ;setzen
+
+          ;(hi-)scores vertauschen
+          ldy #02
+          ldx #$ff    ;scores vert.
+          stx celle1
+          ldx #01
+-lllp     lda pnt1lo,x
+          pha
+          lda pnt2lo,x ;points ver-
+          sta pnt1lo,x ;tauschen
+          pla
+          sta pnt2lo,x
+          dex
+          cpx celle1   ;schon ende ?
+          bne lllp
+          dey
+          beq weadde   ;schon 2-mal?
+          sty celle1   ;y ist eins !!!
+          ldx #03      ;vertauschen
+          bne lllp
+
+          ;score+hiscore player1 raus
+
+-weadde   clc
+          ldy #31
+          ldx #00
+          jsr setpos ;hiscore pl1
+          ldx hi1lo
+          lda hi1hi
+          jsr intout
+
+          clc
+          ldy #14
+          ldx #0     ;cursor setzen
+          jsr setpos ;fuer punkte1
+          ldx pnt1lo
+          lda pnt1hi
+          jsr intout ;und raus
+      .end
+
++irqagain jmp irqinit   ;und los gehts!!
+
+
+
+
+         T E X T E/ Z A H L E N
+
+
+
++begintxt
++txt0    .b 156  ;lila
+         .t("on    the")
+         .b 0
++txt1    .b 155  ;hellgrau
+         .t("]w]] ]]w]")
+         .b 0
++txt2    .b 154  ;hellblau
+         .t("kC}] ]] ]")
+         .b 0
++txt3    .b 31   ;blau
+         .t("] M] ]] ]")
+         .b 0
++txt4    .b 156  ;lila
+         .t("] j]o]] ]")
+         .b 0,13 ;return
+
++txt5    .b 129  ;orange
+         .t("(c)1991 by greez")
+         .b 0
++txt6    .b 155  ;hellgrau
++joytxt  .t("press fire,pl.1!")
+         .b 0
+
++playtxt .b 154  ;hellblau
+         .t("player2 score:         hisc
+ore:        ") OBEN UND UNTEN
+         .b 0
+
++stattxt .b 154  ;gelb
+         .t("   leader:pl.2  time:30  di
+stance:      ") IN DER MITTE
+         .b 0
+
++wintxt  .b 150  ;hellrot
+         .t("winner is:pl.1")
+         .b 0
++pnt1    .b 155  ;hellgrau
+         .t("pnts of pl.1:") POINTS1
+         .b 0
++pnt2    .t("pl.2:")         POINTS2
+         .b 0
++pnt3    .t("hi pl1:")       HISCORE1
+         .b 0
++pnt4    .t("pl2:")          HISCORE2
+         .b 0
+
+         TABELLE FUER TEXTE
++postab  .b(15,1,<txt0)
+         .b(15,4,<txt1)  TITEL-ZEILE
+         .b(15,5,<txt2)  RAVERS !!
+         .b(15,6,<txt3)
+         .b(15,7,<txt4)
+         .b(12,9,<txt5)  COPYRIGHT
+         .b(12,23,<txt6) PRESS FIRE
+
+         .b(0,0,<playtxt) GAME-TXT UP
+         .b(0,24,<playtxt) GAME-TXT DOWN
+         .b(0,12,<stattxt) GAME-TXT MID
+
+         .b(13,13,<wintxt) WINNER IS ...
+         .b(11,16,<pnt1) PNTS OF PL.1:
+         .b(19,17,<pnt2) PNTS OF PL.2:
+         .b(11,19,<pnt3) HISCORE1
+         .b(14,20,<pnt4) HISCORE2
+         ;ordnung:byte1,2:pos von cursor
+         ;        byte3:pos von string
+
+         TABELLE FUER ZAHLEN
++numtab
+         .b(24,16,pnt1lo) ;score1
+         .b(24,17,pnt2lo) ;score2
+         .b(18,19,hi1lo) ;hi1
+         .b(18,20,hi2lo) ;hi2
+         ;ordnung:byte1,2:pos(x/y)
+         ;        byte3  :celle der zahl
+         ;                (lo->zeropage)
+
+          POS. FUER EXT.SPRITE NEU
+          BERECHNEN
+      .begin
++extsprite ;sprite bewegen(zufall)
+
+          ;y-pos
+-getit    jsr getrnd  ;zahl holen
+          cmp #154
+          bcc getit   ;falls zu klein
+          cmp #221
+          bcs getit   ;falls zu gross
+          sta cely    ;und storen
+          ;x-pos
+          jsr getrnd  ;xhi holen
+          bmi set     ;falls xhi = 1
+-clear    ldx #0
+          jsr getrnd  ;falls xhi = 0
+          cmp #23
+          bcc clear   ;falls zu klein
+          bcs storex
+-set      ldx #$80
+          jsr getrnd  ;zahl holen
+          cmp #65
+          bcs set     ;falls zu gross
+-storex   sta celxlo  ;x-koo
+          stx celxhi  ;xhi-koo speichern
+
+          rts
+      .end
+
+         ZUFALLSZAHL IM AKKU
+      .begin
++getrnd   inc keim
+          ldy keim
+          lda $dc04
+          eor $fedc,y
+          eor $d012
+          rts
+
+-keim    .byte 0
+      .end
+
+          TEXT AN BEL. STELLE AUSGEBEN
+          ;setpos in x+y direkt
+          ;uebergeben, die addresse
+          ;fuer den text per
+          ;x-indizierung !!!(postab)
+     .begin
++textout  clc
+          sta rechen2 ;zeiger sichern
+          jsr setpos  ;pos. setzen
+          ldx rechen2 ;zeiger nach xreg
+          lda postab,x ;lo-byte(string)
+          inx
+          ldy #>begintxt ;hibyte(gleich!
+          jsr strout  ;ausgeben
+          rts
+     .end
+
+

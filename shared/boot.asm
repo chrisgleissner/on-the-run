@@ -99,3 +99,6 @@ skip1   txa
 exit    rts
 data    .binary "../build/game.zx02"
 size    = * - data
+.if EXT
+        .cerror size > $3000, "the packed data would reach the BASIC ROM"
+.endif
