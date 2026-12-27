@@ -40,5 +40,9 @@ def head(ux, uy):
         return 1
     return pix
 
-shapes = [head(0, -1), head(0, 1), head(-1, 0), head(1, 0), ball(9), ball(7.2), ball(5)]
+D = math.sqrt(.5)
+straight = [head(0, -1), head(0, 1), head(-1, 0), head(1, 0)]
+diagonal = [head(-D, -D), head(-D, D), head(D, -D), head(D, D)]     # extended edition
+body = [ball(9), ball(7.2), ball(5)]
+shapes = straight + (diagonal if 'ext' in sys.argv[2:] else []) + body
 open(sys.argv[1], 'wb').write(b''.join(pack(s) for s in shapes))
