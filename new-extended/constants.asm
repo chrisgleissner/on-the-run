@@ -70,7 +70,6 @@ stationaryTargetFrames = 10
 directChaseRange = 22              ; Prefer the head over a plan at short range.
 directPathMaxRange = 56            ; Bound the work of the direct-path wall check.
 arrivalChaseRange = 30             ; Continue toward the head after reaching its tile.
-localEscapeRange = 12              ; Break from the planned route when about to be tagged.
 cautiousEscapeRange = 16           ; Prefer an escape landmark over gold when close.
 goldSafetyMargin = 15              ; Gold should be this much nearer to the runner.
 riskyGoldRange = 40                ; Risk-taking runners consider gold within this range.
