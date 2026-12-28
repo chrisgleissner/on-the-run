@@ -1,19 +1,25 @@
-; A single island fits both views and leaves a loop with no cul-de-sacs.
-; Pad the painted row and both ends so the moving head clears the wall ink.
+; Two islands share a row and leave three ways across the field.
+; Fold the second island back onto the first for the collision test.
 insideWall      lda targetY
                 sec
                 sbc #wallTop
                 cmp #wallBottom-wallTop
                 bcs _clear
                 lda targetX
-                cmp wallLeft
-                bcc _clear
-                lda wallRight
-                sbc #1
-                cmp targetX
+                jsr wallOffset
+                eor #$ff
+                cmp #256-wallWidth
                 rts
 _clear          clc
                 rts
+
+; Return X position relative to the start of the appropriate island.
+; A third island would start beyond the field.
+wallOffset      sec
+                sbc wallLeft
+                bcc _done
+                and #wallSpacing-1
+_done           rts
 
 nextLevel       lda #gridGlyph
                 jsr drawWall
@@ -30,8 +36,6 @@ paintWall       ldx layoutIndex
                 asl
                 adc #screenOriginX-6
                 sta wallLeft
-                adc #wallWidth
-                sta wallRight
                 lda #wallGlyph
 drawWall        sta secondScratchByte
                 ldx #wallRow
@@ -45,15 +49,18 @@ _drawRow        jsr pointToScreenRow
                 ldy layoutIndex
                 lda wallColumns,y
                 tay
-                lda #wallCells
-                sta scratchByte
                 lda secondScratchByte
+                ldx #darkGreyColour
                 cmp #wallGlyph
-                beq _wallColour
-                lda #darkGreyColour
                 bne _paint
-_wallColour     lda #lightGreenColour
-_paint          tax
+                ldx #lightGreenColour
+_paint          jsr _stripe
+                tya
+                clc
+                adc #wallSpacing/4-wallCells
+                tay
+_stripe         lda #wallCells
+                sta scratchByte
 -               lda secondScratchByte
                 sta (screenPointer),y
                 txa
@@ -63,4 +70,4 @@ _paint          tax
                 bne -
                 rts
 
-wallColumns     .byte 14,6,23
+wallColumns     .byte 8,11,14

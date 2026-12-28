@@ -58,9 +58,8 @@ _targetRunner   txa
                 sta targetX
                 lda playerY,y
 _setTargetY     sta targetY
-                ; Crossing the island's row requires a waypoint at one end.
-                ; Choose by the current half of the island so the choice
-                ; stays stable as the head walks out toward that end.
+                ; When blocked vertically, aim for the nearer end
+                ; of the island underneath the head.
                 cmp #wallTop
                 bcc _targetAbove
                 cmp #wallBottom
@@ -72,17 +71,19 @@ _setTargetY     sta targetY
 _targetAbove    lda playerY,x
                 cmp #wallTop
                 bcc _readDirections
-_detour         lda wallLeft
-                clc
-                adc #wallWidth/2
-                cmp playerX,x
-                bcc _rightEnd
-                lda wallLeft
-                sec
-                sbc #1
-                bne +
-_rightEnd       lda wallRight
-+               sta targetX
+_detour         lda playerX,x
+                jsr wallOffset
+                cmp #wallWidth
+                bcs _readDirections
+                cmp #wallWidth/2
+                bcs _rightEnd
+                eor #$ff
+                bne _shift
+_rightEnd       eor #$ff
+                adc #wallWidth
+_shift          clc
+                adc playerX,x
+                sta targetX
 _readDirections lda #stickReleased
                 ldy playerX,x
                 cpy targetX

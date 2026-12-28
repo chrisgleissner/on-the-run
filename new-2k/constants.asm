@@ -24,9 +24,10 @@ goldXRandomMask = 31
 goldMinX = 24
 resultSettlementTicks = goldPoints+1
 
-; A horizontal island leaves open routes at both ends on each level.
+; Two horizontal islands leave a central passage and two outer routes.
 wallRow = 6
-wallCells = 11
+wallCells = 6
+wallSpacing = 64                  ; 16 character columns between starts.
 wallTop = 80
 wallBottom = 106
 wallWidth = 4*wallCells+10

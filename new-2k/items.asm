@@ -77,4 +77,4 @@ nextRandom      lda ciaTimerALow
                 sta randomSeed
                 rts
 
-goldRows        .byte 62,68,74,80,108,113,118,123
+goldRows        .byte 62,68,74,78,108,113,118,123
