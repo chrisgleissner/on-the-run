@@ -146,16 +146,17 @@ function rules2k() {
     const layouts = [layout()];
     const wallCheck = () => {
         clearDelay();
-        heads(get("wallLeft") + 8, 78, 145, 120);
+        const left = get("wallLeft");
         joy2("down");
-        run(4);
-        ok("wall blocks the head at level " + (get("layoutIndex") + 1), get("playerY") === 78);
-        for (const safeX of [get("wallLeft") - 1, get("wallRight")]) {
+        for (const blockedX of [left + 8, left + 72]) {
+            heads(blockedX, 78, 145, 120);
+            run(4);
+            ok("barrier blocks the head at x=" + blockedX, get("playerY") === 78);
+        }
+        for (const safeX of [left - 1, left + 48, left + 98]) {
             heads(safeX, 78, safeX < 80 ? 150 : 20, 120);
-            // How far 24 ticks reach depends on which of them are rests, so
-            // only require that the head got past the wall row.
             run(24);
-            ok("open end at x=" + safeX, get("playerY") >= 108);
+            ok("open passage at x=" + safeX, get("playerY") >= 108);
         }
         joy2("");
     };
@@ -167,8 +168,8 @@ function rules2k() {
         layouts.push(layout());
         wallCheck();
     }
-    ok("all three wall islands differ and leave both ends open",
-        new Set(layouts).size === 3 && layouts.every((wall) => /^\.+#{11}\.+$/.test(wall)) &&
+    ok("all three layouts draw two separate barriers",
+        new Set(layouts).size === 3 && layouts.every((wall) => /^\.+#{6}\.{10}#{6}\.+$/.test(wall)) &&
         row(12).includes("LEVEL 3"));
     ok("the screen uses tag vocabulary", !Array.from({ length: 25 }, (_, y) => row(y)).join("").match(/HUNT|PREY/));
 
@@ -184,7 +185,14 @@ function rules2k() {
         set("framesToSecond", 1);
         run(1);
     };
+    let soundUpdatedAfterExpiry = false;
+    at(LABELS.updateSound, () => {
+        soundUpdatedAfterExpiry ||= get("state") === 2;
+        return false;
+    });
     finish(4, 2);
+    at(LABELS.updateSound, null);
+    ok("the proximity hum is not restarted after match expiry", !soundUpdatedAfterExpiry);
     ok("first player wins and the final second counts", get("state") === 2 &&
         row(12).includes("PLAYER 1 WINS") && score(0) === 5);
     run(105);
@@ -491,19 +499,28 @@ function extendedRules() {
             .map((value) => value & 15)
             .join();
 
+    // The complete suite can exceed a bridge request's time limit. Each group
+    // starts from the same title fixture and can also run on its own.
+    const group = typeof RULE_GROUP === "undefined" ? "all" : RULE_GROUP;
+    if (!["all", "core", "layouts", "timing", "computer"].includes(group)) {
+        throw new Error("unknown rule group: " + group);
+    }
+    const selected = (name) => group === "all" || group === name;
     const playerColours = checkTitleAndStart();
-    checkGoldAndSurvival();
-    checkBitesAndTags(playerColours);
-    checkOverlappingTrails();
-    checkPace();
-    checkSprintRules();
-    start();
-    quiet();
-    checkPadResponse(20);
-    checkLevelLayouts();
-    checkFrameTiming();
-    checkComputerDifficulty();
-    checkMatchResults();
+    if (selected("core")) {
+        checkGoldAndSurvival();
+        checkBitesAndTags(playerColours);
+        checkOverlappingTrails();
+        checkPace();
+        checkSprintRules();
+        start();
+        quiet();
+        checkPadResponse(20);
+    }
+    if (selected("layouts")) checkLevelLayouts();
+    if (selected("timing")) checkFrameTiming();
+    if (selected("computer")) checkComputerDifficulty();
+    if (selected("core")) checkMatchResults();
 
     // Check the title, menu, sprite setup and status row.
     function checkTitleAndStart() {
@@ -1240,7 +1257,7 @@ function extendedRules() {
             end();
         }
         ok(
-            "easy hesitates more than medium, and medium more than hard",
+            "higher difficulty closes the same gap sooner",
             travel[0] > 0 && travel[0] < travel[1] && travel[1] < travel[2],
             travel.join("/"),
         );

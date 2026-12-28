@@ -1,61 +1,51 @@
-; Two very low pulse voices, slightly out of tune, behind a low-pass filter, their
-; pulse widths gliding in opposite directions. They are silent while the heads are
-; far apart and the master volume raises them as the chaser closes in.
+; Keep the master volume and both hum gates steady. Changing $d418 at the
+; end of a coin used to make the SID's DC offset jump (especially on a 6581).
+; Instead, fade the detuned hum with complementary pulse widths: zero width
+; is silent, and approaching heads widen the pulses. Slew one unit per tick
+; so teleports, tags and level changes do not make a new step in the hum.
 ; In: A distance between the heads.
 updatePad       eor #$ff
                 sec
-                adc #approachRange      ; closeness = approachRange - distance
+                adc #approachRange
                 bcs +
                 lda #0
 +               sta padLevel
-                lsr
-                lsr
-                lsr                     ; volume 0 to 12
-                ldy #pulse|gate
-                ldx effectHold
-                beq +
-        ; A gold or tag sound gets full volume, and the hum steps aside for it.
-                lda #15
-                ldy #pulse
-+               ora #lowPass
-                sta sidRegisters+24
-                sty sidInitialValues+4
-                sty sidInitialValues+11
-        ; The hum is deep while player 1 chases and a little higher for player 2.
-                lda chaser
-                clc
-                adc #>lowFrequency      ; chaser is 0 or 1
-                sta sidInitialValues+1
-                sta sidInitialValues+8
-                inc padPhase            ; one sweep in about 5 s
                 lda padPhase
-                bpl +
-                eor #$ff                ; a triangle wave, 0 to 127
-+               tax
+                cmp padLevel
+                beq _width
+                bcc _louder
+                dec padPhase
+                jmp _width
+_louder         inc padPhase
+_width          lda padPhase
                 asl
                 asl
-                asl
-                asl
+                asl                     ; width 0..800 of 4096
                 sta sidInitialValues+2
-                eor #$ff                ; the second voice glides the other way
+                eor #$ff
                 sta sidInitialValues+9
-                txa
+                lda padPhase
                 lsr
                 lsr
                 lsr
                 lsr
-                clc
-                adc #4                  ; widths from a quarter to three quarters
+                lsr
                 sta sidInitialValues+3
                 eor #$0f
                 sta sidInitialValues+10
-                ldx #13                 ; voices 1 and 2; voice 3 belongs to the effects
+        ; The hum is deep while player 1 chases and a little higher for player 2.
+                lda chaser
+                clc
+                adc #>lowFrequency
+                sta sidInitialValues+1
+                sta sidInitialValues+8
+                ldx #13
 _copy           lda sidInitialValues,x
                 sta sidRegisters,x
                 dex
                 bpl _copy
         .if variedChimes
-        ; The extended title tune leaves its own filter settings behind.
+        ; Keep both hum voices on the low-pass filter.
                 lda #humCutoff
                 sta sidRegisters+22
                 lda #$03
@@ -97,9 +87,9 @@ lowFrequency    = $03a9                 ; A1
 otherFrequency  = $03ad                 ; a fraction sharp, so the two drift
 
 ; Frequency, pulse width, control, attack/decay, sustain/release for each voice.
-; Bytes 4, 9 to 11 and 24 change as the game runs.
+; Only frequency and pulse width change while the hum is running.
 sidInitialValues
-                .byte <lowFrequency,>lowFrequency,0,8,pulse,$a9,$31
-                .byte <otherFrequency,>otherFrequency,0,8,pulse,$a9,$31
+                .byte <lowFrequency,>lowFrequency,0,0,pulse|gate,$a9,$11
+                .byte <otherFrequency,>otherFrequency,$ff,$0f,pulse|gate,$a9,$11
                 .fill 7,0
-                .byte 0,humCutoff,$03,lowPass   ; voices 1 and 2 filtered
+                .byte 0,humCutoff,$03,lowPass|15   ; voices 1 and 2 filtered

@@ -34,7 +34,6 @@ padLevel               .fill 1
 effectHold             .fill 1
 layoutIndex             .fill 1
 wallLeft               .fill 1
-wallRight              .fill 1
 screenPointer          .fill 2
 colourPointer          .fill 2
 trailXPointer          .fill 2

@@ -104,7 +104,12 @@ _style          jsr nextRandom
                 sta styleTime,x
                 jsr nextRandom
                 and #strategyMask
-                sta computerStyle,x
+                ldy mode
+                beq +
+        ; Medium and hard choose head/intercept pursuits and safe escapes.
+        ; Gold detours and speculative double-backs make easy less relentless.
+                and #1
++               sta computerStyle,x
 _reaction
                 lda reactionFrames,x
                 beq _choose
@@ -155,6 +160,8 @@ _spread         jsr searchSlice
                 cmp #stationaryTargetFrames
                 bcs _checkDirectPath
 _stylePursuit
+                lda mode
+                bne _checkDirectPath
                 lda computerStyle,x
                 and #strategyMask
                 bne _route
@@ -188,7 +195,8 @@ _pick           cpx chaser
                 lda headStart
                 bne _evade
                 lda separation
-                cmp #localEscapeRange
+                ldy mode
+                cmp escapeNear,y
                 bcs _path
 _evade          jsr escapeStep
                 jmp _waypoint
@@ -588,11 +596,14 @@ pointToSearchPages
                 sta searchQueue+1
                 rts
 
-reaction .byte 38,24,10,10
-fleeDelay .byte 90,75,58,58
+; Easy still leaves occasional openings; medium and hard never pause on purpose.
+; Route searches retain the same raster budget at every difficulty.
+reaction .byte 22,10,2,2
+fleeDelay .byte 45,20,6,6
 hesitateMask .byte 7,3,15,15
-hesitateGap .byte 3,1,1,1
-sprintNear .byte 20,28,34,34
+hesitateGap .byte 1,0,0,0
+sprintNear .byte 40,64,88,88
+escapeNear .byte 16,24,32,32
 computerPhase   .byte 0,5
 directionBit  .byte 1,2,4,8
 neighbourOffset .byte 256-mapWidth,mapWidth,255,1

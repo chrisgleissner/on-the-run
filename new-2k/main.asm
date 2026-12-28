@@ -114,8 +114,7 @@ startMatch
                 txa                           ; port 2: against the computer, port 1: two players
                 eor #1
                 sta computerControlled+1
-                ldx #0
-                stx computerControlled
+                lsr computerControlled        ; Player 1 is human in either match mode.
                 ldy #matchState
                 jmp resetAndRun
 
@@ -129,8 +128,8 @@ updateMatch     ldx #1
                 jsr updateTag
                 jsr checkItems
                 jsr applyQueuedPoints
-                jsr updateClock
                 jsr updateSound
+                jsr updateClock        ; Match expiry releases the hum after its last update.
                 jsr prepareHalves
                 jmp main
 

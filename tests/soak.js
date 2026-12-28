@@ -81,7 +81,6 @@ function extendedBoundsErrors() {
 function compactBoundsErrors() {
     const errors = [];
     const left = peek(ZP.wallLeft);
-    const right = peek(ZP.wallRight);
     for (let player = 0; player < 2; player++) {
         const head = peek(ZP.trailHead + player);
         for (let segment = 0; segment < 4; segment++) {
@@ -94,7 +93,7 @@ function compactBoundsErrors() {
         }
         const x = peek(ZP.playerX + player);
         const y = peek(ZP.playerY + player);
-        if (x >= left && x < right && y >= 80 && y < 106) {
+        if (y >= 80 && y < 106 && [left, left + 64].some((start) => x >= start && x < start + 34)) {
             errors.push(` player ${player} entered the wall at ${x},${y}`);
         }
     }
