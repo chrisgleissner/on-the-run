@@ -1,131 +1,63 @@
 # On the Run
 
-**A two-player chase for the Commodore 64. Written in 1991, picked up again in 2026.**
+A Commodore 64 game of tag entered in **64'er magazine’s 2K competition in 1991** and improved in 2026. Two serpents share the field. The CHASER closes in while the RUNNER tries to stay clear.
 
-[![build](https://github.com/chrisgleissner/on-the-run/actions/workflows/build.yml/badge.svg)](https://github.com/chrisgleissner/on-the-run/actions/workflows/build.yml)
-[![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE)
+[![New extended gameplay showcase](media/gameplay.gif)](media/gameplay.mp4)
 
-Two serpents, two halves of the screen, one hunt. One player is the hunter, the other the prey. Get close enough for long enough and the prey is caught: now the hunter has to run.
-
-![A chase in the new extended version](media/gameplay.gif)
-
-**[Watch a whole match with sound](media/gameplay.mp4)** (new extended version, the computer plays both sides)
+[Video with sound](media/gameplay.mp4) · [Program (build artifact)](https://github.com/chrisgleissner/on-the-run/actions/workflows/build.yml) · [New extended source](new-extended/ontherun.asm)
 
 ## Three versions
 
-| | Original 2K | New 2K | New extended |
-|---|---|---|---|
-| **Year** | 1991 | 2026 | 2026 |
-| **Size** | 2,048 bytes | 1,908 bytes (limit 2,048) | 7,137 bytes (limit 16,384) |
-| **Source** | [`original-2k/`](original-2k) | [`new-2k/`](new-2k) | [`new-extended/`](new-extended) |
-| **Program** | `ontherun-original-2k.prg` | `ontherun-new-2k.prg` | `ontherun-new-extended.prg` |
-| **Players** | 2 | 1 or 2 | 1 (three levels) or 2 |
-| **Sound** | one tone that follows the distance | heartbeat and effects | music and effects |
+| Version | PRG size | Game |
+|---|---:|---|
+| [Original 2K](original-2k) | 2,048 bytes | Two players alternate roles between rounds across five stages. |
+| [New 2K](new-2k) | 2,046 bytes | One or two players, three layouts, one piece of gold at a time. |
+| [New extended](new-extended) | 6,061 bytes | Three computer difficulties or two players. Five layouts, two pieces of gold at a time, growing tails and sprinting. |
 
-Every folder holds the complete source of its version. The only parts that the two new versions share are the unpacker and the script that draws the sprites, in [`shared/`](shared).
+ZX02 compresses the New 2K file to fit 2,048 bytes. The 1991 original is uncompressed. The extended build also uses ZX02 and fits its 16,384-byte limit.
 
-To play, take the programs from the latest [build](https://github.com/chrisgleissner/on-the-run/actions/workflows/build.yml) (artifact `on-the-run`), or [build them yourself](#build). They run on a C64 and in an emulator such as VICE: load one and type `RUN`.
+### Original 2K
 
-### Original 2K (1991)
-
-| | | |
+| Title | Round in progress | Close approach |
 |---|---|---|
-| ![Original, chase](media/original-2k-1.png) | ![Original, close to the other player](media/original-2k-2.png) | ![Original, the border flashes when the distance is small](media/original-2k-3.png) |
+| ![Original title screen](media/original-2k-1.png) | ![Original split-screen round](media/original-2k-2.png) | ![Original distance feedback](media/original-2k-3.png) |
 
-The game as it went to the magazine. It puts 16 sprites on the screen, twice as many as the C64 has, in 2,048 bytes. The closer the follower is to the leader, the faster the score runs.
+Each stage gives both players a 30-second turn as CHASER. The RUNNER uses port 1 in the first round, then port 2. The CHASER uses the other port and can hold fire to double movement. The moving ball can block the CHASER. At displayed distance 0–1 the CHASER earns 100 points per update, at 2–14 it earns 15 minus the distance, and at 15–31 it earns one. Longer distances can deduct points. Distance also drives the SID tone and noise.
 
-[`source-1991.txt`](original-2k/source-1991.txt) is the source as it was saved in 1991, with its German comments. [`ontherun.asm`](original-2k/ontherun.asm) is the same source for a current assembler, and it builds the submitted program byte for byte. CI checks that for every change on `main`.
+### New 2K
 
-### New 2K (2026)
-
-| | | |
+| Demo | Match | Result |
 |---|---|---|
-| ![New 2K, the hunter closes in](media/new-2k-1.png) | ![New 2K, after a catch](media/new-2k-2.png) | ![New 2K, race for the gold](media/new-2k-3.png) |
+| ![New 2K title demo](media/new-2k-1.png) | ![New 2K split-screen match](media/new-2k-2.png) | ![New 2K result](media/new-2k-3.png) |
 
-What fits into the same 2 KB today. It is a new program with the idea of the old one:
+### New extended
 
-- a catch swaps the roles at once, in one match of 90 seconds that gets faster
-- the score rises slowly, and nothing is lost in a blink
-- gold to grab, mines to avoid, and a sprint that has to recharge
-- a computer opponent
-- serpents with a head, a body and a tail, on a grid that moves against you
-- low, soft sound
-
-### New extended (2026)
-
-| | | |
+| Title | Match | Result |
 |---|---|---|
-| ![Extended, stage 2](media/new-extended-1.png) | ![Extended, stage 3](media/new-extended-2.png) | ![Extended, stage 5](media/new-extended-3.png) |
+| ![New extended title and menu](media/new-extended-1.png) | ![New extended match with trails and gold](media/new-extended-2.png) | ![New extended result](media/new-extended-3.png) |
 
-The new 2K version with room to breathe:
+## Playing the new versions
 
-- music for the title, the chase and the end, written as text with [SIDWave](https://github.com/chrisgleissner/sidwave)
-- five stages with their own pattern and colours, like the five stages of 1991
-- three levels of computer opponent: easy, medium and hard
-- three pieces of gold and three mines, and a mine also takes your sprint
-- a shock wave at every catch, and a hunter who gets faster until it catches something
+- Player 1 uses port 2 and Player 2 uses port 1. In New 2K, fire on port 2 starts a solo match and fire on port 1 starts two-player play. In New extended, up/down selects the mode and fire starts.
+- Matches last 90 seconds. Head contact triggers a TAG, swaps roles and gives the new RUNNER a 3.5-second lead. A TAG itself earns no points. The RUNNER earns one point per accumulated second, and either player earns five per gold.
+- New extended adds four tail segments per gold. The CHASER can take segments from the RUNNER’s tail for one point each, capped at eight per bite. Hold fire to sprint. Longer tails tire sooner.
+- Both new versions are silent while the heads are far apart. As the chaser closes in, a low hum of two slightly detuned voices fades in and grows. Its pitch shows which player is chasing. Gold and TAG have their own short notes.
 
-## How to play the new versions
+## Build and tests
 
-| | |
+Run `./build.sh` with Python 3, 64tass and ZX02. The script writes the three PRGs to `build/`, checks their byte limits and verifies the original against its checksum. Load a PRG and enter `RUN`. The workflow publishes the programs in its `on-the-run` artifact.
+
+The JavaScript suites use C64 Bridge with VICE. [`tests/prepare.py`](tests/prepare.py) supplies each build’s labels. Both new versions passed all three JavaScript suites on PAL and NTSC.
+
+| Script | Coverage |
 |---|---|
-| **Player 1**, upper serpent | joystick in port 2 |
-| **Player 2**, lower serpent | joystick in port 1 |
-| **Fire** | sprint; the bar shows what is left, and it refills when you let go |
-| **Start, new 2K** | fire on port 2: against the computer; fire on port 1: two players |
-| **Start, new extended** | up and down choose the mode, fire starts |
+| [`rules.js`](tests/rules.js) | Scoring, contact, roles, walls, levels, the hum's loudness by distance and results. Also covers sprinting, tail bites and raster timing in New extended. |
+| [`soak.js`](tests/soak.js) | Repeated matches with randomized steering and checks for progress and field bounds. |
+| [`play.js`](tests/play.js) | Full matches with simulated players. New 2K also measures intervals between TAGs in computer-only matches. |
+| [`sound.py`](tests/sound.py) | PAL WAV checks for distance levels and gold and TAG peak margins. |
 
-Both players are on the same field, and each half of the screen shows one of them. The coloured patch in your half marks where the other one is.
-
-| Event | Points |
-|---|---|
-| Prey stays free | +1 per second |
-| Hunter stays on the prey | rises with closeness |
-| Catch | +10 for the hunter, up to −5 for the prey |
-| Gold | +5 |
-| Mine | −5 |
-
-The bar in the middle fills while the hunter is close. When it is full, the prey is caught.
-
-## From 1991 to today
-
-| When | What |
-|---|---|
-| 5 May 1991 | Work begins. An early source still carries the title "Ravers" ([source](archive/ravers-1991.txt)). |
-| 1991 | **Original 2K** goes to the 2 KB competition of the German magazine 64'er. It is not selected, but a friendly letter comes back that asks for improvements. |
-| 30 July 1991 | Work on **Run II** begins, the answer to that letter ([source](archive/run-ii-1992/run-ii-1.txt)). |
-| 10 January 1992 | Second round of Run II, with gold, mines and soft scrolling ([source](archive/run-ii-1992/run-ii-2.txt)). It stays unfinished: school comes first. |
-| 2026 | **New 2K** and **new extended** take up both the old idea and the plans for Run II. |
-
-## Build
-
-```sh
-./build.sh
-```
-
-This writes the three programs to `build/` and stops when one is over its limit, or when the original differs from the program of 1991. It needs:
-
-- Python 3
-- [64tass](https://sourceforge.net/projects/tass64/), the assembler
-- [ZX02](https://github.com/dmsc/zx02), which packs the new versions
-- [SIDWave](https://www.npmjs.com/package/sidwave), which compiles the music
-
-`ZX02` and `SIDWAVE` may name the commands when they are not on the path.
-
-## Tests
-
-The scripts in [`tests/`](tests) run in VICE through [C64 Bridge](https://github.com/chrisgleissner/c64bridge) (`c64_program run_js`). `prepare.py` gives them the addresses of a build.
-
-| Script | What it checks |
-|---|---|
-| `rules.js` | points, catches, sprint, gold, mines, stages, winner and draw, in both new versions |
-| `soak.js` | long random matches: the game never stops, and no serpent leaves its field |
-| `play.js` | whole matches of simulated beginners, average and good players, to set the difficulty |
-
-[`tools/record.py`](tools/record.py) records the video, frame by frame.
+The screenshots and showcase use [`tools/record.py`](tools/record.py).
 
 ## Licence
 
-On the Run is free software under the [GNU General Public License, version 3](LICENSE). Copyright (c) 1991-2026 Christian Gleissner.
-
-The unpacker in [`shared/boot.asm`](shared/boot.asm) is part of ZX02 by DMSC and has the [MIT licence](shared/ZX02-LICENSE.txt).
+[GPL v3](LICENSE), © 1991–2026 Christian Gleissner. The ZX02 unpacker is [MIT-licensed](shared/ZX02-LICENSE.txt).

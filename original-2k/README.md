@@ -4,7 +4,7 @@
 |---|---|
 | `ontherun.prg` | the submitted program, 2,048 bytes, unchanged |
 | `source-1991.txt` | the source of 1991, written with the assembler Professional-ASS on the C64 |
-| `ontherun.asm` | the same source for 64tass; builds `ontherun.prg` byte for byte |
+| `ontherun.asm` | The 64tass adaptation uses new English names for labels and constants and builds `ontherun.prg` byte for byte. |
 | `ontherun.sha256` | checksum of the submitted program |
 
 The saved source of 1991 differs from the submitted program in one table of five numbers, the times after which the ball moves. `ontherun.asm` has the submitted numbers. The two sprites at the end of the program are not part of the saved source and come from the program itself.

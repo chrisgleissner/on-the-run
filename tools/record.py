@@ -1,97 +1,346 @@
 #!/usr/bin/env python3
-"""Records a game with VICE, frame by frame, with sound: record.py game.prg game.lbl out.mp4 [title frames] [game frames]
-The computer plays both sides. Needs x64sc, xvfb-run and ffmpeg."""
-import os, re, socket, struct, subprocess, sys, tempfile, time
+"""Record PAL gameplay to MP4 or capture lossless audio to WAV.
 
-prg, lbl, out = sys.argv[1:4]
-TITLE, GAME = (int(v) for v in (sys.argv[4:6] or (150, 4700)))
-label = {m[2]: int(m[1], 16) for m in re.finditer(r'al (\w+) \.(\w+)', open(lbl).read())}
-FPS = 985248 / (312 * 63)
-sock_id = 0
+By default both sides are computer-controlled. Use --scene to hold a
+separation or trigger a single pickup or tag. SID model 1 is an 8580.
+The recording requires x64sc, xvfb-run and ffmpeg.
+"""
 
+import argparse
+import os
+import re
+import socket
+import struct
+import subprocess
+import tempfile
+import time
+from pathlib import Path
 
-def send(s, cmd, body=b''):
-    global sock_id
-    sock_id += 1
-    s.sendall(struct.pack('<BBIIB', 2, 2, len(body), sock_id, cmd) + body)
-    return sock_id
+PAL_FRAMES_PER_SECOND = 985248 / (312 * 63)
+DEFAULT_FRAME_COUNTS = (150, 4700)
+HARD_DIFFICULTY = 2
+DEMO_START_LEAD = 25
+CIA_PORT_A = 0xDC00
+CIA_DIRECTION_A = 0xDC02
+JOY_FIRE = 16
+ENABLE_SECOND_COMPUTER_DELAY = 3
 
-
-def read(s, n):
-    data = bytearray(n)
-    view = memoryview(data)
-    while n:
-        k = s.recv_into(view[len(view) - n:])
-        if not k:
-            raise SystemExit('VICE closed the connection')
-        n -= k
-    return bytes(data)
-
-
-def reply(s):
-    _, _, size, kind, error, rid = struct.unpack('<BBIBBI', read(s, 12))
-    return kind, error, rid, read(s, size)
-
-
-def ask(s, cmd, body=b''):
-    rid = send(s, cmd, body)
-    while True:
-        kind, error, r, data = reply(s)
-        if r == rid:
-            if error:
-                raise SystemExit(f'command {cmd:#x}: error {error}')
-            return data
+MONITOR_SET_MEMORY = 0x02
+MONITOR_SET_CHECKPOINT = 0x12
+MONITOR_SET_REGISTERS = 0x32
+MONITOR_CAPTURE = 0x84
+MONITOR_PALETTE = 0x91
+MONITOR_RESUME = 0xAA
+MONITOR_QUIT = 0xBB
+MONITOR_STOPPED = 0x62
 
 
-def poke(s, a, v):
-    ask(s, 0x02, struct.pack('<BHHBH', 0, a, a, 0, 0) + bytes([v]))
+class ViceMonitor:
+    """Send commands and read matching replies on VICE's binary monitor socket."""
+
+    def __init__(self, connection):
+        """Keep the socket and initialize the command sequence number."""
+        self.connection = connection
+        self.request_id = 0
+
+    def send(self, command, body=b""):
+        """Write a command packet and return its request ID."""
+        self.request_id += 1
+        header = struct.pack("<BBIIB", 2, 2, len(body), self.request_id, command)
+        self.connection.sendall(header + body)
+        return self.request_id
+
+    def read_exactly(self, length):
+        """Read a complete packet fragment, which TCP may split across reads."""
+        data = bytearray(length)
+        remaining = memoryview(data)
+        while remaining:
+            received = self.connection.recv_into(remaining)
+            if not received:
+                raise SystemExit("VICE closed the connection")
+            remaining = remaining[received:]
+        return bytes(data)
+
+    def read_reply(self):
+        """Read one response or asynchronous event and its payload."""
+        header = self.read_exactly(12)
+        _, _, size, kind, error, request_id = struct.unpack("<BBIBBI", header)
+        return kind, error, request_id, self.read_exactly(size)
+
+    def ask(self, command, body=b""):
+        """Wait for the response to a command, skipping unrelated monitor events."""
+        wanted_id = self.send(command, body)
+        while True:
+            _, error, request_id, data = self.read_reply()
+            if request_id == wanted_id:
+                if error:
+                    raise SystemExit(f"command {command:#x}: error {error}")
+                return data
+
+    def poke_byte(self, address, value):
+        """Write one byte in the main CPU address space."""
+        memory_range = struct.pack("<BHHBH", 0, address, address, 0, 0)
+        self.ask(MONITOR_SET_MEMORY, memory_range + bytes([value]))
+
+    def set_program_counter(self, address):
+        """Put the entry address in the main CPU's program counter register."""
+        self.ask(MONITOR_SET_REGISTERS, struct.pack("<BHBBH", 0, 1, 3, 3, address))
+
+    def resume_until_stop(self):
+        """Run VICE until the next execution checkpoint stops it."""
+        self.send(MONITOR_RESUME)
+        while self.read_reply()[0] != MONITOR_STOPPED:
+            pass
 
 
-def resume_until_stop(s):
-    send(s, 0xaa)
-    while reply(s)[0] != 0x62:
-        pass
+def read_labels(path):
+    """Read global symbols without mistaking a scoped label for its parent."""
+    return {
+        name: int(address, 16)
+        for address, name in re.findall(r"^al ([0-9a-f]+) \.(\w+)$", Path(path).read_text(), re.MULTILINE)
+    }
 
 
-with tempfile.TemporaryDirectory() as tmp:
-    wav, port = f'{tmp}/sound.wav', 6502 + os.getpid() % 1000
-    vice = subprocess.Popen(['xvfb-run', '-a', 'x64sc', '-default', '-pal', '-binarymonitor', '-binarymonitoraddress', f'ip4://127.0.0.1:{port}',
-                             '-sounddev', 'wav', '-soundarg', wav, '-autostartprgmode', '1', '-autostart', os.path.abspath(prg)],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def launch_vice(program, wave_path, port, sid_model):
+    """Start PAL VICE with WAV capture and the game on autostart."""
+    command = [
+        "xvfb-run",
+        "-a",
+        "x64sc",
+        "-default",
+        "-pal",
+        "-binarymonitor",
+        "-binarymonitoraddress",
+        f"ip4://127.0.0.1:{port}",
+        "-sidmodel",
+        str(sid_model),
+        "-sounddev",
+        "wav",
+        "-soundarg",
+        str(wave_path),
+        "-autostartprgmode",
+        "1",
+        "-autostart",
+        os.path.abspath(program),
+    ]
+    return subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def connect_monitor(port):
+    """Wait for VICE to start its local monitor server."""
     for _ in range(100):
         try:
-            s = socket.create_connection(('127.0.0.1', port)); break
+            connection = socket.create_connection(("127.0.0.1", port))
+            break
         except OSError:
-            time.sleep(.2)
-    s.settimeout(60)
-    ask(s, 0x12, struct.pack('<HHBBBB', label['sync'], label['sync'], 1, 1, 4, 0))    # stop there once per frame
-    data = ask(s, 0x91, b'\1')                                                        # palette
-    pal = [data[3 + 4 * i:6 + 4 * i] for i in range(16)]
-    table = [bytes(p[c] for p in pal) + bytes(240) for c in range(3)]
-    film, began = None, time.time()
-    for f in range(TITLE + GAME):
-        resume_until_stop(s)
-        if f == TITLE - 25:
-            poke(s, label['mode'], 2)
-        if f == TITLE:                                                                # continue at the start of a game
-            ask(s, 0x32, struct.pack('<BHBBH', 0, 1, 3, 3, label['begin']))
-        if f == TITLE + 3:
-            poke(s, label['cpu'], 1)
-        d = ask(s, 0x84, b'\1\0')
-        head, w, h, x, y, iw, ih = struct.unpack('<IHHHHHH', d[:16])
-        x, y, iw, ih = x - 16, y - 12, iw + 32, ih + 24                               # with some border
-        pix = d[len(d) - w * h:]
-        rows = b''.join(pix[(y + r) * w + x:(y + r) * w + x + iw] for r in range(ih))
-        if film is None:
-            print('picture', iw, ih)
-            film = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'gbrp', '-s', f'{iw}x{ih}', '-r', str(FPS), '-i', '-',
-                                     '-c:v', 'ffv1', f'{tmp}/film.mkv'], stdin=subprocess.PIPE)
-        film.stdin.write(rows.translate(table[1]) + rows.translate(table[2]) + rows.translate(table[0]))
-    print(f'{(TITLE + GAME) / (time.time() - began):.0f} frames per second')
-    film.stdin.close(); film.wait()
-    send(s, 0xbb); vice.wait(20)
-    seconds = (TITLE + GAME) / FPS                                                    # the sound ends with the last frame
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{tmp}/film.mkv', '-sseof', f'-{seconds}', '-i', wav, '-vf',
-                    'scale=iw*3:ih*3:flags=neighbor', '-c:v', 'libx264', '-crf', '24', '-preset', 'veryfast', '-tune', 'animation', '-threads', '4', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k',
-                    '-movflags', '+faststart', '-t', str(seconds), out], check=True)
-print(out, os.path.getsize(out), 'bytes')
+            time.sleep(0.2)
+    connection.settimeout(60)
+    return ViceMonitor(connection)
+
+
+def colour_tables(monitor):
+    """Build translation tables for green, blue and red palette planes."""
+    palette_reply = monitor.ask(MONITOR_PALETTE, b"\1")
+    colours = [palette_reply[3 + 4 * index : 6 + 4 * index] for index in range(16)]
+    return tuple(bytes(colour[channel] for colour in colours) + bytes(240) for channel in (1, 2, 0))
+
+
+def capture_picture(monitor):
+    """Read the indexed screenshot and crop it with a margin around the field."""
+    capture = monitor.ask(MONITOR_CAPTURE, b"\1\0")
+    _, width, height, left, top, inner_width, inner_height = struct.unpack("<IHHHHHH", capture[:16])
+    left -= 16
+    top -= 12
+    picture_width = inner_width + 32
+    picture_height = inner_height + 24
+    pixels = capture[len(capture) - width * height :]
+    cropped_rows = []
+    for row in range(picture_height):
+        start = (top + row) * width + left
+        cropped_rows.append(pixels[start : start + picture_width])
+    return picture_width, picture_height, b"".join(cropped_rows)
+
+
+def start_video_encoder(path, width, height):
+    """Start ffmpeg to store the unscaled planar RGB frames losslessly."""
+    command = [
+        "ffmpeg",
+        "-y",
+        "-loglevel",
+        "error",
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "gbrp",
+        "-s",
+        f"{width}x{height}",
+        "-r",
+        str(PAL_FRAMES_PER_SECOND),
+        "-i",
+        "-",
+        "-c:v",
+        "ffv1",
+        str(path),
+    ]
+    return subprocess.Popen(command, stdin=subprocess.PIPE)
+
+
+def set_sound_scene(monitor, labels, scene, tick):
+    """Hold two player-controlled heads in place and trigger an actual pickup or tag."""
+    extended = "levelIndex" in labels
+    y = 20 if extended else 68
+
+    def write(name, *values):
+        for offset, value in enumerate(values):
+            monitor.poke_byte(labels[name] + offset, value)
+
+    if tick == 0:
+        write("computerControlled", 0, 0)
+        write("headStart", 0)
+        write("playerX", 22, {"medium": 82, "touching": 22}.get(scene, 152))
+        if scene == "touching":
+            write("tagArmed", 0)
+        write("playerY", y, y)
+        if extended:
+            write("goldPositionX", 144, 148)
+            write("goldPositionY", y + 20, y + 20)
+        else:
+            write("goldX", 148)
+            write("goldY", y + 20)
+    if tick == 300 and scene == "gold":
+        if extended:
+            write("goldPositionX", 22)
+            write("goldPositionY", y)
+        else:
+            write("goldX", 22)
+            write("goldY", y)
+    if tick == 300 and scene == "tag":
+        write("playerX", 22, 22)
+    if tick == 301 and scene == "tag":
+        write("playerX", 22, 152)
+
+
+def capture_frames(monitor, labels, video_path, title_frames, game_frames, scene=None):
+    """Advance one checkpoint per picture and switch from title to demo on cue."""
+    sync_address = labels["main"]
+    checkpoint = struct.pack("<HHBBBB", sync_address, sync_address, 1, 1, 4, 0)
+    monitor.ask(MONITOR_SET_CHECKPOINT, checkpoint)
+    tables = colour_tables(monitor) if video_path else None
+    encoder = None
+    started = time.time()
+    for frame in range(title_frames + game_frames):
+        monitor.resume_until_stop()
+        if "mode" in labels and frame == title_frames - DEMO_START_LEAD:
+            monitor.poke_byte(labels["mode"], HARD_DIFFICULTY)
+        # Press fire on port 2 to start the match, then let go.
+        if frame == title_frames:
+            monitor.poke_byte(CIA_DIRECTION_A, 0xFF)
+            monitor.poke_byte(CIA_PORT_A, 0xFF ^ JOY_FIRE)
+        if frame == title_frames + ENABLE_SECOND_COMPUTER_DELAY:
+            monitor.poke_byte(CIA_PORT_A, 0xFF)
+            monitor.poke_byte(CIA_DIRECTION_A, 0)
+            monitor.poke_byte(labels["computerControlled"], 1)
+        if scene:
+            set_sound_scene(monitor, labels, scene, frame - title_frames - 100)
+        if tables is None:
+            continue
+        width, height, pixels = capture_picture(monitor)
+        if encoder is None:
+            print("picture", width, height)
+            encoder = start_video_encoder(video_path, width, height)
+        planes = b"".join(pixels.translate(table) for table in tables)
+        encoder.stdin.write(planes)
+    frames_per_second = (title_frames + game_frames) / (time.time() - started)
+    print(f"{frames_per_second:.0f} frames per second")
+    if encoder is not None:
+        encoder.stdin.close()
+        if encoder.wait():
+            raise SystemExit("frame encoding failed")
+
+
+def encode_recording(video_path, wave_path, output, frames, gain_db=0):
+    """Scale the video and pair it with the last matching seconds of WAV audio."""
+    seconds = frames / PAL_FRAMES_PER_SECOND
+    command = [
+        "ffmpeg",
+        "-y",
+        "-loglevel",
+        "error",
+        "-i",
+        str(video_path),
+        "-sseof",
+        f"-{seconds}",
+        "-i",
+        str(wave_path),
+        "-vf",
+        "scale=iw*3:ih*3:flags=neighbor",
+        "-c:v",
+        "libx264",
+        "-crf",
+        "24",
+        "-preset",
+        "veryfast",
+        "-tune",
+        "animation",
+        "-threads",
+        "4",
+        "-pix_fmt",
+        "yuv420p",
+        "-af",
+        f"volume={gain_db}dB",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "128k",
+        "-movflags",
+        "+faststart",
+        "-t",
+        str(seconds),
+        output,
+    ]
+    subprocess.run(command, check=True)
+
+
+def main():
+    """Read command-line arguments, capture a game and write the final movie."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("program")
+    parser.add_argument("labels")
+    parser.add_argument("output")
+    parser.add_argument("title_frames", type=int, nargs="?", default=DEFAULT_FRAME_COUNTS[0])
+    parser.add_argument("game_frames", type=int, nargs="?", default=DEFAULT_FRAME_COUNTS[1])
+    parser.add_argument("--scene", choices=("far", "medium", "touching", "gold", "tag"),
+                        help="record a controlled sound fixture")
+    parser.add_argument("--sid-model", type=int, choices=(0, 1), default=1,
+                        help="0 for 6581 or 1 for 8580 (default)")
+    parser.add_argument("--video-gain-db", type=float, default=0,
+                        help="fixed preview gain for MP4; WAV measurements retain SID levels")
+    args = parser.parse_args()
+    title_frames, game_frames = args.title_frames, args.game_frames
+    labels = read_labels(args.labels)
+
+    with tempfile.TemporaryDirectory() as directory:
+        wave_path = Path(directory) / "sound.wav"
+        audio_only = Path(args.output).suffix.lower() == ".wav"
+        video_path = None if audio_only else Path(directory) / "film.mkv"
+        port = 6502 + os.getpid() % 1000
+        vice = launch_vice(args.program, wave_path, port, args.sid_model)
+        monitor = connect_monitor(port)
+        capture_frames(monitor, labels, video_path, title_frames, game_frames, args.scene)
+        monitor.send(MONITOR_QUIT)
+        vice.wait(20)
+        frames = title_frames + game_frames
+        if audio_only:
+            seconds = frames / PAL_FRAMES_PER_SECOND
+            subprocess.run(
+                ["ffmpeg", "-y", "-loglevel", "error", "-sseof", f"-{seconds}",
+                 "-i", str(wave_path), "-t", str(seconds), args.output],
+                check=True,
+            )
+        else:
+            encode_recording(video_path, wave_path, args.output, frames, args.video_gain_db)
+    print(args.output, os.path.getsize(args.output), "bytes")
+
+
+if __name__ == "__main__":
+    main()

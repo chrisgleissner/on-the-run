@@ -1,67 +1,54 @@
-# On the Run: title, chase and ending in D minor, one SID.
-# The motif D-F-E-A opens the title slowly and returns in the chase at double speed.
-# The lead stays below 700 Hz and all voices run through a soft low-pass.
+# On the Run: "Tides", a calm piece in D minor for the title, the match and the ending, one SID.
+# Voice 1 sings the melody, voice 2 rolls broken chords up and down, voice 3 holds the bass.
+# Effects borrow voice 2: its short notes are back at once, a long melody note would leave a hole.
 sidwave: 1.8
-title: "On the Run"
+title: "On the Run: Tides"
 author: "C. Gleissner"
-tempo: 125.31
+tempo: 75.19
 mode: PAL
 sids:
-  - { id: sid1, address: "$D400", model: "8580", filter: { cutoff_base: 620, sweep: 420, speed: 32, resonance: 5, voices: [1, 2, 3] } }
+  - { id: sid1, address: "$D400", model: "8580", filter: { cutoff_base: 620, sweep: 520, speed: 32, resonance: 4, voices: [2] } }
 instruments:
-  lead: { waveform: pulse, pulse_width: 0.42, adsr: [1, 7, 9, 6], vibrato: { depth: 0.18, rate: 5, delay: 16, fade: 12 } }
-  glow: { waveform: tri, adsr: [4, 8, 10, 9], vibrato: { depth: 0.12, rate: 4, delay: 20 } }
-  pluck: { waveform: pulse, pulse_width: 0.28, adsr: [0, 6, 3, 4] }
-  hum: { waveform: pulse, pulse_width: 0.5, adsr: [6, 9, 7, 9] }
-  bass: { waveform: saw, adsr: [0, 7, 7, 3] }
-  sub: { waveform: tri, adsr: [2, 9, 11, 8] }
+  lead: { waveform: tri, adsr: [9, 8, 9, 11], vibrato: { depth: 0.16, rate: 4.2, delay: 40, fade: 50 } }
+  bell: { waveform: tri, adsr: [0, 10, 0, 10] }
+  wave: { waveform: pulse, adsr: [1, 8, 2, 9], pulsetable: { reset: false, loop: 1, steps: [{ set: 0.3 }, { add: 5, frames: 220 }, { add: -5, frames: 220 }] } }
+  deep: { waveform: tri, adsr: [6, 9, 11, 11] }
 voices:
   - id: 1
-    name: Lead
+    name: lead
     instrument: lead
     role: lead
     patterns:
-      motif: { length: 1, bars: 4, groove: "D4@glow ~ F4@glow ~ | E4@glow ~ A3@glow ~ | D4@glow ~ F4@glow G4@glow | A4@glow ~ ~ ~" }
-      answer: { length: 1, bars: 4, groove: "Bb4@glow ~ A4@glow ~ | F4@glow ~ G4@glow ~ | E4@glow ~ F4@glow E4@glow | D4@glow ~ ~ -" }
-      chase: { length: 0.5, bars: 4, groove: "D4 - F4 - E4 - A3 ~ | - A3 D4 - F4 G4 A4 ~ | Bb4 - A4 - F4 - G4 ~ | E4 F4 E4 C#4 D4 ~ ~ -" }
-      climb: { length: 0.5, bars: 4, groove: "F4 ~ - F4 G4 - A4 ~ | C5 ~ - A4 G4 - F4 ~ | D5 ~ - Bb4 A4 - G4 ~ | A4 ~ C#5 ~ E5 ~ ~ -" }
-      calls: { length: 0.5, bars: 2, groove: "- - D5 ~ - A4 ~ - | - - C5 ~ - G4 ~ -" }
-      fall: { length: 1, bars: 2, groove: "A4@glow F4@glow E4@glow C#4@glow | D4@glow ~ ~ ~" }
+      song: { length: 1, bars: 8, groove: "A4 ~ ~ ~ | ~ ~ G4 F4 | F4 ~ ~ ~ | ~ ~ D4 E4 | G4 ~ ~ ~ | ~ ~ A4 C5 | E4 ~ ~ ~ | ~ ~ ~ -" }
+      high: { length: 1, bars: 8, groove: "D5 ~ ~ ~ | ~ ~ C5 Bb4 | A4 ~ ~ ~ | ~ ~ F4 G4 | A4 ~ ~ ~ | ~ ~ F4 D4 | E4 ~ ~ ~ | ~ ~ ~ -" }
+      close: { length: 1, bars: 2, groove: "E4 ~ ~ ~ | D4 ~ ~ ~" }
+      stars: { length: 0.5, bars: 4, groove: "- - - A5@bell ~ ~ ~ ~ | - E5@bell ~ ~ ~ ~ ~ ~ | - - - F5@bell ~ ~ ~ ~ | - - D5@bell ~ ~ ~ ~ ~" }
   - id: 2
-    name: Pulse
-    instrument: pluck
+    name: arp
+    instrument: wave
     role: arp
     patterns:
-      dm: { length: 0.25, bars: 1, groove: "D3 A3 D4 A3 F4 A3 D4 A3 D3 A3 D4 A3 F4 A3 E4 A3" }
-      bb: { length: 0.25, bars: 1, groove: "D3 Bb3 D4 Bb3 F4 Bb3 D4 Bb3 D3 Bb3 D4 Bb3 F4 Bb3 D4 Bb3" }
-      gm: { length: 0.25, bars: 1, groove: "D3 G3 Bb3 G3 D4 G3 Bb3 G3 D3 G3 Bb3 G3 D4 G3 Bb3 G3" }
-      a7: { length: 0.25, bars: 1, groove: "E3 A3 C#4 A3 E4 A3 C#4 A3 E3 A3 C#4 A3 G4 A3 E4 A3" }
-      hold: { length: 4, bars: 4, groove: "D3@hum | A2@hum | Bb2@hum | A2@hum" }
-      hold2: { length: 4, bars: 4, groove: "G2@hum | Bb2@hum | A2@hum | D3@hum" }
-      close: { length: 4, bars: 2, groove: "A2@hum | D3@hum" }
+      close: { length: 0.5, bars: 2, groove: "A2 E3 A3 C4 E4 C4 A3 E3 | D3 A3 D4 F4 A4 ~ ~ ~" }
+      one: { length: 0.5, bars: 8, groove: "D3 A3 D4 E4 F4 E4 D4 A3 | D3 A3 D4 E4 F4 E4 D4 A3 | Bb2 F3 A3 D4 F4 D4 A3 F3 | Bb2 F3 A3 D4 F4 D4 A3 F3 | F3 A3 C4 E4 G4 E4 C4 A3 | F3 A3 C4 E4 G4 E4 C4 A3 | C3 G3 C4 D4 E4 D4 C4 G3 | C3 G3 C4 D4 E4 D4 C4 G3" }
+      two: { length: 0.5, bars: 8, groove: "G2 D3 A3 Bb3 D4 Bb3 A3 D3 | G2 D3 A3 Bb3 D4 Bb3 A3 D3 | D3 A3 D4 E4 F4 E4 D4 A3 | D3 A3 D4 E4 F4 E4 D4 A3 | Bb2 F3 A3 D4 F4 D4 A3 F3 | Bb2 F3 A3 D4 F4 D4 A3 F3 | A2 E3 A3 D4 E4 D4 A3 E3 | A2 E3 A3 D4 E4 D4 A3 E3" }
   - id: 3
-    name: Bass and drums
-    instrument: bass
+    name: bass
+    instrument: deep
     role: bass
     patterns:
-      drone: { length: 2, bars: 4, groove: "D2@sub A1@sub | A1@sub E2@sub | Bb1@sub F2@sub | A1@sub A1@sub" }
-      drone2: { length: 2, bars: 4, groove: "G1@sub D2@sub | Bb1@sub F2@sub | A1@sub E2@sub | D2@sub D2@sub" }
-      run: { length: 0.25, bars: 1, groove: "D2@lib:kick - D2 D2 - D2 D3 D2 D2@lib:snare - D2 D2 - D2 C2 D2" }
-      runhat: { length: 0.25, bars: 1, groove: "D2@lib:kick - D2 D2@lib:hat - D2 D3 D2 D2@lib:snare - D2 D2@lib:hat D2@lib:kick - C2 D2" }
-      low: { length: 4, bars: 2, groove: "A1@sub | D1@sub" }
+      close: { length: 4, bars: 2, groove: "A1 | D2" }
+      one: { length: 4, bars: 8, groove: "D2 | ~ | Bb1 | ~ | F2 | ~ | C2 | ~" }
+      two: { length: 4, bars: 8, groove: "G1 | ~ | D2 | ~ | Bb1 | ~ | A1 | ~" }
 sections:
-  dusk: { bars: 4, layers: { v2: hold, v3: drone } }
-  theme: { bars: 4, layers: { v1: motif, v2: hold, v3: drone } }
-  reply: { bars: 4, layers: { v1: answer, v2: hold2, v3: drone2 } }
-  start: { bars: 4, layers: { v2: "dm dm bb a7", v3: "run run run-4 run-5" } }
-  hunt: { bars: 4, layers: { v1: chase, v2: "dm dm bb a7", v3: "runhat run runhat-4 run-5" } }
-  rise: { bars: 4, layers: { v1: climb, v2: "bb dm gm a7", v3: "runhat-4 runhat runhat-7 runhat-5" } }
-  breath: { bars: 4, layers: { v1: calls, v2: "dm dm gm gm", v3: "run run run-7 run-7" } }
-  end: { bars: 2, layers: { v1: fall, v2: close, v3: low } }
+  open: { bars: 8, layers: { v1: "stars stars", v2: one, v3: one } }
+  song: { bars: 8, layers: { v1: song, v2: one, v3: one } }
+  high: { bars: 8, layers: { v1: high, v2: two, v3: two } }
+  calm: { bars: 8, layers: { v1: "stars stars", v2: two, v3: two } }
+  end: { bars: 2, layers: { v1: close, v2: close, v3: close } }
 songs:
-  - { name: title, tempo: 93.98, loop: dusk, timeline: [dusk, theme, reply, theme, reply] }
-  - { name: chase, loop: hunt, timeline: [start, hunt, hunt, rise, breath, hunt, rise, breath] }
-  - { name: ending, tempo: 93.98, loop: false, timeline: [end] }
+  - { name: title, loop: open, timeline: [open, calm] }
+  - { name: chase, loop: open, timeline: [open, song, high, song, calm] }
+  - { name: ending, loop: false, timeline: [end] }
 effects:
   gold:
     priority: 6
@@ -71,35 +58,35 @@ effects:
       - { freq: F4, wait: 4 }
       - { freq: A4, wait: 6 }
       - { gate: false, wait: 10 }
-  mine:
-    priority: 8
-    voices: [2]
-    steps:
-      - { freq: 90, wave: noise, adsr: [0, 9, 6, 7], wait: 5 }
-      - { freq: 70, wave: saw, wait: 5 }
-      - { freq: 50, wait: 5 }
-      - { gate: false, wait: 10 }
   caught:
     priority: 12
     voices: [2]
     steps:
-      - { freq: A4, wave: pulse, pulse: 0.3, adsr: [0, 9, 10, 8], wait: 4 }
-      - { freq: F4, wait: 4 }
-      - { freq: D4, wait: 4 }
-      - { freq: A3, wait: 5 }
+      - { freq: A3, wave: tri, adsr: [0, 6, 6, 5], wait: 4 }
+      - { freq: F3, wait: 4 }
+      - { freq: E3, wait: 5 }
       - { freq: D3, wait: 8 }
       - { gate: false, wait: 14 }
-  sprint:
-    priority: 2
+  bite:
+    priority: 8
     voices: [2]
     steps:
-      - { freq: 160, wave: noise, adsr: [2, 5, 3, 5], wait: 3 }
-      - { freq: 260, wait: 3 }
+      - { freq: A4, wave: tri, adsr: [0, 5, 4, 4], wait: 3 }
+      - { freq: F4, wait: 3 }
+      - { freq: D4, wait: 5 }
       - { gate: false, wait: 6 }
-  beat:
-    priority: 4
+  level:
+    priority: 9
     voices: [2]
     steps:
-      - { freq: 110, wave: tri, adsr: [0, 6, 0, 0], wait: 2 }
-      - { freq: 70, wait: 3 }
-      - { gate: false, wait: 3 }
+      - { freq: D3, wave: tri, adsr: [0, 5, 5, 4], wait: 5 }
+      - { freq: F3, wait: 5 }
+      - { freq: A3, wait: 8 }
+      - { gate: false, wait: 8 }
+  finish:
+    priority: 15
+    voices: [2]
+    steps:
+      - { freq: A3, wave: tri, adsr: [1, 6, 5, 6], wait: 9 }
+      - { freq: D3, wait: 12 }
+      - { gate: false, wait: 10 }

@@ -1,0 +1,42 @@
+; Keep controller flags and video timing outside the match reset range.
+        * = $02
+frame                  .fill 1
+videoPhase             .fill 1
+state                  .fill 1
+computerControlled     .fill 2
+chaser                 .fill 1
+playerX                .fill 2
+playerY                .fill 2
+trailHead              .fill 2
+headDirection          .fill 2
+pendingPoints          .fill 2
+survivalFrames         .fill 2           ; Bank each runner's partial seconds across tags.
+tagArmed               .fill 1
+lastTagFrame           .fill 1           ; Logical tick of the last role swap.
+headStart              .fill 1
+framesToSecond         .fill 1
+headDistance           .fill 1
+escapeTicks            .fill 1
+escapeCorner           .fill 1
+goldX                  .fill 1
+goldY                  .fill 1
+targetX                .fill 1
+targetY                .fill 1
+stick                  .fill 1
+scratchByte            .fill 1
+secondScratchByte      .fill 1
+spriteXHighBits        .fill 1
+randomSeed             .fill 1
+restartDelay           .fill 1
+savedIndex             .fill 1
+padPhase               .fill 1
+padLevel               .fill 1
+effectHold             .fill 1
+layoutIndex             .fill 1
+wallLeft               .fill 1
+wallRight              .fill 1
+screenPointer          .fill 2
+colourPointer          .fill 2
+trailXPointer          .fill 2
+trailYPointer          .fill 2
+spriteBuffer           .fill 2*halfSpriteBytes
