@@ -128,8 +128,8 @@ updateMatch     ldx #1
                 jsr updateTag
                 jsr checkItems
                 jsr applyQueuedPoints
-                jsr updateClock
                 jsr updateSound
+                jsr updateClock        ; Match expiry releases the hum after its last update.
                 jsr prepareHalves
                 jmp main
 

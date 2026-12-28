@@ -185,7 +185,14 @@ function rules2k() {
         set("framesToSecond", 1);
         run(1);
     };
+    let soundUpdatedAfterExpiry = false;
+    at(LABELS.updateSound, () => {
+        soundUpdatedAfterExpiry ||= get("state") === 2;
+        return false;
+    });
     finish(4, 2);
+    at(LABELS.updateSound, null);
+    ok("the proximity hum is not restarted after match expiry", !soundUpdatedAfterExpiry);
     ok("first player wins and the final second counts", get("state") === 2 &&
         row(12).includes("PLAYER 1 WINS") && score(0) === 5);
     run(105);
