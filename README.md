@@ -4,15 +4,15 @@ A Commodore 64 game of tag entered in **64'er magazine’s 2K competition in 199
 
 [![New extended gameplay showcase](media/gameplay.gif)](media/gameplay.mp4)
 
-[Video with sound](media/gameplay.mp4) · [Program (build artifact)](https://github.com/chrisgleissner/on-the-run/actions/workflows/build.yml) · [New extended source](new-extended/ontherun.asm)
+[Video with sound](media/gameplay.mp4) · [Playable releases](https://github.com/chrisgleissner/on-the-run/releases) · [New extended source](new-extended/ontherun.asm)
 
 ## Three versions
 
-| Version | PRG size | Game |
-|---|---:|---|
-| [Original 2K](original-2k) | 2,048 bytes | Two players alternate roles between rounds across five stages. |
-| [New 2K](new-2k) | 2,046 bytes | One or two players, three layouts, one piece of gold at a time. |
-| [New extended](new-extended) | 6,078 bytes | Three computer difficulties or two players. Five layouts, two pieces of gold at a time, growing tails and sprinting. |
+| Version | PRG size | Game | Download |
+|---|---:|---|---|
+| [Original 2K](original-2k) | 2,048 bytes | Two players alternate roles between rounds across five stages. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/download/play-2026-12-28-2/ontherun-original-2k.prg) |
+| [New 2K](new-2k) | 2,046 bytes | One or two players, three layouts, one piece of gold at a time. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/download/play-2026-12-28-2/ontherun-new-2k.prg) |
+| [New extended](new-extended) | 6,078 bytes | Three computer difficulties or two players. Five layouts, two pieces of gold at a time, growing tails and sprinting. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/download/play-2026-12-28-2/ontherun-new-extended.prg) |
 
 ZX02 compresses the New 2K file to fit 2,048 bytes. The 1991 original is uncompressed. The extended build also uses ZX02 and fits its 16,384-byte limit.
 
