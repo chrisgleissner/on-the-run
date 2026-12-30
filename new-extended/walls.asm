@@ -102,7 +102,6 @@ _blocked        clc
 ; In: pending level index. Out: level prepared and banner drawn.
 ; Clobbers: A, X, Y.
 startLevel
-                jsr resetGhost
                 lda nextLevel
                 sta levelIndex
                 lda #openingHeadStart
@@ -152,6 +151,7 @@ _drawDigitCell  lsr secondScratchByte
 ; In: level index and previous positions. Out: transition initialized.
 ; Clobbers: A, X, Y.
 prepareLevel
+                jsr resetGhost
                 lda #pauseFrames
                 sta levelPause
                 lda #0

@@ -510,7 +510,7 @@ function extendedRules() {
     // The complete suite can exceed a bridge request's time limit. Each group
     // starts from the same title fixture and can also run on its own.
     const group = typeof RULE_GROUP === "undefined" ? "all" : RULE_GROUP;
-    if (!["all", "core", "layouts", "timing", "computer"].includes(group)) {
+    if (!["all", "core", "layouts", "timing", "computer", "ghost"].includes(group)) {
         throw new Error("unknown rule group: " + group);
     }
     const selected = (name) => group === "all" || group === name;
@@ -528,10 +528,8 @@ function extendedRules() {
     if (selected("layouts")) checkLevelLayouts();
     if (selected("timing")) checkFrameTiming();
     if (selected("computer")) checkComputerDifficulty();
-    if (selected("core")) {
-        checkGhost();
-        checkMatchResults();
-    }
+    if (selected("core") || selected("ghost")) checkGhost();
+    if (selected("core")) checkMatchResults();
 
     function checkGhost() {
         start();
@@ -553,17 +551,35 @@ function extendedRules() {
         }
         for (const player of [0, 1]) {
             const other = 1 - player;
-            set("playerX", 132, other);
-            set("playerY", 18, other);
-            set("playerX", peek(LABELS.ghostX), player);
-            set("playerY", peek(LABELS.ghostY), player);
-            set("sprintEnergy", 48, player);
-            set("sprintEnergy", 48, other);
+            const heads = [[145, 18], [145, 18]];
+            heads[player] = [16, 50];
+            fixture(heads, heads.map((head) => repeat(8, head)));
+            for (const [name, value] of [["ghostPhase", 0], ["ghostFraction", 0], ["ghostX", 16], ["ghostY", 50]]) {
+                poke(LABELS[name], value);
+            }
+            const frozenStick = player === 0 ? joy2 : joy1;
+            const freeStick = player === 0 ? joy1 : joy2;
+            const remaining = () => peek(LABELS.ghostFreeze + player);
             run(1);
-            ok("ghost drains only the touching head " + player,
-                get("sprintEnergy", player) === 24 && get("sprintEnergy", other) === 48);
+            ok("ghost drains and freezes only the touching head " + player,
+                get("sprintEnergy", player) === 24 && get("sprintEnergy", other) === 48 &&
+                remaining() === 50 && peek(LABELS.ghostFreeze + other) === 0);
+            set("movementFraction", 255, player);
+            frozenStick("right fire");
+            freeStick("left");
             run(3);
-            ok("continuous contact drains just once", get("sprintEnergy", player) >= 24);
+            freeStick("");
+            ok("continuous contact drains and freezes just once",
+                remaining() === 47 && get("sprintEnergy", player) === 24);
+            ok("the other serpent can move", position(other)[0] < 145);
+            run(46);
+            ok("still frozen after 49 game ticks", remaining() === 1 && position(player).join() === "16,50");
+            run(1);
+            ok("movement is blocked for all 50 game ticks",
+                remaining() === 0 && position(player).join() === "16,50" && get("sprintEnergy", player) === 24);
+            run(1);
+            frozenStick("");
+            ok("movement resumes on the next game tick", position(player).join() === "17,50");
         }
     }
 

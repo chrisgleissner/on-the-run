@@ -12,7 +12,7 @@ A Commodore 64 game of tag entered in **64'er magazine’s 2K competition in 199
 |---|---:|---|---|
 | [Original 2K](original-2k) | 2,048 bytes | Two players alternate roles between rounds across five stages. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-original-2k.prg) |
 | [New 2K](new-2k) | 2,042 bytes | One or two players, three layouts, one piece of gold at a time. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-2k.prg) |
-| [New extended](new-extended) | 6,276 bytes | Three computer difficulties or two players. Five layouts, two pieces of gold at a time, growing tails and sprinting. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) |
+| [New extended](new-extended) | 6,303 bytes | Three computer difficulties or two players. Five layouts, two pieces of gold at a time, growing tails and sprinting. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) |
 
 ZX02 compresses the New 2K file to fit 2,048 bytes. The 1991 original is uncompressed. The extended build also uses ZX02 and fits its 16,384-byte limit.
 
@@ -34,7 +34,7 @@ Each stage gives both players a 30-second turn as CHASER. The RUNNER uses port 1
 
 | Title | Match | Result |
 |---|---|---|
-| ![New extended title and menu](media/new-extended-1.png) | ![New extended match with trails and gold](media/new-extended-2.png) | ![New extended result](media/new-extended-3.png) |
+| ![New extended title and menu](media/new-extended-1.png) | ![New extended match with the cyan ghost](media/new-extended-2.png) | ![New extended result](media/new-extended-3.png) |
 
 ## Playing the new versions
 
@@ -44,7 +44,7 @@ Each stage gives both players a 30-second turn as CHASER. The RUNNER uses port 1
 - New extended’s computer reacts faster at higher difficulties. Medium and hard pursue without deliberate pauses, favour head pursuits and intercepts, and sprint and evade sooner. Easy still leaves occasional openings.
 - New 2K has two barriers per layout, with a passage between them and a route around either end. New extended adds more obstacles as the match advances.
 - New extended adds four tail segments per gold. The CHASER can take segments from the RUNNER’s tail for one point each, capped at eight per bite. Hold fire to sprint. Longer tails tire sooner. The RUNNER can cross the CHASER’s tail freely. Only the CHASER can bite.
-- From level 3 in New extended, a cyan ghost flies through walls in a figure eight. It speeds up each level and pauses during head starts. A head touching it loses up to three of the six sprint bars once per contact. You can still steer and walk. The ghost never changes roles or scores.
+- From level 3 in New extended, a cyan ghost flies through walls in a figure eight. It speeds up each level and pauses during head starts. On contact, either serpent freezes for one second and loses up to three of its six sprint bars. It can move and recover sprint energy again when the freeze ends.
 - Both new versions are silent while the heads are far apart. As the chaser closes in, a low hum of two slightly detuned voices fades in and grows. Its pitch shows which player is chasing. Gold and TAG have their own short notes. The hum fades smoothly through pulse width while the SID’s master volume stays fixed, avoiding a thump after a pickup.
 
 ## Build and tests
@@ -55,7 +55,7 @@ The JavaScript suites use C64 Bridge with VICE. [`tests/prepare.py`](tests/prepa
 
 | Script | Coverage |
 |---|---|
-| [`rules.js`](tests/rules.js) | Scoring, contact, roles, walls, levels, the hum's loudness by distance and results. Also covers sprinting, tail bites and raster timing in New extended. |
+| [`rules.js`](tests/rules.js) | Scoring, contact, roles, walls, levels, the hum's loudness by distance and results. Also covers ghost contact, sprinting, tail bites and raster timing in New extended. |
 | [`soak.js`](tests/soak.js) | Repeated matches with randomized steering and checks for progress and field bounds. |
 | [`play.js`](tests/play.js) | Full matches with simulated players. New 2K also measures intervals between TAGs in computer-only matches. |
 | [`sound.py`](tests/sound.py) | PAL WAV checks for distance levels, gold and TAG peak margins, and the coin-ending thump on either SID model. |
@@ -64,7 +64,7 @@ The JavaScript suites use C64 Bridge with VICE. [`tests/prepare.py`](tests/prepa
 
 The screenshots and showcase use [`tools/record.py`](tools/record.py).
 
-Prepare a JavaScript check with `python3 tests/prepare.py build/ontherun-new-extended.lbl tests/sid.js build/check.js`, then run it with C64 Bridge's `c64_program run_js`, using the matching PRG as `path` and `build/check.js` as `code`. Repeat with the New 2K labels and PRG for shared sound checks. The extended rules can run separately by prefixing the prepared script with `const RULE_GROUP = "core";` (or `"layouts"`, `"timing"`, `"computer"`) to stay within the bridge's request timeout. For a separate 6581 coin capture, use `tools/record.py --sid-model 0 --scene gold` and check the WAV with `python3 tests/sound.py --coin-ending <file.wav>`.
+Prepare a JavaScript check with `python3 tests/prepare.py build/ontherun-new-extended.lbl tests/sid.js build/check.js`, then run it with C64 Bridge's `c64_program run_js`, using the matching PRG as `path` and `build/check.js` as `code`. Repeat with the New 2K labels and PRG for shared sound checks. The extended rules can run separately by prefixing the prepared script with `const RULE_GROUP = "core";` (or `"layouts"`, `"timing"`, `"computer"`, `"ghost"`) to stay within the bridge's request timeout. For a separate 6581 coin capture, use `tools/record.py --sid-model 0 --scene gold` and check the WAV with `python3 tests/sound.py --coin-ending <file.wav>`.
 
 ## Licence
 
