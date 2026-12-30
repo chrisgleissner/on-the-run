@@ -12,7 +12,7 @@ const directions = [
     "right down",
 ];
 const mode = typeof MODE === "undefined" ? 3 : MODE;
-const frameLimit = typeof FRAMES === "undefined" ? 12000 : FRAMES;
+const frameLimit = typeof FRAMES === "undefined" ? 34000 : FRAMES;
 let randomState = typeof SEED === "undefined" ? 19 : SEED;
 
 // Return a repeatable decision sample between zero and one.
@@ -157,6 +157,6 @@ const stopped = run(frameLimit, () => {
     }
 });
 log(stopped ? "STOPPED" : `no freeze in ${frames} frames, ${finished} completed matches`);
-if (!stopped && frameLimit >= 6000 && !finished) {
+if (!stopped && frameLimit >= 17000 && !finished) {
     throw new Error("the soak never completed a match");
 }

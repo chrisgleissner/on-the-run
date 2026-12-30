@@ -27,16 +27,13 @@ _countMatchSecond
 +               lda statusTimeTens
                 ora statusTimeOnes
                 cmp #"0"
+                bne _timerDone
+                lda layoutIndex
+                cmp #2
                 beq _finishMatch
-                lda statusTimeOnes
-                cmp #"0"
-                bne _timerDone
-                lda statusTimeTens
-                cmp #"6"
-                beq _nextLevel
-                cmp #"3"
-                bne _timerDone
-_nextLevel      jmp nextLevel
+                lda #"0"+levelSeconds/10
+                sta statusTimeTens
+                jmp nextLevel
 _finishMatch
                 lda #resultSettlementTicks    ; time is up: pay all open points
                 sta savedIndex

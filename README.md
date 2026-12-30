@@ -10,9 +10,9 @@ A Commodore 64 game of tag entered in **64'er magazine’s 2K competition in 199
 
 | Version | PRG size | Game | Download |
 |---|---:|---|---|
-| [Original 2K](original-2k) | 2,048 bytes | Two players alternate roles between rounds across five stages. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/download/play-2026-12-28-2/ontherun-original-2k.prg) |
-| [New 2K](new-2k) | 2,046 bytes | One or two players, three layouts, one piece of gold at a time. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/download/play-2026-12-28-2/ontherun-new-2k.prg) |
-| [New extended](new-extended) | 6,078 bytes | Three computer difficulties or two players. Five layouts, two pieces of gold at a time, growing tails and sprinting. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/download/play-2026-12-28-2/ontherun-new-extended.prg) |
+| [Original 2K](original-2k) | 2,048 bytes | Two players alternate roles between rounds across five stages. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-original-2k.prg) |
+| [New 2K](new-2k) | 2,042 bytes | One or two players, three layouts, one piece of gold at a time. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-2k.prg) |
+| [New extended](new-extended) | 6,276 bytes | Three computer difficulties or two players. Five layouts, two pieces of gold at a time, growing tails and sprinting. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) |
 
 ZX02 compresses the New 2K file to fit 2,048 bytes. The 1991 original is uncompressed. The extended build also uses ZX02 and fits its 16,384-byte limit.
 
@@ -39,10 +39,12 @@ Each stage gives both players a 30-second turn as CHASER. The RUNNER uses port 1
 ## Playing the new versions
 
 - Player 1 uses port 2 and Player 2 uses port 1. In New 2K, fire on port 2 starts a solo match and fire on port 1 starts two-player play. In New extended, up/down selects the mode and fire starts.
-- Matches last 90 seconds. Head contact triggers a TAG, swaps roles and gives the new RUNNER a 3.5-second lead. A TAG itself earns no points. The RUNNER earns one point per accumulated second, and either player earns five per gold.
+- Matches last 4 minutes 30 seconds. The clock counts down each level, 90 seconds in New 2K and 54 seconds in New extended. The result stays visible for at least 3.5 seconds, even with fire held.
+- Head contact triggers a TAG, swaps roles and gives the new RUNNER a 3.5-second lead. A TAG itself earns no points. The RUNNER earns one point per accumulated second, and either player earns five per gold.
 - New extended’s computer reacts faster at higher difficulties. Medium and hard pursue without deliberate pauses, favour head pursuits and intercepts, and sprint and evade sooner. Easy still leaves occasional openings.
 - New 2K has two barriers per layout, with a passage between them and a route around either end. New extended adds more obstacles as the match advances.
-- New extended adds four tail segments per gold. The CHASER can take segments from the RUNNER’s tail for one point each, capped at eight per bite. Hold fire to sprint. Longer tails tire sooner.
+- New extended adds four tail segments per gold. The CHASER can take segments from the RUNNER’s tail for one point each, capped at eight per bite. Hold fire to sprint. Longer tails tire sooner. The RUNNER can cross the CHASER’s tail freely. Only the CHASER can bite.
+- From level 3 in New extended, a cyan ghost flies through walls in a figure eight. It speeds up each level and pauses during head starts. A head touching it loses up to three of the six sprint bars once per contact. You can still steer and walk. The ghost never changes roles or scores.
 - Both new versions are silent while the heads are far apart. As the chaser closes in, a low hum of two slightly detuned voices fades in and grows. Its pitch shows which player is chasing. Gold and TAG have their own short notes. The hum fades smoothly through pulse width while the SID’s master volume stays fixed, avoiding a thump after a pickup.
 
 ## Build and tests

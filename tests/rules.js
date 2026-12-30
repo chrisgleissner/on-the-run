@@ -161,11 +161,12 @@ function rules2k() {
         joy2("");
     };
     wallCheck();
-    for (const seconds of ["61", "31"]) {
+    for (const seconds of ["01", "01"]) {
         poke(0x5e6, [...seconds].map((digit) => digit.charCodeAt(0)));
         set("framesToSecond", 1);
         run(1);
         layouts.push(layout());
+        ok("each new level starts at 90", row(12).includes("TIME 90"));
         wallCheck();
     }
     ok("all three layouts draw two separate barriers",
@@ -175,6 +176,7 @@ function rules2k() {
 
     // Settle the last survival point together with any final gold award.
     const finish = (first, second) => {
+        set("layoutIndex", 2);
         clearDelay();
         heads(40, 66, 140, 120);
         set("chaser", 1);
@@ -195,13 +197,17 @@ function rules2k() {
     ok("the proximity hum is not restarted after match expiry", !soundUpdatedAfterExpiry);
     ok("first player wins and the final second counts", get("state") === 2 &&
         row(12).includes("PLAYER 1 WINS") && score(0) === 5);
-    run(105);
+    joy2("fire");
+    run(150);
+    ok("fire cannot skip the winner", get("state") === 2);
+    joy2("");
+    run(26);
     start(false);
     ok("port 2 starts human versus computer", get("state") === 1 && get("computerControlled", 1) === 1);
     set("computerControlled", 0, 1);
     finish(1, 4);
     ok("second player wins", row(12).includes("PLAYER 2 WINS"), row(12));
-    run(105);
+    run(176);
     start(true);
     finish(3, 4);
     ok("equal scores show a draw", row(12).includes("DRAW"));
@@ -339,10 +345,10 @@ function extendedRules() {
             }
         }
         ok("field matches live segments " + sample, !invalid && !mismatch, [invalid, mismatch].filter(Boolean).join("; "));
-        const graphics = bytes(0x8800, 192);
-        const spriteY = bytes(0xd000, 10);
+        const graphics = bytes(0x8800, 256);
+        const spriteY = bytes(0xd000, 12);
         const sprites = peek(0xd015);
-        const spriteIntrusions = [0, 0, 2, 1, 1].some((image, slot) =>
+        const spriteIntrusions = [0, 0, 2, 1, 1, 3].some((image, slot) =>
             (sprites & (1 << slot)) && Array.from({ length: 21 }, (_, line) => {
                 const raster = spriteY[2 * slot + 1] + 1 + line;
                 const offset = image * 64 + line * 3;
@@ -464,7 +470,8 @@ function extendedRules() {
     };
     // Advance to the expiry of the current match.
     const end = () => {
-        set("elapsedSeconds", 89);
+        set("levelIndex", 4);
+        set("levelElapsed", 53);
         set("framesToSecond", 1);
         run(2);
     };
@@ -472,6 +479,7 @@ function extendedRules() {
         if (get("state") === 1) {
             end();
         }
+        if (get("state") === 2) run(176);
         set("mode", mode);
         joy2("fire");
         run(1);
@@ -520,7 +528,44 @@ function extendedRules() {
     if (selected("layouts")) checkLevelLayouts();
     if (selected("timing")) checkFrameTiming();
     if (selected("computer")) checkComputerDifficulty();
-    if (selected("core")) checkMatchResults();
+    if (selected("core")) {
+        checkGhost();
+        checkMatchResults();
+    }
+
+    function checkGhost() {
+        start();
+        let lastPhase = 0;
+        for (let level = 1; level <= 4; level++) {
+            set("levelElapsed", 53);
+            set("framesToSecond", 1);
+            run(52);
+            ok("clock advances to layout " + (level + 1),
+                get("levelIndex") === level && get("levelElapsed") === 1);
+            ok("ghost visibility on layout " + (level + 1),
+                peek(0xd015) === (level < 2 ? 31 : 63));
+            if (level < 2) continue;
+            set("headStart", 0);
+            run(50);
+            const phase = peek(LABELS.ghostPhase);
+            ok("patrol accelerates on layout " + (level + 1), phase > lastPhase, phase);
+            lastPhase = phase;
+        }
+        for (const player of [0, 1]) {
+            const other = 1 - player;
+            set("playerX", 132, other);
+            set("playerY", 18, other);
+            set("playerX", peek(LABELS.ghostX), player);
+            set("playerY", peek(LABELS.ghostY), player);
+            set("sprintEnergy", 48, player);
+            set("sprintEnergy", 48, other);
+            run(1);
+            ok("ghost drains only the touching head " + player,
+                get("sprintEnergy", player) === 24 && get("sprintEnergy", other) === 48);
+            run(3);
+            ok("continuous contact drains just once", get("sprintEnergy", player) >= 24);
+        }
+    }
 
     // Check the title, menu, sprite setup and status row.
     function checkTitleAndStart() {
@@ -989,7 +1034,7 @@ function extendedRules() {
                 [trail(0), trail(1)],
             );
             set("headStart", 0);
-            set("elapsedSeconds", 73);
+            set("levelElapsed", 1);
             set("framesToSecond", 50);
             let safe = true;
             let samples = 0;
@@ -998,8 +1043,8 @@ function extendedRules() {
                     joy2(randomKey());
                     joy1(randomKey());
                 }
-                if (get("elapsedSeconds") === 88) {
-                    set("elapsedSeconds", 73);
+                if (get("levelElapsed") === 52) {
+                    set("levelElapsed", 1);
                 }
                 // Keep the moving serpents far enough apart that the wall test
                 // can exercise both full rings without a cut reducing the load.
@@ -1052,8 +1097,8 @@ function extendedRules() {
             let chase = 0;
             run(850, () => {
                 chase++;
-                if (get("elapsedSeconds") === 88) {
-                    set("elapsedSeconds", 73);
+                if (get("levelElapsed") === 52) {
+                    set("levelElapsed", 1);
                 }
                 return get("chaser") === 0;
             });
@@ -1194,7 +1239,7 @@ function extendedRules() {
             let frames = 0;
             let last = 0;
             const times = [];
-            run(4550, () => {
+            run(13550, () => {
                 frames++;
                 levels.add(get("levelIndex"));
                 for (let player = 0; player < 2; player++) {
@@ -1214,8 +1259,8 @@ function extendedRules() {
             ok("computer sprints as chaser and runner in mode " + mode, sprintRoles.size === 2,
                 [...sprintRoles].join("/"));
             ok(
-                "90-second match includes all five levels in mode " + mode,
-                levels.size === 5 && frames >= 4495 && frames <= 4500,
+                "270-second match includes all five levels in mode " + mode,
+                levels.size === 5 && frames >= 13495 && frames <= 13500,
                 frames,
             );
             // Two heads that stick together re-tag every few seconds.
@@ -1296,6 +1341,10 @@ function extendedRules() {
                 (peek(0xd800 + 16 * 40 + 14) & 15) === 4 &&
                 row(20).includes("PRESS FIRE"),
         );
+        joy2("fire down");
+        run(150);
+        ok("fire and direction cannot dismiss the winner early", get("state") === 2);
+        joy2("");
         start(1);
         set("score", 0x11, 1);
         end();

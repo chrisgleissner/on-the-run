@@ -170,7 +170,7 @@ function playMatch(mode, firstSkill, secondSkill) {
     const roleDurations = [];
     const scoreSamples = [];
     let nextLeadCheck = 25;
-    let nextScoreSample = 900;
+    let nextScoreSample = 2700;
     let roleStartedAt = 0;
     let lastGameTick = peek(ZP.frame);
 
@@ -203,17 +203,17 @@ function playMatch(mode, firstSkill, secondSkill) {
             }
         }
         if (frames >= nextScoreSample) {
-            nextScoreSample += 900;
+            nextScoreSample += 2700;
             scoreSamples.push(score(0) + ":" + score(1));
         }
         return peek(ZP.state) !== 1;
     };
     if (extended) {
-        run(5700, observeTick);
+        run(17000, observeTick);
     } else {
         // Joystick decisions are slower than the display. Batch a few video
         // frames at a time while keeping reactions in logical game ticks.
-        for (let video = 0; video < 5700; video += compactInputInterval) {
+        for (let video = 0; video < 17000; video += compactInputInterval) {
             run(compactInputInterval);
             if (observeTick()) break;
         }
@@ -240,7 +240,7 @@ function playMatch(mode, firstSkill, secondSkill) {
             .filter(Boolean)
             .join(" | "),
     );
-    run(125);
+    run(220);
 }
 
 run(200);
@@ -265,7 +265,7 @@ function checkComputerRoleTimes() {
         let previousTick = peek(ZP.frame);
         let previousTag;
         let ticks = 0;
-        for (let video = 0; video < 5700 && peek(ZP.state) === 1; video += sampleInterval) {
+        for (let video = 0; video < 17000 && peek(ZP.state) === 1; video += sampleInterval) {
             run(sampleInterval);
             const tick = peek(ZP.frame);
             ticks += (tick - previousTick) & 255;
@@ -284,7 +284,7 @@ function checkComputerRoleTimes() {
         if (peek(ZP.state) !== 2) {
             throw new Error("two-computer match did not finish");
         }
-        run(125);
+        run(220);
     }
     intervals.sort((a, b) => a - b);
     const quartile = (fraction) => {

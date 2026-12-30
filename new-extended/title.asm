@@ -8,6 +8,12 @@ updateMenu      jsr readMenuStick
                 tax
                 eor previousMenuStick
                 stx previousMenuStick
+                tay
+                lda resultTicks
+                beq +
+                dec resultTicks
+                rts
++               tya
                 and previousMenuStick
                 tay
                 and #stickFire
@@ -135,3 +141,4 @@ _colourMode     lda #12
                 dex
                 bpl _colourMode
                 rts
+resultTicks .byte 0
