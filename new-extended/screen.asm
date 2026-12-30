@@ -470,7 +470,7 @@ menuColourHi .for characterRow := 12, characterRow < 16, characterRow += 1
         .byte >(colourRam+characterRow*screenColumns+15)
         .endfor
 
-helpColumn .byte 4,5,5,8,14,3
+helpColumn .byte 4,5,5,8,14,2
 helpLo  .byte <help1,<help2,<help3,<help4,<help5,<help6
 helpHi  .byte >help1,>help2,>help3,>help4,>help5,>help6
 help1   .ptext "GOLD: 5 POINTS AND A LONGER TAIL"
@@ -478,6 +478,6 @@ help2   .ptext "CHASER TAGS THE RUNNER'S HEAD"
 help3   .ptext "CHASER BITES OFF TAILS TO GROW"
 help4   .ptext "LONG TAILS TIRE SOONER"
 help5   .ptext "FIRE: SPRINT"
-help6   .ptext "CYAN GHOST DRAINS SPRINT FROM LVL 3"
+help6   .ptext "LVL 3+ GHOST: 1S FREEZE, SPRINT DRAIN"
 pressFire .ptext "PRESS FIRE"
         .include "logo.asm"

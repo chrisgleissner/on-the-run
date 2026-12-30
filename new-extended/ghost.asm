@@ -6,15 +6,25 @@ ghostSpeed      .byte 0,0,82,128,164
 ghostPhase      .byte 0
 ghostFraction   .byte 0
 ghostTouch      .byte 0,0
+ghostFreeze     .byte 0,0
 
 resetGhost      lda #0
                 sta ghostPhase
                 sta ghostFraction
                 sta ghostTouch
                 sta ghostTouch+1
+                sta ghostFreeze
+                sta ghostFreeze+1
                 jmp positionGhost
 
-advanceGhost    ldx levelIndex
+; Count down after movement so a new hit blocks the next 50 game ticks.
+advanceGhost    ldx #1
+_thaw           lda ghostFreeze,x
+                beq +
+                dec ghostFreeze,x
++               dex
+                bpl _thaw
+                ldx levelIndex
                 cpx #2
                 bcc _done
                 lda headStart
@@ -44,6 +54,8 @@ _player         lda playerX,x
                 lda ghostTouch,x
                 bne _next
                 inc ghostTouch,x
+                lda #gameFramesPerSecond
+                sta ghostFreeze,x
                 lda sprintEnergy,x
                 sec
                 sbc #maxSprintEnergy/2

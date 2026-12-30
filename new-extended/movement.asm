@@ -1,6 +1,9 @@
 ; Walk with the 2K rest ticks and alternating axes. FIRE uses the
 ; extended sprint cadence while the player has breath.
-movePlayer      lda computerControlled,x
+movePlayer      lda ghostFreeze,x
+                beq +
+                rts
++               lda computerControlled,x
                 beq _human
                 lda computerStick,x
                 jmp _input
