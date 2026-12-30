@@ -249,7 +249,7 @@ _cut            ldx runnerIndex
                 ldx chaser
                 lda cutCount
                 jsr growSerpent
-        ; Keep a long cut from dominating a 90-second score, while
+        ; Keep a long cut from dominating the score, while
         ; transferring every severed segment.
                 lda cutCount
                 cmp #bitePointLimit+1

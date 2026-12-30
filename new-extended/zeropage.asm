@@ -30,7 +30,7 @@ tagNotice               .byte ?  ; TAG remains visible through the runner's lead
 tagArmed                .byte ?  ; Set after the heads separate.
 headStart               .byte ?  ; Runner head start remaining, 0..tagHeadStart logical ticks.
 framesToSecond          .byte ?  ; Match clock divider, 1..gameFramesPerSecond ticks until a second.
-elapsedSeconds          .byte ?  ; Elapsed match time, 0..matchSeconds seconds.
+levelElapsed          .byte ?  ; Elapsed level time, 0..levelSeconds seconds.
 score                   .fill 2  ; Low two score digits per player, packed BCD 00..99.
 scoreHundreds           .fill 2  ; Score hundreds per player, packed BCD 00..99.
 survivalFrames          .fill 2  ; Survival time toward next point per player, 0..49 ticks.
@@ -79,7 +79,7 @@ screenRow               .byte ?  ; Current screen or gold row, character index 0
 screenColumn            .byte ?  ; Current screen or gold column, character index 0..39.
 scratchByte             .byte ?  ; Temporary distance, glyph count or row width, byte 0..255.
 secondScratchByte       .byte ?  ; Temporary text index, mask or energy threshold, byte 0..255.
-spriteXHighBits         .byte ?  ; Packed high bits of five sprite X positions, mask 0..31.
+spriteXHighBits         .byte ?  ; Packed high bits of six sprite X positions, mask 0..63.
 screenPointer           .word ?  ; Screen row or published AI distances, 16-bit CPU address.
 colourPointer           .word ?  ; Colour row or working AI distances, 16-bit CPU address.
 sourcePointer           .word ?  ; Text source or AI queue, 16-bit CPU address.

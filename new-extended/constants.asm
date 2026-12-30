@@ -27,8 +27,9 @@ goldGrowth = 4
 bitePointLimit = 8
 ; Fixed logical game ticks per second, including on NTSC.
 gameFramesPerSecond = 50
-; Match ends after this many logical seconds.
-matchSeconds = 90
+levelSeconds = 54
+lastLevel = 4
+resultDelay = 175
 ; Runner-only movement at the start of a match, in ticks.
 openingHeadStart = gameFramesPerSecond
 tagHeadStart = 175
@@ -41,11 +42,6 @@ goldPoints = 5
 trailSampleDistance = 6
 ; Number of queued route nodes expanded per game tick.
 searchNodesPerTick = 7
-; Seconds of elapsed play at which each later layout becomes due.
-secondLevelTime = 18
-thirdLevelTime = 36
-fourthLevelTime = 54
-fifthLevelTime = 72
 
 ; Collection radius per axis, in two-pixel units.
 goldContactRadius = 3
@@ -139,7 +135,7 @@ vicTextBank = $03
 vicFieldBank = $01
 vicRasterInterrupt = $01
 fieldVicMemory = $18
-spriteCount = 5
+spriteCount = 6
 figureMask = (1 << spriteCount) - 1
 cpuMemoryPort = $01
 characterRom = $d000

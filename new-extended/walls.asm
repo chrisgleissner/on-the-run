@@ -102,6 +102,7 @@ _blocked        clc
 ; In: pending level index. Out: level prepared and banner drawn.
 ; Clobbers: A, X, Y.
 startLevel
+                jsr resetGhost
                 lda nextLevel
                 sta levelIndex
                 lda #openingHeadStart
@@ -319,7 +320,6 @@ fieldRowHigh .for characterRow := 0, characterRow < 25, characterRow += 1
 mapRow  .for tileRow := 0, tileRow <= mapHeight, tileRow += 1
         .byte tileRow*mapWidth
         .endfor
-levelTimes .byte secondLevelTime,thirdLevelTime,fourthLevelTime,fifthLevelTime,255
 levelStart .byte 0,4,9,15,22
 rectX1 .byte  7,11,16,255,  5,12, 3,16,255,  5,9,13, 2,17,255,  3,7,12,15,2,17,255,  3,8,11,15,5,2,17,255
 rectX2 .byte  8,12,17,  0,  7,14, 3,16,  0,  6,10,14,2,17,  0,  4,8,13,16,2,17,  0,  4,9,12,16,6,2,17,0

@@ -17,7 +17,7 @@ scoreAddressLow .byte <(screenRam+scoreColumn),<(screenRam+bottomScoreRow*screen
 scoreAddressHigh .byte >(screenRam+scoreColumn),>(screenRam+bottomScoreRow*screenWidth+scoreColumn)
 statusText   .text " ON THE RUN             JOY2:1P JOY1:2P "
         .cerror *-statusText != matchTextOffset, "Title row must fill one screen line"
-        .text format(" TIME %02d           LEVEL 1              ", matchSeconds)
+        .text format(" TIME %02d           LEVEL 1              ", levelSeconds)
         .cerror *-statusText != resultTextOffset, "Match row must fill one screen line"
         .text "   PLAYER 1 WINS         PRESS FIRE     "
         .cerror *-statusText != resultTextOffset+screenWidth, "Result row must fill one screen line"

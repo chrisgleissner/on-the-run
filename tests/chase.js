@@ -43,7 +43,7 @@ function runTrial(difficulty, level, seed) {
         set("nextLevel", level);
         run(53);
     }
-    set("elapsedSeconds", level * 18);
+    set("levelElapsed", 0);
     set("framesToSecond", 50);
     set("nextLevel", level);
     set("chaser", 1);
@@ -58,16 +58,14 @@ function runTrial(difficulty, level, seed) {
     set("plannedChaser", 255, 1);
     foldAtTail(0, 8);
     foldAtTail(1, 64);
-    // Suppress the timed level change without intervening in the chase.
-    set("elapsedSeconds", level === 4 ? 72 : level * 18 + 1);
-    set("framesToSecond", 250);
     run(1000);
     const tags = get("observedTags");
     const time = (get("roleTimesLow") + 256 * get("roleTimesHigh")) / 50;
     const catchTime = tags && time <= 20 ? time : null;
-    set("elapsedSeconds", 89);
+    set("levelIndex", 4);
+    set("levelElapsed", 53);
     set("framesToSecond", 1);
-    run(4);
+    run(220);
     return catchTime;
 }
 

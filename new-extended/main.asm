@@ -166,7 +166,8 @@ _moveSerpents   jsr eraseCut
 _moveChaser     ldx chaser
                 jsr movePlayer
                 jsr checkContact
-_collectGold    jsr collectGold
+_collectGold    jsr advanceGhost
+                jsr collectGold
                 jsr updateComputers
 _completeTick
 

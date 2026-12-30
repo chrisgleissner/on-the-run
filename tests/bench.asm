@@ -51,8 +51,11 @@ _score          lda scoreHundreds
                 lda #1
                 bcs +
                 lda #2
-+               ldx elapsedSeconds
-                cpx #70
++               ldx levelIndex
+                cpx #lastLevel
+                bne _recordLeadChange
+                ldx levelElapsed
+                cpx #34
                 bne _recordLeadChange
                 ldx framesToSecond
                 cpx #50

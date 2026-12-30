@@ -22,14 +22,15 @@ _countMatchSecond
                 bne _done
                 lda #gameFramesPerSecond
                 sta framesToSecond
-                inc elapsedSeconds
-                lda elapsedSeconds
-                ldx nextLevel
-                cmp levelTimes,x
-                bne +
-                inc nextLevel
-+               cmp #matchSeconds
+                inc levelElapsed
+                lda levelElapsed
+                cmp #levelSeconds
+                bne _done
+                lda levelIndex
+                cmp #lastLevel
                 bne +
                 jmp showResult
-+
++               lda #0
+                sta levelElapsed
+                inc nextLevel
 _done           rts

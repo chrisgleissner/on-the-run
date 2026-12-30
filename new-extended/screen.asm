@@ -116,7 +116,7 @@ _idle           lda #255
                 sta barCache+1
                 rts
 
-statusSources .byte chaser,elapsedSeconds,mode,score,score+1
+statusSources .byte chaser,levelElapsed,mode,score,score+1
               .byte scoreHundreds,scoreHundreds+1,openingLevel,levelIndex,tagNotice
 statusCache .fill 10,255
 
@@ -193,9 +193,9 @@ _score          ldy scoreColumn,x
                 lda #<chaserText
                 ldy #>chaserText
                 jsr printScreenText
-                lda #matchSeconds
+                lda #levelSeconds
                 sec
-                sbc elapsedSeconds
+                sbc levelElapsed
                 ldx #"0"
 -               cmp #10
                 bcc +
@@ -340,7 +340,9 @@ _endrow         tya
 ; Draw the winner or draw and both final scores.
 ; In: match scores and mode. Out: result screen.
 ; Clobbers: A, X, Y.
-showResult      lda #resultState
+showResult      lda #resultDelay
+                sta resultTicks
+                lda #resultState
                 sta state
                 lda #0
                 sta vicSpriteEnable
@@ -468,7 +470,7 @@ menuColourHi .for characterRow := 12, characterRow < 16, characterRow += 1
         .byte >(colourRam+characterRow*screenColumns+15)
         .endfor
 
-helpColumn .byte 4,5,5,8,14,6
+helpColumn .byte 4,5,5,8,14,3
 helpLo  .byte <help1,<help2,<help3,<help4,<help5,<help6
 helpHi  .byte >help1,>help2,>help3,>help4,>help5,>help6
 help1   .ptext "GOLD: 5 POINTS AND A LONGER TAIL"
@@ -476,6 +478,6 @@ help2   .ptext "CHASER TAGS THE RUNNER'S HEAD"
 help3   .ptext "CHASER BITES OFF TAILS TO GROW"
 help4   .ptext "LONG TAILS TIRE SOONER"
 help5   .ptext "FIRE: SPRINT"
-help6   .ptext "A TAG GIVES THE RUNNER A LEAD"
+help6   .ptext "CYAN GHOST DRAINS SPRINT FROM LVL 3"
 pressFire .ptext "PRESS FIRE"
         .include "logo.asm"

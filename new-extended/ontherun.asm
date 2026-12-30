@@ -33,4 +33,5 @@
         .include "serpents.asm"
         .include "contact.asm"
         .include "navigation.asm"
+        .include "ghost.asm"
         .cerror * > $6000, "unpacked game exceeds 16 KiB"

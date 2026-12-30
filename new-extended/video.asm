@@ -17,6 +17,11 @@ setupVideo
                 inx
                 cpx #fieldSpriteImageCount*spriteBytes
                 bne -
+                ldx #63
+-               lda ghostImage,x
+                sta fieldSprites+3*spriteBytes,x
+                dex
+                bpl -
                 ldx #spriteCount-1
 _configureSpriteSlot
                 lda textPointer,x
@@ -166,16 +171,20 @@ _writeSpritePosition
                 bpl _writeSpritePosition
                 lda spriteXHighBits
                 sta vicSpriteXHigh
+                lda levelIndex
+                cmp #2
                 lda #figureMask
+                bcs _enable
+                lda #figureMask & $1f
                 bne _enable
 _hide           lda #0
 _enable         sta vicSpriteEnable
                 rts
 
-textPointer .byte $80,$80,$82,$81,$81
-figureColour .byte 5,4,10,7,7
-spriteX .fill 5
-spriteY .fill 5
+textPointer .byte $80,$80,$82,$81,$81,$83
+figureColour .byte 5,4,10,7,7,3
+spriteX .fill spriteCount
+spriteY .fill spriteCount
 
 ; Keep bitmap colours uniform so both identities can share a cell.
 

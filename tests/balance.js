@@ -26,8 +26,8 @@ function runMatch(difficulty, match) {
     joy2("fire");
     run(4);
     joy2("");
-    run(4650);
-    for (let extra = 0; get("state") === 1 && extra < 8; extra++) {
+    run(13650);
+    for (let extra = 0; get("state") === 1 && extra < 24; extra++) {
         run(150);
     }
     if (get("state") !== 2) {
@@ -59,7 +59,7 @@ function runMatch(difficulty, match) {
     if (PRINT_MATCHES) {
         log(JSON.stringify(result));
     }
-    run(4);
+    run(220);
     return result;
 }
 
