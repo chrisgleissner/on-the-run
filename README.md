@@ -12,7 +12,7 @@ A Commodore 64 game of tag entered in **64'er magazine’s 2K competition in 199
 |---|---:|---|---|
 | [Original 2K](original-2k) | 2,048 bytes | Two players alternate roles between rounds across five stages. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-original-2k.prg) |
 | [New 2K](new-2k) | 2,042 bytes | One or two players, three layouts, one piece of gold at a time. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-2k.prg) |
-| [New extended](new-extended) | 15,368 bytes | A ladder of eight rivals or two players. Five layouts, gold, stars, growing tails, sprinting, a ghost that hunts the RUNNER, and a hall of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) |
+| [New extended](new-extended) | 15,368 bytes | A ladder of eight rivals or two players. Five layouts, gold, stars, growing tails, sprinting, a ghost that hunts the RUNNER, and a hall of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) · [D64](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.d64) |
 
 ZX02 compresses the New 2K file to fit 2,048 bytes. The 1991 original is uncompressed. The extended build also uses ZX02 and fits its 16,384-byte limit.
 
@@ -55,7 +55,7 @@ In both versions head contact swaps the roles and gives the new RUNNER a 3.5-sec
 - From level 3 a ghost hunts the RUNNER through the walls. Its touch freezes either serpent for a second.
 - Points against weak and strong rivals are not comparable, so the hall of fame ranks a rating that includes the strength of the rival. The game saves the ladder and the hall of fame on its disk.
 
-[`new-extended/README.md`](new-extended/README.md) lists all rules, the rating formula and the memory map. The build also writes a disk image with the game, `build/ontherun-new-extended.d64`, which has room for the saved file.
+[`new-extended/README.md`](new-extended/README.md) lists all rules, the rating formula and the memory map. Use the D64 image to keep results: the game saves to the disk it was loaded from.
 
 ### Sound
 

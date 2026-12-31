@@ -173,7 +173,7 @@ async function work(worker) {
                 },
             });
             const text = result.content.filter((part) => part.type === "text").map((part) => part.text).join("\n");
-            const failed = Boolean(result.isError) || /\bFAIL(ED)?\b|"ok":\s*false/.test(text);
+            const failed = Boolean(result.isError) || /\bFAIL(ED)?\b|"ok":\s*false|Stopped in frame/.test(text);
             failures += failed;
             console.log(`=== ${job.name}: ${failed ? "FAILED" : "passed"} in ${((Date.now() - started) / 1000).toFixed(0)} s`);
             console.log(text);
