@@ -2222,7 +2222,9 @@ function extendedRules() {
     function checkCatch() {
         const catchPoints = points(CONST.catchPoints);
         const caughtPoints = points(CONST.caughtPoints);
-        for (const catcher of [0, 1]) {
+        // CATCH_PART (1..3) runs one part of this group on a busy machine.
+        const part = (number) => typeof CATCH_PART === "undefined" || CATCH_PART === number;
+        if (part(1)) for (const catcher of [0, 1]) {
             const caught = 1 - catcher;
             const who = " by player " + (catcher + 1);
             start();
@@ -2276,7 +2278,7 @@ function extendedRules() {
         }
 
         // A new runner who never moves off the chaser is caught again once the lead is over.
-        for (const catcher of [0, 1]) {
+        if (part(1)) for (const catcher of [0, 1]) {
             start();
             catchFixture(catcher);
             clearScores();
@@ -2294,7 +2296,7 @@ function extendedRules() {
         }
 
         // The celebration and the lead earn no bonus, however close the heads are.
-        for (const catcher of [0, 1]) {
+        if (part(2)) for (const catcher of [0, 1]) {
             start();
             catchFixture(catcher);
             clearScores();
@@ -2314,7 +2316,7 @@ function extendedRules() {
         }
 
         // Low letters stay above the lower head.
-        for (const [height, wanted] of [[30, 55], [60, 18]]) {
+        if (part(2)) for (const [height, wanted] of [[30, 55], [60, 18]]) {
             start();
             catchFixture(0);
             set("playerY", height);
@@ -2341,13 +2343,16 @@ function extendedRules() {
             set("demo", 0);
             celebrate();
         };
-        expect("two players, player 1 caught", 1, "P1 IS IT!");
-        expect("two players, player 2 caught", 0, "P2 IS IT!");
-        expect("solo, the person is caught", 1, "YOU'RE IT!", 0);
-        expect("demonstration", 0, "P2 IS IT!", 0, 1);
-        for (let rival = 0; rival < CONST.rivalCount; rival++) {
-            expect("solo, the person catches rival " + rival, 0, "GOT " + rivalName(rival).trim() + "!", rival);
+        if (part(2)) {
+            expect("two players, player 1 caught", 1, "P1 IS IT!");
+            expect("two players, player 2 caught", 0, "P2 IS IT!");
+            expect("solo, the person is caught", 1, "YOU'RE IT!", 0);
+            expect("demonstration", 0, "P2 IS IT!", 0, 1);
+            for (let rival = 0; rival < CONST.rivalCount; rival++) {
+                expect("solo, the person catches rival " + rival, 0, "GOT " + rivalName(rival).trim() + "!", rival);
+            }
         }
+        if (!part(3)) return;
 
         // In the last second of a level the celebration holds the clock.
         start();
