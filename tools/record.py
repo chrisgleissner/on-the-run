@@ -18,7 +18,7 @@ from pathlib import Path
 
 PAL_FRAMES_PER_SECOND = 985248 / (312 * 63)
 DEFAULT_FRAME_COUNTS = (150, 4700)
-SHOWCASE_RIVAL = 5
+SHOWCASE_RIVAL = 2
 DEMO_START_LEAD = 25
 JOY_PORT = 1  # Control port 2, counted from zero.
 VICE_LINE_SIMULATION = "37"  # The only device the monitor can drive. Its lines are active low.
