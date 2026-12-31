@@ -154,3 +154,8 @@ stampInk                .fill 1
         ; unpack.asm
         .cerror * > variablesTwo+variableAreaSize, "the second area is full"
         .endvirtual
+; The loader leaves the RAM below the game free. Nothing here needs a cleared start.
+        .virtual $1000
+stampCount              .fill 1
+recountCut              .fill 1
+        .endvirtual

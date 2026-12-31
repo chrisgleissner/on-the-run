@@ -194,8 +194,8 @@ statusVicMemory = (statusScreen >> 6) | (characterRam >> 10)
 bannerVicMemory = (bannerScreen >> 6) | (characterRam >> 10)
 ; The bitmap and trail rings have their own VIC-bank ranges. The coverage
 ; planes use the remaining RAM, leaving the loader and interrupt vectors intact.
-coverageBlocks = [$0800,$1000,$6100,$8a00,$c800,$e000]
-coverageLimits = [$0c00,$2000,$8000,$a000,$cb00,$ff00]
+coverageBlocks = [$8a00,$e000]
+coverageLimits = [$a000,$ff00]
 .cerror maximumLength > trailMask + 1, "trail must fit its ring"
 
 ; Packed sprite art and screen coordinates.
