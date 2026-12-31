@@ -4,9 +4,8 @@
 bannerTop       = 6
 
 ; Draw the round and the name of the arena, the pairing and what to do.
-; In: round, mode, rival. Out: banner screen. Clobbers: A, X, Y.
-levelBanner     jsr clearBanner
-                lda #6
+; In: round, mode, rival, a cleared banner screen. Out: banner screen. Clobbers: A, X, Y.
+levelBanner     lda #6
                 ldx round
                 stx scratchByte
                 cpx #$10

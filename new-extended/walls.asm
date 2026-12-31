@@ -68,7 +68,10 @@ _done           rts
 ; In: level index and previous positions. Out: transition initialized.
 ; Clobbers: A, X, Y.
 prepareLevel
+                jsr clearBanner               ; The last banner must not show again before the new one is drawn.
                 jsr resetGhost
+                lda #0
+                sta vicSpriteEnable           ; The banner's bank has other sprite pointers.
                 lda #pauseFrames
                 sta levelPause
                 lda #0
