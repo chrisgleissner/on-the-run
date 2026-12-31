@@ -2,9 +2,9 @@
 
 A Commodore 64 game of tag entered in **64'er magazine’s 2K competition in 1991** and improved in 2026. Two serpents share the field. The CHASER closes in while the RUNNER tries to stay clear.
 
-[![New extended gameplay showcase](media/gameplay.gif)](media/gameplay.mp4)
+[![New extended in play](media/new-extended.gif)](media/new-extended.mp4)
 
-[Video with sound](media/gameplay.mp4) · [Playable releases](https://github.com/chrisgleissner/on-the-run/releases) · [New extended source](new-extended/ontherun.asm)
+Videos with sound: [Original 2K](media/original-2k.mp4), [New 2K](media/new-2k.mp4), [New extended](media/new-extended.mp4). The border of the original flashes quickly. · [Playable releases](https://github.com/chrisgleissner/on-the-run/releases) · [New extended source](new-extended/ontherun.asm)
 
 ## Three versions
 
@@ -18,6 +18,8 @@ ZX02 compresses the New 2K file to fit 2,048 bytes. The 1991 original is uncompr
 
 ### Original 2K
 
+[![Original 2K in play](media/original-2k.gif)](media/original-2k.mp4)
+
 | Title | Round in progress | Close approach |
 |---|---|---|
 | ![Original title screen](media/original-2k-1.png) | ![Original split-screen round](media/original-2k-2.png) | ![Original distance feedback](media/original-2k-3.png) |
@@ -25,6 +27,8 @@ ZX02 compresses the New 2K file to fit 2,048 bytes. The 1991 original is uncompr
 Each stage gives both players a 30-second turn as CHASER. The RUNNER uses port 1 in the first round, then port 2. The CHASER uses the other port and can hold fire to double movement. The moving ball can block the CHASER. At displayed distance 0–1 the CHASER earns 100 points per update, at 2–14 it earns 15 minus the distance, and at 15–31 it earns one. Longer distances can deduct points. Distance also drives the SID tone and noise.
 
 ### New 2K
+
+[![New 2K in play](media/new-2k.gif)](media/new-2k.mp4)
 
 | Demo | Match | Result |
 |---|---|---|
@@ -35,6 +39,41 @@ Each stage gives both players a 30-second turn as CHASER. The RUNNER uses port 1
 | Title | Match | Result |
 |---|---|---|
 | ![New extended title and menu](media/new-extended-1.png) | ![New extended match with a rival](media/new-extended-2.png) | ![New extended result](media/new-extended-3.png) |
+
+| In numbers | |
+|---|---|
+| Arenas | 40, in 14 styles of wall and floor |
+| Rivals | 8, two rounds each, the strongest from round 15 on |
+| Turn | 30 to 12 seconds to catch the rival, 10 to 16 seconds to escape it |
+| Points | 100 × round for a turn, 50 for a star, 10 for gold |
+| Game | 3 lives against the computer, 10 rounds for two players |
+| Hall of fame | 8 places for one player and 8 for two, saved to disk |
+| Size | 17,836 bytes packed, 28 KiB unpacked |
+| Video standards | PAL and NTSC, both at 50 game steps per second |
+
+All forty arenas, in the order of the rounds:
+
+![The forty arenas](media/new-extended-arenas.png)
+
+| Rival | Rounds | Habit |
+|---|---|---|
+| WORMY | 1–2 | Slow and sleepy |
+| MAGPIE | 3–4 | Hoards gold |
+| NIBBLER | 5–6 | Eats tails |
+| SLINKY | 7–8 | Hard to catch |
+| VIPER | 9–10 | Never lets go |
+| JINX | 11–12 | Cuts you off |
+| COBRA | 13–14 | Breathless speed |
+| HYDRA | from 15 | Master of all |
+
+How far does one get? The simulator below played 160 games from round 1, half of them on PAL and half on NTSC:
+
+| Simulated player | Median last round | Best round | Mean score | Mean length |
+|---|---:|---:|---:|---:|
+| Beginner | 3 | 5 | 780 | 1:54 |
+| Average | 6 | 10 | 3,270 | 3:28 |
+| Good | 9 | 15 | 7,280 | 4:33 |
+| Expert | 14 | 20 | 17,030 | 6:27 |
 
 ## Playing the new versions
 
@@ -97,7 +136,7 @@ gcc -O3 -o build/play tests/sim/play.c -lm
 build/play build/ontherun-new-extended.prg build/ontherun-new-extended.sym 0 average 1 2 3
 ```
 
-The showcase and the WAV files come from [`tools/record.py`](tools/record.py).
+The videos of the new versions and the WAV files come from [`tools/record.py`](tools/record.py), with the computer playing both sides. [`tools/record_original.py`](tools/record_original.py) films the original, which has no computer player: a script moves both joysticks.
 
 ## Licence
 

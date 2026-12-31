@@ -102,7 +102,7 @@ def read_labels(path):
     }
 
 
-def launch_vice(program, wave_path, port, sid_model):
+def launch_vice(program, wave_path, port, sid_model, extra=()):
     """Start PAL VICE with WAV capture and the game on autostart."""
     command = [
         "xvfb-run",
@@ -125,6 +125,7 @@ def launch_vice(program, wave_path, port, sid_model):
         "1",
         "-autostart",
         os.path.abspath(program),
+        *extra,
     ]
     return subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 

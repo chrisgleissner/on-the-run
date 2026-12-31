@@ -38,10 +38,10 @@ survive rises from 10 to 16 seconds, and the rival moves in more and more of the
 
 | Player | Median round | Mean score |
 |---|---|---|
-| Beginner | 3 | 700 |
-| Average | 6 | 2,700 |
-| Good | 8 | 6,700 |
-| Expert | 13 | 14,600 |
+| Beginner | 3 | 780 |
+| Average | 6 | 3,270 |
+| Good | 9 | 7,280 |
+| Expert | 14 | 17,030 |
 
 There are forty arenas in fourteen styles of wall and floor. One player always starts at the first, two players
 at a random one.
