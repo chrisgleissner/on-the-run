@@ -4,8 +4,12 @@
 ; Choose the head, an intercept, gold or the runner's tail.
 ; In: X chaser and cached opponent state. Out: A target node.
 ; Clobbers: A, Y.
-chaseGoal
-                ldy opposingPlayer
+chaseGoal       ldy rival
+                lda starChase,y
+                jsr starGoal
+                bcc +
+                rts
++               ldy opposingPlayer
                 lda computerControlled,y
                 bne +
                 lda motionIdle,y
@@ -27,9 +31,10 @@ chaseGoal
                 sta targetX
                 lda trailY,y
                 sta targetY
-                lda mode
-                cmp #2
-                bcc _tail
+                ldy rival
+                lda rivalSkills,y
+                and #thriftySkill
+                beq _tail
                 jsr goalDistance
                 clc
                 adc #tailPursuitMargin
@@ -121,7 +126,15 @@ goalDistance
 fleeGoal
                 lda separation
                 cmp #cautiousEscapeRange
-                bcc _escape
+                bcs +
+                jmp _escape
++
+                ldy rival
+                lda starRun,y
+                jsr starGoal
+                bcc +
+                rts
++
                 lda computerStyle,x
                 cmp #1
                 beq _escape
@@ -130,7 +143,9 @@ fleeGoal
                 lda computerStyle,x
                 cmp #3
                 beq _riskGold
-                lda mode
+                ldy rival
+                lda rivalSkills,y
+                and #guardSkill
                 beq _chooseGold
                 lda serpentLength,x
                 lsr
@@ -178,12 +193,7 @@ _double         lda separation
                 cmp separation
                 bcs _escape
                 jmp positionToNode
-_escape         ldy opposingPlayer
-                lda playerX,y
-                sta opponentX
-                lda playerY,y
-                sta opponentY
-                lda #0
+_escape         lda #0
                 sta bestDistance
                 sta candidate
                 lda playerNode
@@ -197,12 +207,12 @@ _loop           ldy candidate
                 beq _next
                 lda nodeX,y
                 sec
-                sbc opponentX
+                sbc threatX
                 jsr absoluteDifference
                 sta targetX
                 lda nodeY,y
                 sec
-                sbc opponentY
+                sbc threatY
                 jsr absoluteDifference
                 clc
                 adc targetX
@@ -230,11 +240,11 @@ _loop           ldy candidate
                 bne _restoreEscapeRating
         ; A shared row or column leaves fewer walls to hide behind.
                 lda nodeX,y
-                eor opponentX
+                eor threatX
                 and #$e0
                 beq _exposed
                 lda nodeY,y
-                eor opponentY
+                eor threatY
                 and #$f0
                 bne _restoreEscapeRating
 _exposed
@@ -257,3 +267,36 @@ _next           inc candidate
                 jmp _loop
 +               lda chosenEscapeNode
                 rts
+
+; Go for the star when it can be reached in time.
+; In: A signed allowance added to the opponent's distance or zero to ignore the star, X player.
+; Out: carry set and A target node if worthwhile. Clobbers: A, Y.
+starGoal        sta starAllowance
+                tay
+                beq _no
+                lda goldPositionX+starSlot
+                beq _no
+                sta targetX
+                lda goldPositionY+starSlot
+                sta targetY
+                jsr goalDistance
+                sta bestDistance
+                stx goalOwner
+                ldx opposingPlayer
+                jsr goalDistance
+                ldx goalOwner
+                clc
+                adc starAllowance
+                bit starAllowance
+                bmi +
+                bcs _yes                      ; Beyond 255: certainly nearer.
+                bcc _compare
++               bcc _no                       ; The margin exceeds the opponent's distance.
+_compare        cmp bestDistance
+                bcc _no
+_yes            jsr positionToNode
+                sec
+                rts
+_no             clc
+                rts
+

@@ -92,7 +92,3 @@ _done           rts
 relocateX .char 0,-8,8,0,0,-16,16,0,0
 relocateEnd
 relocateY .char 0,0,0,-8,8,0,0,-16,16
-relocateIndex .byte 0
-originalX .byte 0
-originalY .byte 0
-candidateX .byte 0

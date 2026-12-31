@@ -71,7 +71,7 @@ _checkBody      lda #1
 _returnFromContact
                 rts
 
-; Contact must end during the lead before another tag can count.
+; Another tag counts once the contact or the lead has ended.
 swapRoles       lda headStart
                 bne _disarm
                 lda tagArmed
@@ -82,7 +82,30 @@ swapRoles       lda headStart
                 sta headStart
                 lda #1
                 sta tagNotice
-                jsr startTagSound
+                sta dareRate                  ; The lead earns no bonus.
+                lda mode                      ; A chant for the caught, a fanfare for a person's catch.
+                ora demo
+                bne +
+                lda runnerIndex
+                beq +
+                lda #triumphEffect
+                .byte $2c                     ; BIT skips the next load.
++               lda #tagEffect
+                jsr startEffect
+                lda #huntAward
+                sta awardKind
+                lda chaser                    ; The caught runner already is the new chaser.
+                eor #1
+                tax
+                lda #catchPoints
+                jsr addScore
+                lda awardPoints               ; Announced once the celebration is over.
+                sta catchAward
+                lda #catchTicks+1
+                sta catchTime
+                ldx chaser
+                lda #caughtPoints
+                jsr loseScore
 _disarm         lda #0
                 sta tagArmed
 _done           rts
@@ -155,8 +178,15 @@ _selectBitmapByte
                 jmp _colour
 _readBitmapByte
                 lda (bitmapPointer),y
-_colour         tax
-                lda bodyPairs,x
+        ; A wall has both bits of a pair set, so ink counts only where the other bit is clear.
+_colour         sta scratchByte
+                ldx runnerInk
+                bmi _upper
+                lsr
+                bpl _ink
+_upper          asl
+_ink            eor #255
+                and scratchByte
                 and biteMask
                 bne _touch
                 lda runnerInk
@@ -249,16 +279,18 @@ _cut            ldx runnerIndex
                 ldx chaser
                 lda cutCount
                 jsr growSerpent
-        ; Keep a long cut from dominating the score, while
-        ; transferring every severed segment.
+                lda #huntAward
+                sta awardKind
                 lda cutCount
-                cmp #bitePointLimit+1
-                bcc +
-                lda #bitePointLimit
-+               sta lastBiteAward
+                jsr segmentPoints
+                pha
                 jsr addScore
+                pla
+                ldx runnerIndex
+                jsr loseScore
                 inc biteCount
-                rts
+                lda #biteEffect
+                jmp startEffect
 
 headPairLeft .char 0,-2,-3,-3,-3,-3,-2,-1
 headPairRight .byte 0,2,3,3,3,3,2,1
@@ -266,18 +298,3 @@ biteLeft .char 0,2,3,4,4,4,4,3,2,1,-1
 biteWidth .byte 2,6,8,10,10,10,10,8,6,4,0
 leftPairs  .byte $ff,$3f,$0f,$03
 rightPairs .byte $c0,$f0,$fc,$ff
-; A wall has both bits set, so remove equal-bit pairs before masking by owner.
-bodyPairs .for pattern := 0, pattern < 256, pattern += 1
-        .byte pattern & (pattern ^ (((pattern & $55) << 1) | ((pattern & $aa) >> 1)))
-        .endfor
-runnerIndex   .byte 0
-biteAge  .byte 0
-biteRow  .byte 0
-biteLine .byte 0
-biteColumn .byte 0
-biteRightColumn .byte 0
-biteMask .byte 0
-biteLastMask .byte 0
-runnerInk .byte 0
-biteIndex .byte 0
-lastBiteAward .byte 0

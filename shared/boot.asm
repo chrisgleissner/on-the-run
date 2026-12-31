@@ -1,7 +1,7 @@
 ; Load at $0801 and unpack the game to $2000 before transferring control.
 ; ZX02 decompressor (c) 2022 DMSC, MIT licence. See ZX02-LICENSE.txt.
 
-relocationBase = $7000
+relocationBase = $8000
 decoderZeroPage = $f7
 offsetHigh   = decoderZeroPage      ; Previous match offset high byte, 0..255.
 packedPointer     = decoderZeroPage+1 ; Next input byte, 16-bit address.
@@ -21,6 +21,8 @@ basicSysToken = $9e
 ; Clobbers: A, X, Y.
 bootGame        sei
 .if EXT                         ; first move the packed data clear of the game
+                lda #$36                      ; Reveal the RAM below the BASIC ROM.
+                sta $01
 packedPages   = (>(packedSize - 1)) + 1
                 ldx #packedPages
                 ldy #0
@@ -132,5 +134,5 @@ initialDecoderState     .byte 0
 packedGame    .binary "../build/game.zx02"
 packedSize    = * - packedGame
 .if EXT
-        .cerror packedSize > $3000, "the packed data would reach the BASIC ROM"
+        .cerror packedSize > $4000, "the packed data would reach other data"
 .endif

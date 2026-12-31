@@ -1,4 +1,5 @@
-// Play full matches with simulated people through C64 Bridge.
+// Play full matches of the 2K game with simulated people. tests/arena.js covers the extended game.
+//   node tools/bridge.mjs --prg build/ontherun-new-2k.prg tests/play.js
 // CONFIG entries contain mode, first skill, second skill or null, and match count.
 // Use CONFIG = [] or COMPUTER_MATCHES = 0 to run either part on its own.
 const PEOPLE = {
@@ -6,7 +7,6 @@ const PEOPLE = {
     average: { delay: 16, interval: 13, error: 5, sprint: 0.6, caution: 0.7 },
     good: { delay: 10, interval: 8, error: 2, sprint: 0.85, caution: 0.95 },
 };
-const extended = "levelIndex" in ZP;
 const gameTicksPerSecond = 50;
 const compactInputInterval = 4;
 const matchesToPlay = typeof CONFIG === "undefined"
@@ -21,34 +21,20 @@ function random() {
     return randomState / 0x7fffffff;
 }
 
-// Read either the extended decimal score or the digits on the 2K screen.
+// Read the three score digits of one player from the screen.
 function score(player) {
-    if (extended) {
-        const lowDigits = peek(ZP.score + player);
-        return 100 * peek(ZP.scoreHundreds + player) + 10 * (lowDigits >> 4) + (lowDigits & 15);
-    }
     const address = player ? 0x7ca : 0x40a;
     return (peek(address) - 48) * 100 + (peek(address + 1) - 48) * 10 + peek(address + 2) - 48;
 }
 
-// Read the positions and energy used for one simulated observation.
-function readField(player) {
-    const observation = {
+// Read the positions used for one simulated observation.
+function readField() {
+    return {
         x: [peek(ZP.playerX), peek(ZP.playerX + 1)],
         y: [peek(ZP.playerY), peek(ZP.playerY + 1)],
         chaser: peek(ZP.chaser),
-        energy: extended ? peek(ZP.sprintEnergy + player) : 0,
-        gold: [],
-        mines: [],
+        gold: [[peek(ZP.goldX), peek(ZP.goldY)]],
     };
-    if (extended) {
-        for (let slot = 0; slot < 2; slot++) {
-            observation.gold.push([peek(ZP.goldPositionX + slot), peek(ZP.goldPositionY + slot)]);
-        }
-    } else {
-        observation.gold.push([peek(ZP.goldX), peek(ZP.goldY)]);
-    }
-    return observation;
 }
 
 // Rate eight directions by separation, a field-edge penalty and judgement error.
@@ -58,13 +44,13 @@ function escapeTarget(playerX, playerY, opponentX, opponentY, skill) {
     let targetY;
     for (let direction = 0; direction < 8; direction++) {
         const angle = (direction * Math.PI) / 4;
-        const x = Math.max(extended ? 4 : 12, Math.min(extended ? 156 : 160, playerX + 40 * Math.cos(angle)));
-        const y = Math.max(extended ? 8 : 58, Math.min(extended ? 92 : 124, playerY + 40 * Math.sin(angle)));
+        const x = Math.max(12, Math.min(160, playerX + 40 * Math.cos(angle)));
+        const y = Math.max(58, Math.min(124, playerY + 40 * Math.sin(angle)));
         let edgePenalty = 0;
         if (random() < skill.caution) {
             edgePenalty =
                 (x < 20 || x > 152 ? 15 : 0) +
-                (y < (extended ? 14 : 64) || y > (extended ? 86 : 119) ? 8 : 0);
+                (y < 64 || y > 119 ? 8 : 0);
         }
         const rating =
             Math.abs(x - opponentX) +
@@ -88,7 +74,7 @@ function simulatedPlayer(skillName, player) {
     let nextDecision = 0;
 
     return (frame) => {
-        const current = readField(player);
+        const current = readField();
         history.push({ frame, field: current });
         while (history.length > 1 && history[1].frame <= frame - skill.delay) {
             history.shift();
@@ -108,14 +94,11 @@ function simulatedPlayer(skillName, player) {
 
         let targetX;
         let targetY;
-        let sprint;
         if (observed.chaser === player) {
             targetX = opponentX;
             targetY = opponentY;
-            sprint = separation > 14 && random() < skill.sprint;
         } else if (separation < 30) {
             [targetX, targetY] = escapeTarget(playerX, playerY, opponentX, opponentY, skill);
-            sprint = random() < skill.sprint;
         } else {
             const distanceToGold = ([x, y]) => Math.abs(x - playerX) + Math.abs(y - playerY) / 2;
             const nearest = observed.gold
@@ -123,34 +106,18 @@ function simulatedPlayer(skillName, player) {
                 .sort((first, second) => distanceToGold(first) - distanceToGold(second))[0];
             targetX = nearest[0] + error() / 2;
             targetY = nearest[1] + error() / 2;
-            sprint = false;
         }
 
-        if (random() < skill.caution) {
-            for (const [mineX, mineY] of observed.mines) {
-                if (
-                    Math.abs(mineX - playerX) < 14 &&
-                    Math.abs(mineY - playerY) < 18 &&
-                    (targetX - playerX) * (mineX - playerX) > 0
-                ) {
-                    targetY = playerY + (playerY > mineY ? 20 : -20);
-                }
-            }
-        }
         const horizontal = targetX < playerX - 2 ? "left " : targetX > playerX + 2 ? "right " : "";
         const vertical = targetY < playerY - 3 ? "up " : targetY > playerY + 3 ? "down " : "";
-        const fire = sprint && current.energy > 8 ? "fire" : "";
-        keys = (horizontal + vertical + fire).trim();
+        keys = (horizontal + vertical).trim();
         return keys;
     };
 }
 
 // Start the selected mode with the fire button on the appropriate port.
 function startMatch(mode, secondSkill) {
-    if (extended) {
-        poke(ZP.mode, mode);
-    }
-    const joystick = !extended && secondSkill ? joy1 : joy2;
+    const joystick = secondSkill ? joy1 : joy2;
     joystick("fire");
     run(6);
     joystick("");
@@ -176,7 +143,7 @@ function playMatch(mode, firstSkill, secondSkill) {
 
     const observeTick = () => {
         const nextTick = peek(ZP.frame);
-        if (nextTick === lastGameTick || (extended && peek(ZP.openingLevel))) {
+        if (nextTick === lastGameTick) {
             return false;
         }
         frames += (nextTick - lastGameTick) & 255;
@@ -208,15 +175,11 @@ function playMatch(mode, firstSkill, secondSkill) {
         }
         return peek(ZP.state) !== 1;
     };
-    if (extended) {
-        run(17000, observeTick);
-    } else {
-        // Joystick decisions are slower than the display. Batch a few video
-        // frames at a time while keeping reactions in logical game ticks.
-        for (let video = 0; video < 17000; video += compactInputInterval) {
-            run(compactInputInterval);
-            if (observeTick()) break;
-        }
+    // Joystick decisions are slower than the display. Batch a few video
+    // frames at a time while keeping reactions in logical game ticks.
+    for (let video = 0; video < 17000; video += compactInputInterval) {
+        run(compactInputInterval);
+        if (observeTick()) break;
     }
     if (peek(ZP.state) !== 2) {
         throw new Error("simulated match did not finish");
@@ -300,6 +263,6 @@ function checkComputerRoleTimes() {
     }
 }
 
-if (!extended && computerMatches > 0) {
+if (computerMatches > 0) {
     checkComputerRoleTimes();
 }

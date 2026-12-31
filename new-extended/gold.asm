@@ -1,11 +1,13 @@
-; Place and collect the two gold pieces and update scores.
+; Place and collect the two gold pieces and the star.
 ; Placement checks walls, both heads and the other piece.
 
-; Test both players against both pieces of gold.
+; Test both players against the star and both pieces of gold.
 ; In: head and gold coordinates. Out: score, trail growth and new gold on contact.
 ; Clobbers: A, X, Y.
-collectGold     ldy #1
-_piece          ldx #1
+collectGold     ldy #starSlot
+_piece          lda goldPositionX,y
+                beq _nextPiece
+                ldx #1
 _player         lda playerX,x
                 sec
                 sbc goldPositionX,y
@@ -21,33 +23,40 @@ _player         lda playerX,x
                 cmp #2*goldContactRadius+1
                 bcs _next
                 sty goldSlot
+                lda #lootAward
+                sta awardKind
+                cpy #starSlot
+                beq _star
                 lda #goldPoints
+                cpx chaser
+                bne +
+                lda #chaserGoldPoints         ; A chaser must not live off gold instead of hunting.
++
                 jsr addScore
                 lda #goldGrowth
                 jsr growSerpent
                 inc goldCount
                 jsr newGold
-                jsr playGoldSound
-                ldy goldSlot
+                lda #goldEffect
+                jsr startEffect
+                jmp _collected
+_star           lda #starPoints
+                jsr addScore
+                lda #maxSprintEnergy
+                sta sprintEnergy,x
+                lda #0
+                sta goldPositionX+starSlot
+                sta starTime
+                sta exhausted,x
+                lda #starEffect
+                jsr startEffect
+_collected      ldy goldSlot
                 jmp _nextPiece
 _next           dex
                 bpl _player
 _nextPiece
                 dey
                 bpl _piece
-                rts
-
-; Add points to the split decimal score.
-; In: A packed BCD points, X player. Out: updated score.
-; Clobbers: A, decimal flag cleared.
-addScore        sed
-                clc
-                adc score,x
-                sta score,x
-                lda scoreHundreds,x
-                adc #0
-                sta scoreHundreds,x
-                cld
                 rts
 
 ; Choose two separated gold positions at the start of a level.
@@ -60,84 +69,157 @@ placeGold
                 jsr newGold
                 inc goldSlot
 
-; Walk the candidate list from a random start. Its permutation visits every
-; site, so closely grouped players cannot trap the random generator.
-
-; Search candidate sites in a permuted order starting at a random index.
+; Walk the open tiles from a random start. The clearance rules relax after a number of
+; failures, so closely grouped players cannot trap the search.
 ; In: gold slot and occupied positions. Out: replacement gold position.
 ; Clobbers: A, X, Y.
-newGold         jsr nextRandom
-                and #31
-                sta goldCandidate
-_try            ldy goldCandidate
-                lda goldColumn,y
-                sta screenColumn
-                asl
-                asl
-                adc #2
-                sta goldX
-                lda goldRow,y
-                sta screenRow
-                asl
-                asl
-                adc #2
-                sta goldY
-                jsr goldPositionFits
-                bcc _advance
+newGold         jsr randomTile
+                lda #0
+                sta goldTries
+_try            jsr nextTile
+                inc goldTries
+                lda wallMap,y
+                bne _try
+                lda goldTries
+                cmp #goldDesperateTries
+                bcs _place
+                lda nodeX,y
+                sta targetX
+                lda nodeY,y
+                sta targetY
                 ldx #1
-_distance
-                lda goldX
-                sec
-                sbc playerX,x
-                jsr absoluteDifference
-                sta scratchByte
-                lda goldY
-                sec
-                sbc playerY,x
-                jsr absoluteDifference
-                clc
-                adc scratchByte
+_distance       jsr goalDistance
                 cmp #goldHeadClearance
-                bcc _advance
+                bcc _try
                 dex
                 bpl _distance
+                lda goldTries
+                cmp #goldRelaxTries
+                bcs _place
                 lda goldSlot
                 eor #1
                 tay
                 lda goldPositionX,y
                 beq _place
-                lda goldX
+                lda #goldPieceClearance
+                jsr clearOfPiece
+                bcc _try
+_place          ldx goldSlot
+                ldy goldTile
+                lda nodeX,y
+                sta goldPositionX,x
+                lda nodeY,y
+                sta goldPositionY,x
+                rts
+
+; Compare the distance from the target to a gold piece with a limit.
+; In: A limit, Y slot, target coordinates. Out: carry set if at least as far.
+; Clobbers: A.
+clearOfPiece    sta pieceLimit
+                lda targetX
                 sec
                 sbc goldPositionX,y
                 jsr absoluteDifference
-                sta scratchByte
-                lda goldY
+                sta distanceScratch
+                lda targetY
                 sec
                 sbc goldPositionY,y
                 jsr absoluteDifference
                 clc
-                adc scratchByte
-                cmp #goldPieceClearance
-                bcs _place
-_advance
-                lda goldCandidate
-                clc
-                adc #goldCandidateStride
-                and #31
-                sta goldCandidate
-                jmp _try
-_place          ldy goldSlot
-                lda goldX
-                sta goldPositionX,y
-                lda goldY
-                sta goldPositionY,y
+                adc distanceScratch
+                cmp pieceLimit
                 rts
 
-goldColumn .byte 3,8,13,18,23,28,33,36, 3,8,13,18,23,28,33,36
-           .byte 3,8,13,18,23,28,33,36, 3,8,13,18,23,28,33,36
-goldRow    .byte 3,3,3,3,3,3,3,3, 8,8,8,8,8,8,8,8
-           .byte 15,15,15,15,15,15,15,15, 21,21,21,21,21,21,21,21
-goldCandidate .byte 0
-goldSlot .byte 0
-goldX .byte 0
-goldY .byte 0
+; Pick a random tile, then step through all of them.
+; In: tile. Out: Y and goldTile hold the next one.
+; Clobbers: A, Y.
+randomTile      jsr nextRandom
+                cmp #tileCount
+                bcc +
+                sbc #tileCount
++               sta goldTile
+                rts
+nextTile        lda goldTile
+                clc
+                adc #tileStride
+                bcs +
+                cmp #tileCount
+                bcc _store
++               sbc #tileCount
+_store          sta goldTile
+                tay
+                rts
+
+; Offer a star twice per level on the tile that both heads can reach about equally soon.
+; One tile is rated per tick, so the search costs no noticeable raster time.
+; In: match clock and heads. Out: star position and remaining time.
+; Clobbers: A, X, Y.
+updateStar      lda starTime
+                beq _absent
+                lda frame
+                lsr
+                bcs _done
+                dec starTime
+                bne _done
+                lda #0
+                sta goldPositionX+starSlot
+_done           rts
+_absent         lda starSearch
+                bne _rate
+                lda framesToSecond
+                cmp #gameFramesPerSecond
+                bne _done
+                lda levelElapsed
+                cmp #starFirstSecond
+                beq +
+                cmp #starSecondSecond
+                bne _done
++               lda #starSearchTries
+                sta starSearch
+                lda #255
+                sta starRating
+                jmp randomTile
+_rate           jsr nextTile
+                lda wallMap,y
+                bne _rated
+                lda nodeX,y
+                sta targetX
+                lda nodeY,y
+                sta targetY
+                ldy #1
+_piece          lda #goldHeadClearance
+                jsr clearOfPiece
+                bcc _rated
+                dey
+                bpl _piece
+                ldx #1
+                jsr goalDistance
+                cmp #goldHeadClearance
+                bcc _rated
+                sta pieceLimit
+                dex
+                jsr goalDistance
+                cmp #goldHeadClearance
+                bcc _rated
+                sbc pieceLimit
+                jsr absoluteDifference
+                cmp starRating
+                bcs _rated
+                sta starRating
+                lda goldTile
+                sta starTile
+_rated          dec starSearch
+                bne _done
+                lda starRating
+                cmp #255
+                beq _done
+                ldy starTile
+                lda nodeX,y
+                sta goldPositionX+starSlot
+                lda nodeY,y
+                sta goldPositionY+starSlot
+                lda #starLifetime
+                sta starTime
+                lda #starAppearsEffect
+                jmp startEffect
+

@@ -1,0 +1,156 @@
+; Working variables of the resident part. They live in system memory that neither the game nor the
+; KERNAL's file routines need, which keeps them out of the program. The start clears both areas.
+
+variableAreaSize = 89
+        .virtual $0200               ; keyboard buffer of BASIC
+variablesOne
+        ; main.asm
+previousKeys            .fill 1
+loadDevice              .fill 1
+unsaved                 .fill 1   ; The career differs from the saved file.
+wins                    .fill 2   ; Matches between two people, packed decimal.
+demoTime                .fill 2
+        ; screen.asm
+bigRow                  .fill 1
+bigTarget               .fill 1
+bigColumn               .fill 1
+bigLine                 .fill 1
+bigLetters              .fill 1
+bigIndex                .fill 1
+bigUpper                .fill 1
+bigLower                .fill 1
+statusNames             .fill 1   ; Set once the fixed parts are drawn.
+        ; computer.asm
+planBits                .fill 1
+opposingPlayer          .fill 1
+opponentNode            .fill 1
+playerNode              .fill 1
+separation              .fill 1
+chosenEscapeNode        .fill 1
+candidate               .fill 1
+firstGoldDistance       .fill 1
+goalOwner               .fill 1
+prediction              .fill 1
+predictionSteps         .fill 1
+bestDistance            .fill 1
+directionIndex          .fill 1
+candidateNode           .fill 1
+originNode              .fill 1
+searchBudget            .fill 1
+sightLeft               .fill 1
+sightWidth              .fill 1
+sightBottom             .fill 1
+sightRow                .fill 1
+        ; sound.asm
+padPhase                .fill 1
+padLevel                .fill 1
+effectHold              .fill 1
+effectWait              .fill 1
+effectStep              .fill 1
+effectWave              .fill 1
+effectPriority          .fill 1
+savedEffectX            .fill 1
+        ; video.asm
+popupTime               .fill 1
+popupColour             .fill 1
+popupPlayer             .fill 1
+popupText               .fill 3
+imageBase               .fill 1
+spriteX                 .fill spriteCount+1
+spriteY                 .fill spriteCount+1
+drawTop                 .fill 1
+        ; banner.asm
+shine                   .fill 1
+        ; scoring.asm
+awardKind               .fill 1
+awardPoints             .fill 1
+segmentOnes             .fill 1
+lossPlayer              .fill 1
+lossPoints              .fill 1
+lossTime                .fill 1   ; Ticks left for the notice beside the score.
+tailBonus               .fill 2
+earnedLow               .fill 8
+        ; serpents.asm and unpack.asm
+stampPresent            .fill 1
+savedMode               .fill 1
+savedRival              .fill 1
+        .cerror * > variablesOne+variableAreaSize, "the first area is full"
+        .endvirtual
+        .virtual $02a7               ; unused by the KERNAL
+variablesTwo
+earnedHigh              .fill 8
+        ; walls.asm
+layoutBits              .fill 2
+layoutIndex             .fill 1
+wallShade               .fill 1
+wallPattern             .fill 16
+savedPlayer             .fill 1
+wallLeft                .fill 1
+wallRight               .fill 1
+rectangleIndex          .fill 1
+rectangleRow            .fill 1
+levelBudget             .fill 1
+        ; movement.asm
+stepCount               .fill 1
+stepsMade               .fill 1
+savedSpeed              .fill 1
+cornerIndex             .fill 1
+exhausted               .fill 2
+slideFlag               .fill 2
+        ; contact.asm
+runnerIndex             .fill 1
+biteAge                 .fill 1
+biteRow                 .fill 1
+biteLine                .fill 1
+biteColumn              .fill 1
+biteRightColumn         .fill 1
+biteMask                .fill 1
+biteLastMask            .fill 1
+runnerInk               .fill 1
+biteIndex               .fill 1
+        ; catch.asm
+catchTime               .fill 1
+catchAward              .fill 1
+catchLength             .fill 1
+catchText               .fill 1
+catchX                  .fill 1
+catchY                  .fill 1
+        ; navigation.asm
+nodeCentreX             .fill 1
+nodeCentreY             .fill 1
+        ; strategy.asm
+starAllowance           .fill 1
+        ; relocation.asm
+relocateIndex           .fill 1
+originalX               .fill 1
+originalY               .fill 1
+candidateX              .fill 1
+        ; gold.asm
+goldTile                .fill 1
+goldTries               .fill 1
+goldSlot                .fill 1
+pieceLimit              .fill 1
+starRating              .fill 1
+starTile                .fill 1
+        ; ghost.asm
+ghostRest               .fill 1   ; Ticks before it hunts again.
+ghostX                  .fill 1
+ghostY                  .fill 1
+ghostHomeX              .fill 1   ; Where it goes while it rests.
+ghostHomeY              .fill 1
+threatX                 .fill 1   ; What a running rival flees from.
+threatY                 .fill 1
+ghostFraction           .fill 1
+ghostFreeze             .fill 2
+        ; serpents.asm
+coverageDelta           .fill 1
+stampPlayer             .fill 1
+stampIndex              .fill 1
+stampRow                .fill 1
+stampRows               .fill 1
+stampColumn             .fill 1
+stampPixels             .fill 1
+stampInk                .fill 1
+        ; unpack.asm
+        .cerror * > variablesTwo+variableAreaSize, "the second area is full"
+        .endvirtual

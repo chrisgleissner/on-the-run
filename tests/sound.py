@@ -56,8 +56,8 @@ def check(prefix):
     """Check the separation contrast and the quieter of the two effects."""
     pad = {}
     for scene in ("far", "medium", "touching"):
-        # Let the fade settle, then measure the detuned voices across several beats.
-        pad[scene] = levels(f"{prefix}-{scene}.wav", 7, 16)
+        # Let the fade settle, measure several beats of the detuned voices and stop before the first star chimes.
+        pad[scene] = levels(f"{prefix}-{scene}.wav", 7, 9)
         mean, peak = pad[scene]
         print(f"{scene:8} RMS {mean:5.1f} dBFS, peak {peak:5.1f} dBFS")
 

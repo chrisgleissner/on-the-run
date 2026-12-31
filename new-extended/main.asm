@@ -6,18 +6,6 @@
 ; Clobbers: A, X, Y.
 start           sei
                 cld
-                ldx #characterRomMapping
-                stx cpuMemoryPort
-                ldx #0
-_copyCharacterRom
-                lda characterRom,x
-                sta characterRam,x
-                lda characterRom+$100,x
-                sta characterRam+$100,x
-                lda characterRom+$500,x
-                sta characterRam+$500,x
-                inx
-                bne _copyCharacterRom
                 lda #gameRamMapping
                 sta cpuMemoryPort
                 lda #ciaDisableInterrupts
@@ -25,11 +13,15 @@ _copyCharacterRom
                 sta ciaNmiControl
                 lda ciaInterruptControl
                 lda ciaNmiControl
+                ldx #0
                 stx ciaPortADirection
                 stx ciaPortBDirection
                 stx vicInterruptEnable
                 stx vicBorder
                 stx vicBackground
+                stx vicBackground+1           ; The mode changes pass through these colours.
+                stx vicBackground+2
+                stx vicBackground+3
                 stx vicSpriteEnable
                 stx vicSpriteDoubleHeight
                 stx vicSpriteDoubleWidth
@@ -37,7 +29,17 @@ _copyCharacterRom
                 stx vicSharedColourOne
                 stx frame
                 stx mode
+                stx rival
+                stx choice
                 stx previousMenuStick
+                stx demo
+                stx paused
+                ldx #variableAreaSize-1
+                lda #0
+-               sta variablesOne,x
+                sta variablesTwo,x
+                dex
+                bpl -
                 lda #$a7
                 sta randomSeed
                 lda #vicTextControlY
@@ -52,14 +54,15 @@ _copyCharacterRom
                 sta ciaVicBank
                 jsr setupVideo
                 jsr setupNavigation
-                jsr initialiseSound
-                ldx #7
--               lda sprintGlyph,x
-                sta characterRam+8*sprintBarGlyph,x
-                dex
-                bpl -
+                ldx lastDevice                ; The device the program came from.
+                bne +
+                ldx #8                        ; Emulators can start a program without one.
++               stx loadDevice
+                jsr storeFront
+                jsr loadFront                 ; Read the career first: the drive needs the interrupts off.
+                jsr resetCareer
+                jsr loadCareer
                 jsr showTitle
-                cli
 
 ; Wait for the frame raster and run the PAL-rate game on either video standard.
 ; In: video timing state. Out: game step or display-only tick.
@@ -86,28 +89,97 @@ gameFrame
                 inc frame
                 lda state
                 cmp #matchState
-                beq updateMatch
-                jsr updateMenu
+                bne +
+                jmp updateMatch
++
+                jsr readMenuStick
+                tax
+                eor previousMenuStick
+                stx previousMenuStick
+                and previousMenuStick
+                ldx state
+                bne +
+                jsr titleInput
+                jmp _sound
++               jsr resultInput
+_sound          lda state                     ; A new match runs its first full tick next.
+                cmp #matchState
+                beq _started
                 jsr updateSound
-                jmp videoDone
+_started        jmp videoDone
+
+; Merge both joystick ports and convert to active-high input.
+; In: CIA joystick inputs. Out: A stick mask. Clobbers: A.
+readMenuStick
+                lda ciaJoystickTwo
+                and ciaJoystickOne
+                eor #$ff
+                and #stickAll
+                rts
 
 ; Reset match state and prepare the first level.
-; In: selected mode. Out: first level banner and initialized match.
+; In: selected mode, demo flag. Out: first level banner and initialized match.
 ; Clobbers: A, X, Y.
-startMatch      ldx #0
+startMatch      jsr darkenScreen
+                jsr initialiseSound
+                jsr clearTextScreens
+                ldx #purpleColour             ; Every rival has a colour of its own.
+                lda mode
+                bne +
+                ldy rival
+                ldx rivalColour,y
++               stx playerColours+1
+                stx figureColour+1
+                jsr initialiseField
+                lda #fieldSpriteMulticolourMask
+                sta vicSpriteMulticolour
+                ldx #spriteCount              ; The interface used the same sprites.
+-               lda figureColour,x
+                sta vicSpriteColour,x
+                dex
+                bpl -
+                lda #0
+                sta popupTime
+                ldx #20                       ; Points cover the same lines again, the sparkle does not.
+-               sta popupImage,x
+                dex
+                bpl -
+                lda videoFrame                ; The moment of the key press varies the gold.
+                eor randomSeed
+                bne +
+                lda #$a7
++               sta randomSeed
+                ldx #0
                 txa
 -               sta chaser,x
                 inx
-                cpx #activePlayer-chaser
+                cpx #demo-chaser
                 bne -
+                ldx #7
+-               sta earnedLow,x
+                sta earnedHigh,x
+                dex
+                bpl -
+                sta paused
+                sta exhausted
+                sta exhausted+1
                 lda #1
                 sta openingLevel
                 sta state
                 sta chaser
                 lda mode
-                cmp #twoPlayerMode
-                beq +
+                bne +
                 inc computerControlled+1
++               lda demo
+                beq +
+                inc computerControlled
+                ldx demoLevel                 ; Show another layout in every demonstration.
+                stx levelIndex
+                stx nextLevel
+                lda #<demoTicks
+                sta demoTime
+                lda #>demoTicks
+                sta demoTime+1
 +               lda #openingHeadStart
                 sta framesToSecond
                 ; The opening head start and initial clock divider share one load.
@@ -123,18 +195,43 @@ _initializePlayers
                 bpl _initializePlayers
                 jsr prepareLevel
                 jsr levelBanner
-        .if benchmark
-                jsr beginObservation
-        .endif
-                jmp videoDone
+                lda #levelEffect
+                jsr startEffect
+                jmp showText
 
 ; Advance one match tick, respecting the tag lead and level transitions.
 ; In: match state. Out: updated clock, movement, contact and computer controls.
 ; Clobbers: A, X, Y.
 updateMatch     jsr readMenuStick
-                sta previousMenuStick
-                lda openingLevel
+                tax
+                eor previousMenuStick
+                stx previousMenuStick
+                and previousMenuStick
+                ldx demo
+                beq _play
+                tax
+                bne _leaveDemo                ; Any new input ends the demonstration.
+                lda demoTime
+                bne +
+                dec demoTime+1
+                bmi _leaveDemo
++               dec demoTime
+                jmp _run
+_leaveDemo      jsr endDemo
+                jmp videoDone
+_play           jsr updatePause
+                lda state
+                cmp #matchState
+                bne _completeTick
+                lda paused
+                bne _completeTick
+_run            lda catchTime
+                beq +
+                jsr catchFrame
+                jmp _completeTick
++               lda levelPause                ; The clock waits for the banner.
                 bne _checkLevelTransition
+                jsr measureGap
                 jsr updateMatchClock
                 lda state
                 cmp #matchState
@@ -162,22 +259,21 @@ _moveSerpents   jsr eraseCut
                 bne _collectGold
                 lda #0
                 sta tagNotice
+                inc tagArmed                  ; A runner that never moved away can be caught again.
                 jmp _collectGold
 _moveChaser     ldx chaser
                 jsr movePlayer
                 jsr checkContact
 _collectGold    jsr advanceGhost
+                jsr updateStar
                 jsr collectGold
                 jsr updateComputers
 _completeTick
 
-; Publish the completed match tick to the optional observer and test harness.
+; Publish the completed match tick to the test harness.
 ; In: match state. Out: incremented frame completion counter.
-; Clobbers: A, X, Y with observer.
+; Clobbers: A, X, Y.
 endFrame
-        .if benchmark
-                jsr observeFrame
-        .endif
                 inc frameComplete
                 jsr updateSound
 
@@ -186,5 +282,41 @@ endFrame
 ; Clobbers: A, X, Y.
 videoDone
                 jsr updateStatus
-videoComplete
                 jmp main
+
+; Watch RUN/STOP to halt the match and Q to leave a halted match.
+; The keyboard shares its port with the joysticks, so read one column and restore it.
+; In: previous keys. Out: paused flag, or the title. Clobbers: A, X, Y.
+updatePause     lda #$ff
+                sta ciaPortADirection
+                lda #$7f                      ; Column of RUN/STOP and Q.
+                sta ciaJoystickTwo
+                lda ciaJoystickOne
+                ldx #$ff
+                stx ciaJoystickTwo
+                inx
+                stx ciaPortADirection
+                eor #$ff
+                and #stopKey | quitKey
+                tax
+                eor previousKeys
+                stx previousKeys
+                and previousKeys              ; Newly pressed keys only.
+                tax
+                and #quitKey
+                beq _stop
+                lda paused
+                beq _done
+                lda #0
+                sta paused
+                jmp showTitle
+_stop           txa
+                beq _done
+                lda paused
+                eor #1
+                sta paused
+_done           rts
+
+stopKey         = $80
+quitKey         = $40
+lastInitials    .text "YOU"

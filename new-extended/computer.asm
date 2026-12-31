@@ -41,7 +41,13 @@ _plan           lda computerControlled,x
                 lda vicRaster
                 cmp #frameRaster
                 bcs +
-                cmp #computerWorkDeadline
+                cmp #computerWorkDeadlineNtsc
+                bcc +
+                ldy computerControlled        ; Two computers on NTSC need an earlier limit.
+                beq _late
+                ldy videoStandard
+                beq _done
+_late           cmp #computerWorkDeadline
                 bcs _done
 +               stx activePlayer
                 jsr chooseComputerStick
@@ -81,6 +87,7 @@ chooseComputerStick
                 sta targetY
                 jsr positionToNode
                 sta playerNode
+                jsr watchGhost
                 lda chaser
                 cmp plannedChaser,x
                 beq _timer
@@ -102,14 +109,23 @@ _style          jsr nextRandom
                 and #strategyJitterMask
                 adc #strategyMinFrames
                 sta styleTime,x
+                ldy rival
+                lda runPlans,y
+                cpx chaser
+                bne +
+                lda chasePlans,y
++               sta planBits
                 jsr nextRandom
-                and #strategyMask
-                ldy mode
-                beq +
-        ; Medium and hard choose head/intercept pursuits and safe escapes.
-        ; Gold detours and speculative double-backs make easy less relentless.
-                and #1
-+               sta computerStyle,x
+                and #strategyMask             ; Shift the chosen pair of bits down.
+                tay
+                lda planBits
+-               dey
+                bmi +
+                lsr
+                lsr
+                bpl -
++               and #strategyMask
+                sta computerStyle,x
 _reaction
                 lda reactionFrames,x
                 beq _choose
@@ -123,7 +139,7 @@ _choose         lda queueReadIndex,x
                 jsr chaseGoal
                 jmp _plan
 _flee           jsr fleeGoal
-_plan           ldy mode
+_plan           ldy rival
                 pha
                 cpx chaser
                 bne +
@@ -138,7 +154,7 @@ _plan           ldy mode
                 jsr startSearch
 _spread         jsr searchSlice
                 ldx activePlayer
-                ldy mode
+                ldy rival
                 lda frame
                 clc
                 adc computerPhase,x
@@ -160,7 +176,9 @@ _spread         jsr searchSlice
                 cmp #stationaryTargetFrames
                 bcs _checkDirectPath
 _stylePursuit
-                lda mode
+                ldy rival
+                lda rivalSkills,y
+                and #directSkill
                 bne _checkDirectPath
                 lda computerStyle,x
                 and #strategyMask
@@ -184,18 +202,26 @@ _route          lda publishedGoal,x
                 cmp #noRouteNode
                 beq _pick
                 tay
-                lda nodeX,y
-                cmp playerX,x
-                bne _centre
-                lda nodeY,y
-                cmp playerY,x
-                bne _centre
+                lda nodeX,y                   ; A sprint covers two units per tick, so near is enough.
+                clc
+                sbc playerX,x
+                cmp #1
+                bcc +
+                cmp #254
+                bcc _centre
++               lda nodeY,y
+                clc
+                sbc playerY,x
+                cmp #1
+                bcc _pick
+                cmp #254
+                bcc _centre
 _pick           cpx chaser
                 beq _path
                 lda headStart
                 bne _evade
                 lda separation
-                ldy mode
+                ldy rival
                 cmp escapeNear,y
                 bcs _path
 _evade          jsr escapeStep
@@ -238,6 +264,9 @@ _destination
                 ldy #1
                 jsr goldAtDestination
                 bcs _steer
+                ldy #starSlot
+                jsr goldAtDestination
+                bcs _steer
                 cpx chaser
                 bne _idle
                 lda separation
@@ -245,7 +274,7 @@ _destination
                 bcs _idle
                 jmp _direct
 _steer          jsr steering
-                ldy mode
+                ldy rival
                 lda separation
                 cmp sprintNear,y
                 bcs _returnStick
@@ -355,11 +384,6 @@ escapeStep
                 sta bestDistance
                 lda #3
                 sta directionIndex
-                ldy opposingPlayer
-                lda playerX,y
-                sta opponentX
-                lda playerY,y
-                sta opponentY
 _step           ldy playerNode
                 jsr getNeighbour
                 bcc _next
@@ -367,12 +391,12 @@ _step           ldy playerNode
                 bne _next
                 lda nodeX,y
                 sec
-                sbc opponentX
+                sbc threatX
                 jsr absoluteDifference
                 sta distanceScratch
                 lda nodeY,y
                 sec
-                sbc opponentY
+                sbc threatY
                 jsr absoluteDifference
                 clc
                 adc distanceScratch
@@ -596,38 +620,12 @@ pointToSearchPages
                 sta searchQueue+1
                 rts
 
-; Easy still leaves occasional openings; medium and hard never pause on purpose.
-; Route searches retain the same raster budget at every difficulty.
-reaction .byte 22,10,2,2
-fleeDelay .byte 45,20,6,6
-hesitateMask .byte 7,3,15,15
-hesitateGap .byte 1,0,0,0
-sprintNear .byte 40,64,88,88
-escapeNear .byte 16,24,32,32
+directSkill     = 1
+guardSkill      = 2
+thriftySkill    = 4
 computerPhase   .byte 0,5
 directionBit  .byte 1,2,4,8
 neighbourOffset .byte 256-mapWidth,mapWidth,255,1
-escapeNodes .byte 22,29,37,83,96,145,154,182,190,197
+escapeNodes .byte 0,10,19,64,70,75,100,119,144,149,155,200,209,219
 escapeEnd
-opposingPlayer   .byte 0
-opponentNode .byte 0
-playerNode .byte 0
-separation .byte 0
-chosenEscapeNode .byte 0
-candidate .byte 0
-firstGoldDistance .byte 0
-goalOwner .byte 0
-prediction .byte 0
-predictionSteps .byte 0
 directionForStick .byte 0,0,1,0,2,2,2,2,3,3,3,3,0,0,1,0
-opponentX    .byte 0
-opponentY    .byte 0
-bestDistance .byte 0
-directionIndex     .byte 0
-candidateNode    .byte 0
-originNode .byte 0
-searchBudget  .byte 0
-sightLeft .byte 0
-sightWidth .byte 0
-sightBottom .byte 0
-sightRow .byte 0

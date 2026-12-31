@@ -3,7 +3,9 @@
 
         .virtual $02
 state                   .byte ?  ; Current screen state, enum 0 title, 1 match, 2 result.
-mode                    .byte ?  ; Selected mode, enum 0 easy through 3 two players.
+mode                    .byte ?  ; Selected mode, enum 0 solo or 1 two players.
+rival                   .byte ?  ; Computer player met in a solo match, index 0..7.
+choice                  .byte ?  ; Highlighted line of the menu, index 0..3.
 previousMenuStick       .byte ?  ; Previous merged joystick input, five-bit active-high mask.
 frame                   .byte ?  ; Logical game tick counter, frames modulo 256.
 randomSeed              .byte ?  ; Pseudo-random generator state, 1..255.
@@ -25,7 +27,6 @@ goldCount               .byte ?  ; Gold pickups in the match, count modulo 256.
 computerControlled      .fill 2  ; Computer controls enabled per player, flag 0 or 1.
 sprintEnergy            .fill 2  ; Remaining sprint reserve per player, 0..maxSprintEnergy units.
 movementFraction        .fill 2  ; Substep progress per player, 0..255 parts of a movement step.
-diagonalPhase           .fill 2  ; Diagonal phase per player, frames modulo 256, low two bits used.
 tagNotice               .byte ?  ; TAG remains visible through the runner's lead.
 tagArmed                .byte ?  ; Set after the heads separate.
 headStart               .byte ?  ; Runner head start remaining, 0..tagHeadStart logical ticks.
@@ -34,8 +35,11 @@ levelElapsed          .byte ?  ; Elapsed level time, 0..levelSeconds seconds.
 score                   .fill 2  ; Low two score digits per player, packed BCD 00..99.
 scoreHundreds           .fill 2  ; Score hundreds per player, packed BCD 00..99.
 survivalFrames          .fill 2  ; Survival time toward next point per player, 0..49 ticks.
-goldPositionX           .fill 2  ; Gold X per slot, two-pixel units 0..159, 0 marks absent.
-goldPositionY           .fill 2  ; Gold Y per slot, two-pixel units 0..99.
+goldPositionX           .fill 3  ; Gold X per slot and the star's, two-pixel units 0..159, 0 marks absent.
+goldPositionY           .fill 3  ; Gold Y per slot and the star's, two-pixel units 0..99.
+dareRate                .byte ?  ; Points per second for the runner: 1, 2 or 4.
+starTime                .byte ?  ; Star lifetime left, 0..starLifetime units of two ticks.
+starSearch              .byte ?  ; Tiles left to rate for the next star, 0..starSearchTries.
 levelIndex              .byte ?  ; Active layout index, 0..4.
 levelPause              .byte ?  ; Level banner remaining, 0..pauseFrames ticks.
 openingLevel            .byte ?  ; Initial field build in progress, flag 0 or 1.
@@ -58,6 +62,10 @@ waypointNode            .fill 2  ; Current waypoint per player, node 0..219 or 2
 publishedPage           .fill 2  ; Published distance page per player, CPU page number 0..255.
 clearSearchPasses       .fill 2  ; Remaining distance-page clear passes per player, count 0..2.
 ; Scratch.
+leadActive              .byte ?  ; The chaser waits, flag 0 or 1 for the status row.
+demo                    .byte ?  ; Demonstration match, flag 0 or 1.
+paused                  .byte ?  ; Match halted by RUN/STOP, flag 0 or 1.
+headGap                 .byte ?  ; Axis-sum distance between the heads, two-pixel units, saturated at 255.
 activePlayer            .byte ?  ; Player being planned, index 0..1.
 videoPhase              .byte ?  ; NTSC tick divider, video-frame phase 0..5.
 videoFrame              .byte ?  ; Video ticks since startup, frames modulo 256.
@@ -85,6 +93,33 @@ colourPointer           .word ?  ; Colour row or working AI distances, 16-bit CP
 sourcePointer           .word ?  ; Text source or AI queue, 16-bit CPU address.
         .endvirtual
 
+
+; The game's own font uses half of its 2 KiB, so four tables follow it.
+        .virtual $3c00
+nodeX                   .fill 256 ; Centre X per map tile.
+nodeY                   .fill 256 ; Centre Y per map tile.
+nodeExitMask            .fill 256 ; Directions that stay on the map per tile.
+trailY                  .fill 256 ; Trail Y per combined ring index.
+        .endvirtual
+; The cassette buffer keeps what outlives a match. The saved file has the same layout.
+hallEntries     = 8
+hallEntrySize   = 10
+hallRating      = 3
+hallRival       = 5
+hallMine        = 6
+hallTheirs      = 8
+careerSize      = 94
+        .virtual $0340
+career                  .fill 4   ; Mark and version of the file.
+unlocked                .byte ?   ; Highest rival open for a challenge, index 0..7.
+careerStars             .fill 8   ; Best result per rival, 0..3 stars.
+hall                    .fill hallEntries*hallEntrySize ; Initials, rating, rival and both scores.
+careerSum               .byte ?
+        .endvirtual
+        .virtual $c000
+trailX                  .fill 256 ; Trail X per combined ring index.
+wallMap                 .fill 256 ; One byte per map tile, 1 marks a wall.
+        .endvirtual
 
 ; The route finder reuses the screen and text scratch after movement and contact.
 publishedDistances = screenPointer
