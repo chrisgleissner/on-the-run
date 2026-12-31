@@ -52,38 +52,42 @@ static int decide(const Skill *k, View *v, View *old, int me, int breath) {
     return s | (sprint && rnd() < k->sprint ? 16 : 0);
 }
 static int bcd(int v) { return (v >> 4) * 10 + (v & 15); }
+/* FREE=n refills the lives and stops after n rounds, to measure every round on its own. NTSC=1 selects that machine. */
 int main(int n, char **a) {
     static u8 image[65536]; const char *s = a[2]; FILE *f = fopen(a[1], "rb"); u8 h[2]; fread(h, 1, 2, f); fread(image + 0x801, 1, 40000, f);
 #define A(v) u16 v = sym(s, #v)
-    A(state); A(rival); A(chaser); A(playerX); A(playerY); A(goldPositionX); A(goldPositionY); A(score); A(scoreHundreds); A(levelIndex); A(levelPause); A(sprintEnergy);
-    A(ghostX); A(ghostY); A(ghostRest); A(ghostFreeze); A(updateMatch); A(startMatch); A(main); A(wallMap); A(headStart); A(goldCount); A(biteCount); A(headGap); A(randomSeed); A(frame); A(titleInput); A(earnedLow); A(earnedHigh); A(mode); A(demo); A(catchTime);
-    int who = atoi(a[3]); const Skill *k = 0; for (int i = 0; i < 4; i++) if (!strcmp(skills[i].name, a[4])) k = &skills[i];
-    static Machine fresh; memcpy(fresh.m, image, 65536); fresh.lines = 312; fresh.perLine = 63; fresh.m[1] = 0x37; fresh.m[0x2a6] = 1; fresh.s = 0xff;
+    A(state); A(rival); A(chaser); A(playerX); A(playerY); A(goldPositionX); A(goldPositionY); A(score); A(scoreHundreds); A(danger); A(levelPause); A(sprintEnergy);
+    A(ghostX); A(ghostY); A(ghostRest); A(ghostFreeze); A(updateMatch); A(startMatch); A(main); A(wallMap); A(headStart); A(goldCount); A(biteCount); A(headGap); A(randomSeed);
+    A(titleInput); A(fleePace); A(mode); A(demo); A(catchTime); A(endTurn); A(turn); A(lives); A(roundIndex); A(levelElapsed);
+    int who = atoi(a[3]), spare = getenv("FREE") ? atoi(getenv("FREE")) : 0, ntsc = getenv("NTSC") != 0;
+    const Skill *k = 0; for (int i = 0; i < 4; i++) if (!strcmp(skills[i].name, a[4])) k = &skills[i];
+    static Machine fresh; memcpy(fresh.m, image, 65536); fresh.lines = ntsc ? 263 : 312; fresh.perLine = ntsc ? 65 : 63; fresh.m[1] = 0x37; fresh.m[0x2a6] = !ntsc; fresh.s = 0xff;
     for (int i = 0x806; image[i] >= '0' && image[i] <= '9'; i++) fresh.pc = fresh.pc * 10 + image[i] - '0';
     c = fresh; while (c.pc != titleInput) step(&c); fresh = c; wall = c.m + wallMap;
     for (int g = 5; g < n; g++) {
         c = fresh; rs = atoi(a[g]) * 2654435761u + who * 97 + 1; for (int i = 0; i < 8; i++) rnd();
         c.m[randomSeed] = 1 + (int)(rnd() * 255); c.m[rival] = who; c.m[mode] = 0; c.m[demo] = 0;
+        if (getenv("PACE")) memset(c.m + fleePace, atoi(getenv("PACE")), 48);     /* Both tables follow each other. */
         c.m[256 + c.s--] = (main - 1) >> 8; c.m[256 + c.s--] = (main - 1); c.pc = startMatch;
-        long t = 0; int stick = 0, wait = 0, was = 1, caught[2] = {0}, ghosted[2] = {0}, froze[2] = {0}, freeTicks = 0, gapSum = 0, near = 0, chase[2] = {0}, late = 0, frames = 0;
+        long t = 0; int stick = 0, wait = 0, was = 0, ghosted[2] = {0}, froze[2] = {0}, freeTicks = 0, gapSum = 0, near = 0; char log[4000] = "", *l = log;
         while (1) {
-            if (c.pc == main + 2) { while (rasterLine(&c) != c.m[main + 1]) c.cycles += 7; frames++; }
+            if (c.pc == main + 2) waitLine(&c, c.m[main + 1]);
+            if (c.pc == endTurn) { l += sprintf(l, " %d%c%c%d", c.m[roundIndex] + 1, c.m[turn] ? 'r' : 'c', c.x ? '-' : '+', c.m[levelElapsed]); if (spare) c.m[lives] = 3; }
             if (c.pc == updateMatch) {
                 View *v = &seen[t % HIST];
                 for (int i = 0; i < 2; i++) v->x[i] = c.m[playerX + i], v->y[i] = c.m[playerY + i];
                 for (int i = 0; i < 3; i++) v->gx[i] = c.m[goldPositionX + i], v->gy[i] = c.m[goldPositionY + i];
-                v->chaser = c.m[chaser]; v->hx = c.m[ghostX]; v->hy = c.m[ghostY]; v->haunt = c.m[levelIndex] > 1 && !c.m[ghostRest];
-                if (v->chaser != was) { caught[v->chaser == 0 ? 1 : 0]++; was = v->chaser; wait = k->late; }
+                v->chaser = c.m[chaser]; v->hx = c.m[ghostX]; v->hy = c.m[ghostY]; v->haunt = c.m[danger] > 1 && !c.m[ghostRest];
+                if (v->chaser != was) was = v->chaser, wait = k->late;
                 for (int i = 0; i < 2; i++) { if (c.m[ghostFreeze + i] > froze[i]) ghosted[i]++; froze[i] = c.m[ghostFreeze + i]; }
-                if (!c.m[levelPause] && !c.m[headStart] && !c.m[catchTime]) { freeTicks++; gapSum += c.m[headGap]; near += c.m[headGap] < 32; chase[c.m[chaser]]++; }
+                if (!c.m[levelPause] && !c.m[headStart] && !c.m[catchTime]) { freeTicks++; gapSum += c.m[headGap]; near += c.m[headGap] < 32; }
                 if (t > HIST) { if (wait) wait--; else { stick = decide(k, &seen[(t - k->late) % HIST], &seen[(t - k->late - 8) % HIST], 0, c.m[sprintEnergy]); wait = k->look; } }
                 c.joy2 = stick; t++;
             }
-            if (c.m[state] == 2 || t > 40000) break;
+            if (c.m[state] == 2 || t > 150000 || (spare && c.m[roundIndex] >= spare)) break;
             step(&c);
         }
-        int sc[2]; for (int i = 0; i < 2; i++) sc[i] = bcd(c.m[scoreHundreds + i]) * 100 + bcd(c.m[score + i]);
-        printf("%d %s %s %d %d  catches %d %d  ghost %d %d  gold %d bites %d  gap %.0f near %.2f chaseshare %.2f secs %.0f", who, k->name, a[g], sc[0], sc[1], caught[0], caught[1], ghosted[0], ghosted[1], c.m[goldCount], c.m[biteCount], (double)gapSum / freeTicks, (double)near / freeTicks, (double)chase[0] / freeTicks, t / 50.0);
-        for (int i = 0; i < 8; i++) printf(" %d", bcd(c.m[earnedHigh + i]) * 100 + bcd(c.m[earnedLow + i])); puts(""); fflush(stdout);
+        printf("%d %s %s %d round %d ghost %d %d gold %d bites %d gap %.0f near %.2f secs %.0f :%s\n", who, k->name, a[g], (bcd(c.m[scoreHundreds]) * 100 + bcd(c.m[score])) * 10, c.m[roundIndex] + 1,
+            ghosted[0], ghosted[1], c.m[goldCount], c.m[biteCount], (double)gapSum / freeTicks, (double)near / freeTicks, t / 50.0, log); fflush(stdout);
     }
 }

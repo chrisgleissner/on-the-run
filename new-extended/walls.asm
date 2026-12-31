@@ -64,22 +64,6 @@ testWallRow     lda mapRow,x
                 lda wallMap,y
 _done           rts
 
-; Select the pending level and start its transition.
-; In: pending level index. Out: level prepared and banner drawn.
-; Clobbers: A, X, Y.
-startLevel
-                jsr payTails
-                lda nextLevel
-                sta levelIndex
-                lda #openingHeadStart
-                sta headStart
-                jsr prepareLevel
-                lda #bonusPauseFrames
-                sta levelPause
-                lda #levelEffect
-                jsr startEffect
-                jmp levelBanner
-
 ; Reset the field, trail cursors and routes for the selected layout.
 ; In: level index and previous positions. Out: transition initialized.
 ; Clobbers: A, X, Y.
@@ -89,10 +73,8 @@ prepareLevel
                 sta levelPause
                 lda #0
                 sta cutCount
-                sta tagNotice
                 sta popupTime
                 sta catchTime
-                sta lossTime
                 sta tagArmed
                 sta clearIndex
                 sta paintLine

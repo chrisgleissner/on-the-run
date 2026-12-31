@@ -153,15 +153,9 @@ updateStatus
                 beq +
                 lda #1
 +               sta leadActive
-                lda lossTime                  ; A loss stays beside the score for a while.
-                beq +
-                dec lossTime
-                beq _redraw
-                cmp #lossTicks
-                bne +
-_redraw         lda #255
-                sta statusCache
-+               ldx #statusSourceEnd-statusSources-1
+                lda catchTime                 ; The notice of a decided turn keeps the lower row.
+                bne _return
+                ldx #statusSourceEnd-statusSources-1
 _scanStatusCache
                 ldy statusSources,x
                 lda $00,y
@@ -197,9 +191,10 @@ _idle           lda #255
                 sta statusNames
                 rts
 
+_return         rts
+
 statusSources .byte chaser,levelElapsed,score,score+1
-              .byte scoreHundreds,scoreHundreds+1,levelIndex,tagNotice
-              .byte dareRate,paused,leadActive
+              .byte scoreHundreds,scoreHundreds+1,lives,paused,leadActive,turnLimit
 statusSourceEnd
 statusCache .fill statusSourceEnd-statusSources,255
 
@@ -245,74 +240,19 @@ drawNames       inc statusNames
                 bpl -
                 rts
 
-; Draw scores, the leader's crown, the clock, both roles and the centre notice.
+; Draw the clock, both roles and the centre: lives, or the round of two people.
 ; In: match state. Out: status rows. Clobbers: A, X, Y.
-drawStatus      ldx #1
-_score          ldy scoreColumn,x
-                lda scoreHundreds,x
-                ora #"0"
-                sta statusScreen,y
-                lda score,x
-                lsr
-                lsr
-                lsr
-                lsr
-                ora #"0"
-                sta statusScreen+1,y
-                lda score,x
-                and #15
-                ora #"0"
-                sta statusScreen+2,y
-                dex
-                bpl _score
-                lda #spaceGlyph
-                sta statusScreen+crownColumnOne
-                sta statusScreen+crownColumnTwo
-                lda scoreHundreds
-                cmp scoreHundreds+1
-                bne +
-                lda score
-                cmp score+1
-+               beq _clock
-                ldy #crownColumnOne
-                bcs +
-                ldy #crownColumnTwo
-+               lda #crownGlyph
-                sta statusScreen,y
-                lda #yellowColour
-                sta colourRam,y
-_clock          ldx #1
-_loss           ldy lossColumn,x
-                lda #spaceGlyph
-                sta statusScreen,y
-                sta statusScreen+1,y
-                sta statusScreen+2,y
-                lda lossTime
-                beq +
-                cpx lossPlayer
-                bne +
-                lda #whiteColour
-                sta colourRam,y
-                sta colourRam+1,y
-                sta colourRam+2,y
-                lda #"-"
-                sta statusScreen,y
-                lda lossPoints
-                lsr
-                lsr
-                lsr
-                lsr
-                ora #"0"
-                sta statusScreen+1,y
-                lda lossPoints
-                and #15
-                ora #"0"
-                sta statusScreen+2,y
-+               dex
-                bpl _loss
-                lda #levelSeconds
+drawStatus      jsr drawScores
+                lda turnLimit
                 sec
                 sbc levelElapsed
+                ldy #whiteColour              ; The last seconds turn yellow.
+                cmp #warningSeconds+1
+                bcs +
+                ldy #yellowColour
++               sty colourRam+clockColumn-1
+                sty colourRam+clockColumn
+                sty colourRam+clockColumn+1
                 ldx #"0"
 -               cmp #10
                 bcc +
@@ -322,14 +262,6 @@ _loss           ldy lossColumn,x
 +               ora #"0"
                 sta statusScreen+clockColumn+1
                 stx statusScreen+clockColumn
-                ldx #whiteColour              ; The last seconds of a level turn yellow.
-                lda levelElapsed
-                cmp #levelSeconds-warningSeconds
-                bcc +
-                ldx #yellowColour
-+               stx colourRam+clockColumn-1
-                stx colourRam+clockColumn
-                stx colourRam+clockColumn+1
 
         ; Roles: the chaser's stands out, but turns grey while waiting.
                 ldx #1
@@ -365,56 +297,152 @@ _roleColour
                 bne -
                 pla
                 tax
-        ; The runner's point rate stands beside that player's sprint bar.
-                ldy rateColumn,x
-                lda #spaceGlyph
-                sta statusScreen+noticeRow*screenColumns,y
-                sta statusScreen+noticeRow*screenColumns+1,y
-                cpx chaser
-                beq _nextRole
-                lda dareRate
-                cmp #2
-                bcc _nextRole
-                ora #"0"
-                sta statusScreen+noticeRow*screenColumns+1,y
-                lda #"X"
-                sta statusScreen+noticeRow*screenColumns,y
-                lda #yellowColour
-                sta colourRam+noticeRow*screenColumns,y
-                sta colourRam+noticeRow*screenColumns+1,y
-_nextRole       dex
+                dex
                 bpl _role
 
-        ; The centre shows one mark per level, or a message.
                 lda paused
                 beq _running
                 ldy #screenColumns-1          ; A halted match uses the whole row.
--               lda pausedText,y
+-               lda pauseText,y
                 sta statusScreen+noticeRow*screenColumns,y
                 lda #whiteColour
                 sta colourRam+noticeRow*screenColumns,y
                 dey
                 bpl -
                 rts
-_running        ldy #4
-_centre         lda tagNotice
-                beq +
-                lda tagNoticeText,y
-                bne _put
-+               lda demo
-                beq +
-                lda demoNotice,y
-                bne _put
-+               lda #dotGlyph
-                cpy levelIndex
-                bcc _put
-                lda #starFullGlyph
-                cpy levelIndex
-                beq _put
-                lda #"."
-_put            sta statusScreen+noticeRow*screenColumns+centreColumn,y
+_running        lda demo
+                beq _lives
+                ldy #4
+-               lda demoNotice,y
+                sta statusScreen+noticeRow*screenColumns+centreColumn,y
                 dey
-                bpl _centre
+                bpl -
+                rts
+_lives          lda mode
+                bne _round
+                ldx #startLives-1
+-               lda #heartGlyph
+                cpx lives
+                bcc +
+                lda #dotGlyph
++               sta statusScreen+noticeRow*screenColumns+centreColumn+1,x
+                lda #lightRedColour
+                sta colourRam+noticeRow*screenColumns+centreColumn+1,x
+                dex
+                bpl -
+                rts
+_round          ldx #centreColumn-screenColumns+noticeRow*0+40
+                ldy #0
+                jsr putRound
+                lda #"/"
+                sta statusScreen+noticeRow*screenColumns+centreColumn+2
+                lda #"1"
+                sta statusScreen+noticeRow*screenColumns+centreColumn+3
+                lda #"0"
+                sta statusScreen+noticeRow*screenColumns+centreColumn+4
+                rts
+
+; Write the round into the centre of the lower row. Clobbers: A.
+putRound        lda round
+                lsr
+                lsr
+                lsr
+                lsr
+                beq +
+                ora #"0"
+                sta statusScreen+noticeRow*screenColumns+centreColumn
++               lda round
+                and #15
+                ora #"0"
+                sta statusScreen+noticeRow*screenColumns+centreColumn+1
+                rts
+
+; Draw the scores, and the crown of the leader when two people play. Against the computer the
+; right-hand side shows the round instead. Clobbers: A, X, Y.
+drawScores      ldx #0
+                jsr drawScore
+                lda mode
+                bne _two
+                lda round
+                lsr
+                lsr
+                lsr
+                lsr
+                beq +
+                ora #"0"
+                sta statusScreen+roundColumn+6
++               lda round
+                and #15
+                ora #"0"
+                sta statusScreen+roundColumn+7
+                ldx #5
+-               lda roundText,x
+                sta statusScreen+roundColumn,x
+                lda #whiteColour
+                sta colourRam+roundColumn,x
+                sta colourRam+roundColumn+2,x
+                dex
+                bpl -
+                lda hall+hallScore            ; The crown goes to whoever passes the best score.
+                cmp scoreHundreds
+                bne +
+                lda hall+hallScore+1
+                cmp score
++               lda #spaceGlyph
+                bcs +
+                lda #crownGlyph
++               sta statusScreen+crownColumnOne
+                lda #yellowColour
+                sta colourRam+crownColumnOne
+                rts
+_two            inx
+                jsr drawScore
+                lda #spaceGlyph
+                sta statusScreen+crownColumnOne
+                sta statusScreen+crownColumnTwo
+                lda scoreHundreds
+                cmp scoreHundreds+1
+                bne +
+                lda score
+                cmp score+1
++               beq _done
+                ldy #crownColumnOne
+                bcs +
+                ldy #crownColumnTwo
++               lda #crownGlyph
+                sta statusScreen,y
+                lda #yellowColour
+                sta colourRam,y
+_done           rts
+
+; Write a score of five digits without leading zeros. In: X player. Clobbers: A, Y; X preserved.
+drawScore       ldy scoreColumn,x
+                lda #0
+                sta scratchByte
+                lda scoreHundreds,x
+                jsr _pair
+                lda score,x
+                jsr _pair
+                lda #"0"                      ; Points come in tens.
+                sta statusScreen,y
+                rts
+_pair           pha
+                lsr
+                lsr
+                lsr
+                lsr
+                jsr _digit
+                pla
+                and #15
+_digit          bne +
+                cmp scratchByte
+                bne +
+                lda #spaceGlyph
+                bne _put
++               inc scratchByte
+                ora #"0"
+_put            sta statusScreen,y
+                iny
                 rts
 
 ; Point at the eight characters of the right-hand player's name.
@@ -441,16 +469,17 @@ pointToOpponentName
 nameLength      = 8
 clockColumn     = 19
 centreColumn    = 17
-crownColumnOne  = 13
-crownColumnTwo  = 26
-scoreColumn     .byte 9,28
-lossColumn      .byte 14,23
+crownColumnOne  = 15
+crownColumnTwo  = 24
+roundColumn     = 23
+scoreColumn     .byte 9,26
 roleColumn      .byte 10,24
-rateColumn      .byte 7,31
 roleTexts       .text "CHASER"
 runnerText      .text "RUNNER"
 demoNotice      .text "DEMO "
-tagNoticeText   .text "TAG! "
+roundText       .text "ROUND "
+        ; Forty characters for the lowest row of a halted match.
+pauseText       .text " PAUSED  FIRE: PLAY ON  RUN/STOP: QUIT  "
 playerOneName   .text "PLAYER 1"
 playerTwoName   .text "PLAYER 2"
 playerColours   .byte greenColour,purpleColour,lightGreyColour ; The last one stands for a draw.

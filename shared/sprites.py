@@ -148,7 +148,7 @@ def halo(dashed):
     return pixel
 
 
-def star(turn):
+def star(turn, size=9.0):
     """Return a five-pointed star, turned by the given angle in degrees."""
 
     def pixel(column, row):
@@ -157,7 +157,7 @@ def star(turn):
         angle = (math.degrees(math.atan2(offset_y, offset_x)) + 90 + turn) % 72
         angle = math.radians(abs(angle - 36))
         # The outline runs from an inner corner (36 degrees off a tip) to the tip.
-        inner, outer = 3.9, 9.0
+        inner, outer = 0.43 * size, size
         tip = (outer * math.cos(math.radians(36)), outer * math.sin(math.radians(36)))
         slope_x, slope_y = tip[0] - inner, tip[1]
         limit = inner * slope_y / (math.cos(angle) * slope_y - math.sin(angle) * slope_x)
@@ -253,6 +253,9 @@ def compact_sprites():
 def main():
     """Write the requested sprite set to the output path."""
     output = Path(sys.argv[1])
+    if "star" in sys.argv[2:]:                # Eight steps of a fifth of a turn, while the star breathes.
+        output.write_bytes(b"".join(pack_hires(star(9 * step, 9 + math.sin(math.pi * step / 4))) for step in range(8)))
+        return
     extended = "ext" in sys.argv[2:]
     output.write_bytes(extended_sprites() if extended else compact_sprites())
 

@@ -7,12 +7,21 @@
 #include <math.h>
 typedef uint8_t u8; typedef uint16_t u16;
 typedef struct {
-    u8 m[65536], io[4096], a, x, y, s, p; u16 pc; uint64_t cycles; long steal; u8 joy1, joy2; int lines, perLine;
+    u8 m[65536], io[4096], a, x, y, s, p; u16 pc; uint64_t cycles, lineEnd; u8 joy1, joy2; int lines, perLine, line;
 } Machine;
 enum {C=1, Z=2, I=4, D=8, B=16, U=32, V=64, N=128};
 static inline int ioVisible(Machine *c) { return (c->m[1] & 4) && (c->m[1] & 3); }
 static inline int romVisible(Machine *c) { return c->m[1] & 2; }
-static inline int rasterLine(Machine *c) { return (c->cycles / c->perLine) % c->lines; }
+/* Follow the raster; a bad line takes 40 cycles away as it starts. */
+static inline void follow(Machine *c) {
+    while (c->cycles >= c->lineEnd) {
+        c->lineEnd += c->perLine; if (++c->line >= c->lines) c->line = 0;
+        if (c->line >= 51 && c->line < 251 && !((c->line - 51) & 7)) c->cycles += 40;
+    }
+}
+static inline int rasterLine(Machine *c) { return c->line; }
+/* Skip the wait for a raster line. */
+static inline void waitLine(Machine *c, int line) { while (c->line != line) { c->cycles = c->lineEnd; follow(c); } }
 static u8 rd(Machine *c, u16 a) {
     if (a < 0xd000) return c->m[a];
     if (a < 0xe000) {
@@ -64,7 +73,7 @@ static const u8 cyc[256] = {
 2,6,2,6,3,3,3,3,2,2,2,2,4,4,4,4,2,6,2,6,4,4,4,4,2,5,2,5,5,5,5,5,2,6,2,6,3,3,3,3,2,2,2,2,4,4,4,4,2,5,2,5,4,4,4,4,2,4,2,4,4,4,4,4,
 2,6,2,8,3,3,5,5,2,2,2,2,4,4,6,6,2,5,2,8,4,4,6,6,2,4,2,7,4,4,7,7,2,6,2,8,3,3,5,5,2,2,2,2,4,4,6,6,2,5,2,8,4,4,6,6,2,4,2,7,4,4,7,7};
 static void step(Machine *c) {
-    u8 op = rd(c, c->pc++); int line = c->cycles / c->perLine; u16 a = 0; u8 t; int cc = op & 3, mode = (op >> 2) & 7;
+    u8 op = rd(c, c->pc++); u16 a = 0; u8 t; int cc = op & 3, mode = (op >> 2) & 7;
     c->cycles += cyc[op];
 #define F() rd(c, c->pc++)
 #define W() (t = F(), t | F() << 8)
@@ -120,9 +129,7 @@ static void step(Machine *c) {
         default: goto bad;
     } else goto bad;
 end:
-    if ((int)(c->cycles / c->perLine) != line) {
-        int l = rasterLine(c); if (l >= 51 && l < 251 && !((l - 51) & 7)) c->cycles += 40;
-    }
+    follow(c);
     return;
 bad: fprintf(stderr, "opcode %02x at %04x\n", op, c->pc); abort();
 }

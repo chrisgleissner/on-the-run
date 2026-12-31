@@ -71,41 +71,13 @@ _checkBody      lda #1
 _returnFromContact
                 rts
 
-; Another tag counts once the contact or the lead has ended.
+; The turn ends once the heads have been apart and the lead is over.
 swapRoles       lda headStart
                 bne _disarm
                 lda tagArmed
                 beq _done
-                lda runnerIndex
-                sta chaser
-                lda #tagHeadStart
-                sta headStart
-                lda #1
-                sta tagNotice
-                sta dareRate                  ; The lead earns no bonus.
-                lda mode                      ; A chant for the caught, a fanfare for a person's catch.
-                ora demo
-                bne +
-                lda runnerIndex
-                beq +
-                lda #triumphEffect
-                .byte $2c                     ; BIT skips the next load.
-+               lda #tagEffect
-                jsr startEffect
-                lda #huntAward
-                sta awardKind
-                lda chaser                    ; The caught runner already is the new chaser.
-                eor #1
-                tax
-                lda #catchPoints
-                jsr addScore
-                lda awardPoints               ; Announced once the celebration is over.
-                sta catchAward
-                lda #catchTicks+1
-                sta catchTime
                 ldx chaser
-                lda #caughtPoints
-                jsr loseScore
+                jmp endTurn
 _disarm         lda #0
                 sta tagArmed
 _done           rts
@@ -279,15 +251,13 @@ _cut            ldx runnerIndex
                 ldx chaser
                 lda cutCount
                 jsr growSerpent
-                lda #huntAward
-                sta awardKind
-                lda cutCount
-                jsr segmentPoints
-                pha
-                jsr addScore
-                pla
-                ldx runnerIndex
-                jsr loseScore
+                lda cutCount                  ; Every segment is a breath for the chaser.
+                asl
+                adc sprintEnergy,x
+                cmp #maxSprintEnergy
+                bcc +
+                lda #maxSprintEnergy
++               sta sprintEnergy,x
                 inc biteCount
                 lda #biteEffect
                 jmp startEffect

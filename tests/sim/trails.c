@@ -5,7 +5,7 @@
 #undef main
 int main(int n, char **a) {
     const char *s = a[2]; FILE *f = fopen(a[1], "rb"); u8 h[2]; fread(h, 1, 2, f);
-    static u8 want[100][160]; A(state); A(rival); A(updateMatch); A(startMatch); A(titleInput); A(trailX); A(trailY); A(trailHead); A(trailTail); A(visibleLength); A(cutCount); A(cutPlayer); A(cutTail); A(levelPause); A(serpentLength); A(randomSeed); A(levelIndex);
+    static u8 want[100][160]; A(state); A(rival); A(updateMatch); A(startMatch); A(titleInput); A(trailX); A(trailY); A(trailHead); A(trailTail); A(visibleLength); A(cutCount); A(cutPlayer); A(cutTail); A(levelPause); A(serpentLength); A(randomSeed); A(roundIndex);
     A(wallMap); A(floorCells); u16 entry = sym(s, "main"), field = sym(s, "fieldBitmap"); int ntsc = n > 6;
     fread(c.m + 0x801, 1, 40000, f); c.lines = ntsc ? 263 : 312; c.perLine = ntsc ? 65 : 63; c.m[1] = 0x37; c.m[0x2a6] = !ntsc; c.s = 0xff;
     for (int i = 0x806; c.m[i] >= '0' && c.m[i] <= '9'; i++) c.pc = c.pc * 10 + c.m[i] - '0';
@@ -35,7 +35,7 @@ int main(int n, char **a) {
                         if (w ? (w == 3 ? have != 1 && have != 2 : have != w) : have != ground) wrong++;
                     }
                 }
-                if (wrong && !bad++) printf("tick %ld level %d: %d wrong pixels, cut %d\n", t, c.m[levelIndex], wrong, c.m[cutCount]);
+                if (wrong && !bad++) printf("tick %ld level %d: %d wrong pixels, cut %d\n", t, c.m[roundIndex], wrong, c.m[cutCount]);
             }
         }
         step(&c);

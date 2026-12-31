@@ -106,6 +106,7 @@ _bitmap         lda #$14                      ; Both banks show the character RO
                 lda #fieldVicMemory
                 sta vicMemory
                 lda #vicBitmapControlX
+                ora fieldShake
                 sta vicControlX
                 lda #vicBitmapControlY
                 sta vicControlY
@@ -235,7 +236,7 @@ _writeSpritePosition
                 ldx catchTime
                 bne _write
                 lda #baseSprites
-                ldx levelIndex
+                ldx danger
                 cpx #2
                 bcc +
                 ora #ghostSprite
@@ -276,35 +277,13 @@ movePopup       lda popupTime
                 dec spriteY+7
 _done           rts
 
-; Announce points above a head. In: A packed decimal points, X player, Y award kind.
-; Out: notice started for gold, stars and bites. X preserved. Clobbers: A, Y.
-showPoints      cpy #lootAward
-                beq +
-                cpy #huntAward
-                bne _silent
-+               pha
-                ldy #spaceGlyph
-                and #$f0
-                beq +
-                lsr
-                lsr
-                lsr
-                lsr
-                ora #"0"
-                tay
-+               pla
-                and #15
-                ora #"0"
-                sty popupText+1
-                sta popupText+2
-                lda #"+"
-                cpy #spaceGlyph               ; Keep the sign next to a single digit.
-                bne +
+; Announce points above a head. In: A tens below ten, X player. X preserved. Clobbers: A, Y.
+showPoints      ora #"0"
                 sta popupText+1
-                tya
-+               sta popupText
-                bne startPopup                ; A glyph code is never zero here.
-_silent         rts
+                lda #"+"
+                sta popupText
+                lda #"0"
+                sta popupText+2
 
 ; Draw popupText into the last sprite at a head. In: X player. Clobbers: A, Y; X preserved.
 startPopup      lda playerColours,x
@@ -389,15 +368,22 @@ _head           lda ghostFreeze,x
                 bne _setHead
 _awake          lda figureColour,x
                 sta vicSpriteColour,x
+                lda catchTime                 ; Whoever lost the turn shuts its eyes.
+                beq +
+                cpx turnWinner
+                beq +
+                lda #closedEyes
+                bne _setHead
++
                 cpx chaser
                 bne _runner
                 lda headStart
                 beq _look
                 lda #closedEyes               ; The chaser waits out the lead.
                 bne _setHead
-_runner         lda dareRate
-                cmp #1
-                beq _look
+_runner         lda headGap
+                cmp #nearRange
+                bcs _look
                 lda #wideEyes
                 bne +
 _look           lda #0
@@ -445,9 +431,7 @@ _setHead        jsr setImage
                 inx
                 jsr setImage
                 pla
-                ora #starImage
-                inx
-                jsr setImage
+                jsr turnStar
                 lda videoFrame
                 lsr
                 lsr
@@ -464,6 +448,59 @@ _setHead        jsr setImage
                 lda #(popupImage-fieldSprites)/spriteBytes
                 sta fieldScreen+spritePointerOffset+7
                 rts
+
+; Turn the star: while one image shows, the next of eight steps goes into the other, a quarter per frame.
+; In: videoFrame. Out: pointer of sprite 6. Clobbers: A, X, Y.
+turnStar        lda videoFrame
+                lsr
+                lsr
+                pha
+                clc
+                adc #1
+                pha
+                and #7                        ; Address of the next step: 64 bytes each.
+                lsr
+                sta sourcePointer+1
+                lda #0
+                ror
+                sta sourcePointer
+                lsr sourcePointer+1
+                ror sourcePointer
+                clc
+                lda sourcePointer
+                adc #<starFrames
+                sta sourcePointer
+                lda sourcePointer+1
+                adc #>starFrames
+                sta sourcePointer+1
+                lda videoFrame
+                and #3
+                asl
+                asl
+                asl
+                asl
+                tay
+                pla
+                and #1
+                beq +
+                lda #spriteBytes
++               sta scratchByte
+                tya
+                ora scratchByte
+                tax
+                lda #16
+                sta scratchByte
+-               lda (sourcePointer),y
+                sta fieldSpritesHigh+(starImage-16)*spriteBytes,x
+                sta spriteGraphics+starImage*spriteBytes,x
+                inx
+                iny
+                dec scratchByte
+                bne -
+                pla
+                and #1
+                ora #starImage
+                ldx #6
 
 ; Point one sprite at an image in both VIC banks.
 ; In: A image, X sprite. Out: pointers set; A, X preserved. Clobbers: Y.

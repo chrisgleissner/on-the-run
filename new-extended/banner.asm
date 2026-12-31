@@ -1,22 +1,43 @@
-; Announce a level with enlarged letters and a moving shine.
+; Announce a round with enlarged letters and a moving shine.
 ; The banner screen covers the field while the next layout is cleared and painted.
 
 bannerTop       = 6
 
-; Draw the level number and name, then the pairing or the tail payments.
-; In: level, openingLevel, tailBonus, rival. Out: banner screen. Clobbers: A, X, Y.
+; Draw the round and the name of the arena, the pairing and what to do.
+; In: round, mode, rival. Out: banner screen. Clobbers: A, X, Y.
 levelBanner     jsr clearBanner
-                lda levelIndex
-                clc
-                adc #"1"
-                sta levelWordNumber
+                lda #6
+                ldx round
+                stx scratchByte
+                cpx #$10
+                bcc +
+                lda #4                        ; Two digits need one more letter.
++               sta bannerColumn
+                txa
+                and #15
+                ora #"0"
+                sta roundWordNumber
+                lda #7
+                cpx #$10
+                bcc +
+                lda roundWordNumber
+                sta roundWordNumber+1
+                txa
+                lsr
+                lsr
+                lsr
+                lsr
+                ora #"0"
+                sta roundWordNumber
+                lda #8
++               sta roundWord
                 lda #>(bannerScreen-statusScreen)
                 sta bigTarget
                 lda #bannerTop
                 sta bigRow
-                lda #<levelWord
-                ldy #>levelWord
-                ldx #6
+                lda #<roundWord
+                ldy #>roundWord
+                ldx bannerColumn
                 jsr drawBigText
                 ldy #0                        ; The arena's name in eight centred characters.
                 ldx #0
@@ -26,8 +47,6 @@ levelBanner     jsr clearBanner
                 inx
                 cpx #8
                 bne -
-                lda openingLevel
-                beq _bonus
                 ldx #16
                 ldy #versusText-bannerTexts
                 jsr bannerLine
@@ -64,45 +83,48 @@ _skip           iny
                 inx
                 cpx #16
                 bne -
-                beq _final
-_bonus          ldx #16
-                ldy #bonusText-bannerTexts
+_final          ldy #turnsText-bannerTexts
+                lda mode
+                beq +
+                ldy #turnsForTwoText-bannerTexts
+                lda roundIndex
+                cmp #roundsForTwo-1
+                bne +
+                ldy #finalText-bannerTexts
++               lda mode
+                bne +
+                lda roundIndex                ; Every rival has been beaten once.
+                cmp #rivalCount*roundsPerRival
+                bne +
+                ldy #championText-bannerTexts
++               ldx #21
                 jsr bannerLine
-                ldx #1
-_player         ldy bonusColumn,x
-                lda #"+"
-                sta bannerScreen+18*screenColumns,y
-                lda tailBonus,x
+                ldx #14                       ; What a turn is worth: a hundred times the round.
+                ldy #worthText-bannerTexts
+                jsr bannerLine
+                ldx #24
+                lda round
                 lsr
                 lsr
                 lsr
                 lsr
+                beq +
                 ora #"0"
-                sta bannerScreen+18*screenColumns+1,y
-                lda tailBonus,x
+                sta bannerScreen+14*screenColumns,x
+                inx
++               lda round
                 and #15
                 ora #"0"
-                sta bannerScreen+18*screenColumns+2,y
-                lda playerColours,x
-                sta colourRam+18*screenColumns,y
-                sta colourRam+18*screenColumns+1,y
-                sta colourRam+18*screenColumns+2,y
-                dex
-                bpl _player
-_final          lda levelIndex
-                cmp #lastLevel
-                bne +
-                ldx #21
-                ldy #finalText-bannerTexts
-                jsr bannerLine
-+               ldx #nameLength-1
--               ldy openingLevel
-                beq +
-                lda playerColours
+                sta bannerScreen+14*screenColumns,x
+                lda #"0"
+                sta bannerScreen+14*screenColumns+1,x
+                sta bannerScreen+14*screenColumns+2,x
+                ldx #nameLength-1
+-               lda playerColours
                 sta colourRam+16*screenColumns+9,x
                 lda playerColours+1
                 sta colourRam+16*screenColumns+22,x
-+               lda #lightGreyColour
+                lda #lightGreyColour
                 sta colourRam+12*screenColumns+16,x
                 dex
                 bpl -
@@ -121,8 +143,8 @@ _row            stx scratchByte
                 adc scratchByte
                 sta secondScratchByte         ; The glint leans to the right.
                 lda bannerShade,x
-                ldx #27
--               sta colourRam+bannerTop*screenColumns+6,y
+                ldx #31
+-               sta colourRam+bannerTop*screenColumns+4,y
                 iny
                 dex
                 bpl -
@@ -174,14 +196,20 @@ clearBanner     ldx #0
 
 bannerShade     .byte whiteColour,yellowColour,8,9
 bannerRowOffset .byte 0,40,80,120
-bonusColumn     .byte 9,28
-levelWord       .byte 7
-                .text "LEVEL "
-levelWordNumber .text "1"
+bannerColumn    .byte 6
+roundWord       .byte 7
+                .text "ROUND "
+roundWordNumber .text "1 "
 bannerTexts
 versusText      .byte 18,3
                 .text "VS."
-bonusText       .byte 11,18
-                .text "EVERY TAIL PAYS UP"
-finalText       .byte 7,26
-                .text "LAST LEVEL: ALL POINTS X 2"
+turnsText       .byte 10,21
+                .text "FIRST CATCH, THEN RUN"
+turnsForTwoText .byte 7,26
+                .text "P1 CATCHES FIRST, THEN P2."
+worthText       .byte 12,11
+                .text "WIN A TURN:"
+championText    .byte 8,24
+                .text "ALL BEATEN! HOW FAR NOW?"
+finalText       .byte 15,10
+                .text "LAST ROUND"

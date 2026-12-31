@@ -48,7 +48,7 @@ putCharacter    sty savedColumn
                 rts
 
 ; Write a digit pair or a single digit. In: A packed decimal. Clobbers: A.
-putRating       cmp #$10                      ; Four digits, the first may stay blank.
+putRating       cmp #$10                      ; The first digit may stay blank.
                 bcs putDecimal
                 pha
                 lda #spaceGlyph
@@ -67,10 +67,31 @@ putDigit        and #15
                 ora #"0"
                 jmp putCharacter
 
-; Write three digits. In: A hundreds, Y tens and ones. Clobbers: A.
-putPoints       jsr putDigit
-                tya
-                jmp putDecimal
+; Write a score of five digits without leading zeros. In: X player. Clobbers: A, X, Y.
+putScore        lda scoreHundreds,x
+                ldy score,x
+putPoints       sty savedGlyph
+                ldx #0
+                jsr _pair
+                lda savedGlyph
+                jsr _pair
+                lda #"0"                      ; Points come in tens.
+                jmp putCharacter
+_pair           pha
+                lsr
+                lsr
+                lsr
+                lsr
+                jsr _digit
+                pla
+                and #15
+_digit          bne +
+                cpx #0
+                bne +
+                lda #spaceGlyph
+                jmp putCharacter
++               inx
+                jmp putDigit
 
 ; Write a rival's name without its leading blanks. In: A rival. Clobbers: A, Y.
 putRival        asl

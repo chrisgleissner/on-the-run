@@ -1,0 +1,194 @@
+; Rounds, turns and lives. Every round is a new arena and has two turns: each side chases once.
+; Whoever chases must make the catch before the clock runs out, whoever runs must last that long.
+; The winner of a turn gets a hundred points times the round. Against the computer a lost turn costs one of
+; three lives, and the game goes on until none is left. Two people play ten rounds.
+
+startLives      = 3
+roundsForTwo    = 10
+roundsPerRival  = 2
+
+; Prepare the first round. In: mode, rival, demo. Clobbers: A, X, Y.
+firstRound      lda #startLives
+                sta lives
+                lda rival
+                sta chosenRival               ; The menu keeps the choice while the rivals change.
+                ldx #0
+                lda mode
+                bne +
+                lda rival                     ; A stronger rival means a later first round.
+                asl
+                tax
++               stx roundIndex
+                lda #0
+                sta fieldShake
+                ldy mode                      ; Two people start anywhere, a climb always at the first arena.
+                beq +
+                jsr nextRandom
+                and #31
++               sta arenaStart
+                lda #0
+                sta round
+                sed
+-               lda round
+                clc
+                adc #1
+                sta round
+                dex
+                bpl -
+                cld
+
+; Set everything that depends on the round. In: roundIndex, mode. Out: rival, danger, arena, turnLimit.
+; Clobbers: A, X, Y.
+setupRound      lda roundIndex
+                lsr
+                tax
+                cpx #rivalCount
+                bcc +
+                ldx #rivalCount-1
++               lda mode
+                bne +
+                stx rival
++               cpx #4
+                bcc +
+                ldx #4
++               stx danger
+                lda roundIndex
+                clc
+                adc arenaStart
+-               cmp #arenaCount
+                bcc +
+                sbc #arenaCount
+                bcs -
++               sta arena
+                ldx #purpleColour             ; Every rival has a colour of its own.
+                lda mode
+                bne +
+                ldy rival
+                ldx rivalColour,y
++               stx playerColours+1
+                stx figureColour+1
+                lda #0
+                sta turn
+                sta statusNames
+
+; Start the clock of a turn. In: turn, mode, roundIndex. Clobbers: A, X.
+startClock      lda #0
+                sta levelElapsed
+                lda #gameFramesPerSecond
+                sta framesToSecond
+                lda #secondsForTwo
+                ldx mode
+                bne _set
+                ldx roundIndex
+                cpx #lastStep
+                bcc +
+                ldx #lastStep
++               lda turn
+                bne _hunted
+                lda fleePace,x                ; The person chases: less and less time.
+                sta pace
+                lda chaseSeconds,x
+                bne _set
+_hunted         lda huntPace,x                ; The rival chases: longer and longer.
+                sta pace
+                lda escapeSeconds,x
+_set            sta turnLimit
+                rts
+secondsForTwo   = 20
+lastStep        = 23                          ; From round 24 on it stays as hard as it can be.
+; Seconds of both turns, and how many ticks of 256 the rival walks in them. The rival of a round is
+; always the same, so these numbers also level out the differences between the rivals.
+chaseSeconds    .byte 30,29,28,27,25,24,23,22,21,20,20,19
+                .byte 18,18,17,16,16,15,14,14,14,13,12,12
+escapeSeconds   .byte 10,10,11,11,11,11,12,12,12,12,13,13
+                .byte 13,13,14,14,14,14,15,15,15,15,16,16
+fleePace        .byte 165,172,179,186,194,201,208,215,219,224,228,232
+                .byte 237,241,246,250,251,251,252,252,253,254,254,255
+huntPace        .byte 130,136,142,149,155,162,168,175,181,188,194,200
+                .byte 206,212,219,225,230,235,240,245,248,250,252,255
+
+; Decide a turn. In: X winner. Out: roles swapped, points and lives booked, celebration started.
+; Clobbers: A, X, Y.
+endTurn         stx turnWinner
+                lda chaser
+                sta turnChaser
+                eor #1
+                sta chaser
+                lda #0
+                sta tagArmed
+                sta headStart
+                lda #celebrationTicks+1
+                sta catchTime
+                lda round                     ; Points count in tens: ten for each round.
+                asl
+                asl
+                asl
+                asl
+                sta awardPoints
+                lda round
+                lsr
+                lsr
+                lsr
+                lsr
+                tay
+                lda awardPoints
+                jsr addScore
+                lda mode
+                ora demo
+                bne +
+                lda turnWinner
+                beq +
+                dec lives
++               ldy #tagEffect                ; A catch has the chant, an escape a song or a sigh.
+                lda turnWinner
+                cmp turnChaser
+                beq +
+                ldy #triumphEffect
+                ora mode
+                beq +
+                lda mode
+                bne +
+                ldy #freezeEffect
++               tya
+                jmp startEffect
+
+; Go on after the celebration. In: turn, lives, mode. Out: next turn, next round or the result.
+; Clobbers: A, X, Y.
+nextTurn        lda #0
+                sta statusNames               ; The notice covered the lower row.
+                lda mode
+                ora demo
+                bne +
+                lda lives
+                bne +
+                jmp showResult
++               lda turn
+                bne _nextRound
+                inc turn
+                lda #turnLead
+                sta headStart
+                jmp startClock
+_nextRound      lda mode
+                beq +
+                lda roundIndex
+                cmp #roundsForTwo-1
+                bne +
+                jmp showResult
++               inc roundIndex
+                sed
+                lda round
+                clc
+                adc #1
+                cld
+                bcc +
+                lda #$99
++               sta round
+                jsr setupRound
+                lda #openingHeadStart
+                sta headStart
+                jsr prepareLevel
+                lda #bonusPauseFrames
+                sta levelPause
+                lda #levelEffect
+                jsr startEffect
+                jmp levelBanner

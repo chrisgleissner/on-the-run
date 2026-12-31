@@ -27,25 +27,25 @@ goldCount               .byte ?  ; Gold pickups in the match, count modulo 256.
 computerControlled      .fill 2  ; Computer controls enabled per player, flag 0 or 1.
 sprintEnergy            .fill 2  ; Remaining sprint reserve per player, 0..maxSprintEnergy units.
 movementFraction        .fill 2  ; Substep progress per player, 0..255 parts of a movement step.
-tagNotice               .byte ?  ; TAG remains visible through the runner's lead.
 tagArmed                .byte ?  ; Set after the heads separate.
-headStart               .byte ?  ; Runner head start remaining, 0..tagHeadStart logical ticks.
+headStart               .byte ?  ; Runner head start remaining, 0..turnLead logical ticks.
 framesToSecond          .byte ?  ; Match clock divider, 1..gameFramesPerSecond ticks until a second.
-levelElapsed          .byte ?  ; Elapsed level time, 0..levelSeconds seconds.
-score                   .fill 2  ; Low two score digits per player, packed BCD 00..99.
-scoreHundreds           .fill 2  ; Score hundreds per player, packed BCD 00..99.
-survivalFrames          .fill 2  ; Survival time toward next point per player, 0..49 ticks.
+levelElapsed          .byte ?  ; Elapsed time of the turn, 0..turnLimit seconds.
+score                   .fill 2  ; Tens and hundreds of the score per player, packed BCD 00..99.
+scoreHundreds           .fill 2  ; Thousands of the score per player, packed BCD 00..99.
+turn                    .byte ?  ; Turn of the round, 0 or 1. Player 1 chases first.
+lives                   .byte ?  ; Lives left against the computer, 0..3.
 goldPositionX           .fill 3  ; Gold X per slot and the star's, two-pixel units 0..159, 0 marks absent.
 goldPositionY           .fill 3  ; Gold Y per slot and the star's, two-pixel units 0..99.
-dareRate                .byte ?  ; Points per second for the runner: 1, 2 or 4.
+turnLimit               .byte ?  ; Seconds of this turn.
 starTime                .byte ?  ; Star lifetime left, 0..starLifetime units of two ticks.
 starSearch              .byte ?  ; Tiles left to rate for the next star, 0..starSearchTries.
-levelIndex              .byte ?  ; Active layout index, 0..4.
+danger                  .byte ?  ; How dangerous the ghost is, 0..4. It appears from 2 on.
 levelPause              .byte ?  ; Level banner remaining, 0..pauseFrames ticks.
 openingLevel            .byte ?  ; Initial field build in progress, flag 0 or 1.
 clearIndex              .byte ?  ; Next group of clear pages, index 0..clearPageEnd-clearPageTable.
 paintLine               .byte ?  ; Next wall row to paint, character row 0..23.
-nextLevel               .byte ?  ; Pending layout index, 0..4.
+roundIndex              .byte ?  ; Round counted from 0.
 plannedChaser           .fill 2  ; Chaser at last plan per player, index 0..1 or 255 for no plan.
 computerStyle           .fill 2  ; Current strategy per player, index 0..3.
 styleTime               .fill 2  ; Strategy countdown per player, 0..164 ticks.
@@ -103,18 +103,15 @@ trailY                  .fill 256 ; Trail Y per combined ring index.
         .endvirtual
 ; The cassette buffer keeps what outlives a match. The saved file has the same layout.
 hallEntries     = 8
-hallEntrySize   = 10
-hallRating      = 3
-hallRival       = 5
-hallMine        = 6
-hallTheirs      = 8
-careerSize      = 94
-pausedText      = $039e                       ; Forty characters behind the career.
+hallEntrySize   = 6
+hallScore       = 3                           ; Thousands and tens in packed decimal.
+hallRound       = 5
+hallSize        = hallEntries*hallEntrySize
+careerSize      = 6+2*hallSize
         .virtual $0340
 career                  .fill 4   ; Mark and version of the file.
-lastRival               .byte ?   ; The rival of the next match, index 0..7.
-careerStars             .fill 8   ; Best result per rival, 0..3 stars.
-hall                    .fill hallEntries*hallEntrySize ; Initials, rating, rival and both scores.
+lastRival               .byte ?   ; The first rival of the next match, index 0..7.
+hall                    .fill 2*hallSize ; Initials, score and round. The table for two people comes second.
 careerSum               .byte ?
         .endvirtual
         .virtual $c000

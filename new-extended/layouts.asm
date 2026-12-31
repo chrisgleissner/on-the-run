@@ -82,4 +82,84 @@ allArenas
         .word $000,$000,$07e,$27c,$278,$270,$060,$240,$200,$204,$000
         .byte 5,$2a,$f2
         .text " WINGS  "
-arenaCount      = 20
+        ; heart: 196 open tiles, 16 landmarks
+        .word $000,$000,$070,$088,$108,$008,$010,$020,$180,$000,$000
+        .byte 2,$2a,$12
+        .text " HEART  "
+        ; invader: 150 open tiles, 10 landmarks
+        .word $000,$000,$020,$3e0,$3f0,$3f8,$3fa,$03a,$1a0,$008,$000
+        .byte 9,$5d,$1b
+        .text "INVADER "
+        ; spider: 158 open tiles, 16 landmarks
+        .word $000,$000,$38c,$3c8,$380,$39e,$380,$3c8,$08c,$000,$000
+        .byte 11,$bc,$19
+        .text " SPIDER "
+        ; hourglas: 172 open tiles, 14 landmarks
+        .word $000,$000,$3fc,$018,$010,$0c0,$010,$018,$3fc,$000,$000
+        .byte 5,$98,$79
+        .text "HOURGLAS"
+        ; crown: 160 open tiles, 14 landmarks
+        .word $000,$000,$242,$266,$2fe,$000,$3fc,$000,$36c,$000,$000
+        .byte 10,$98,$72
+        .text " CROWN  "
+        ; smile: 188 open tiles, 16 landmarks
+        .word $000,$000,$060,$060,$000,$202,$006,$00c,$3f0,$000,$000
+        .byte 2,$97,$1b
+        .text " SMILE  "
+        ; forest: 146 open tiles, 14 landmarks
+        .word $000,$000,$084,$1ce,$084,$230,$378,$330,$303,$397,$007
+        .byte 8,$5d,$79
+        .text " FOREST "
+        ; robot: 152 open tiles, 16 landmarks
+        .word $000,$000,$3c0,$040,$34e,$002,$3f2,$3f0,$3f2,$060,$000
+        .byte 4,$bc,$76
+        .text " ROBOT  "
+        ; spiral: 166 open tiles, 16 landmarks
+        .word $000,$000,$1fc,$004,$3e4,$024,$320,$024,$1e4,$004,$000
+        .byte 3,$6e,$14
+        .text " SPIRAL "
+        ; bridges: 160 open tiles, 16 landmarks
+        .word $000,$000,$3ef,$000,$060,$37b,$060,$000,$3ef,$000,$000
+        .byte 6,$98,$f6
+        .text "BRIDGES "
+        ; stairs: 166 open tiles, 12 landmarks
+        .word $000,$000,$1c0,$070,$21c,$384,$070,$21c,$380,$070,$000
+        .byte 0,$6e,$fb
+        .text " STAIRS "
+        ; beehive: 176 open tiles, 12 landmarks
+        .word $000,$000,$0cc,$212,$212,$0c8,$120,$120,$04c,$00c,$000
+        .byte 7,$97,$19
+        .text "BEEHIVE "
+        ; anchor: 168 open tiles, 18 landmarks
+        .word $000,$000,$300,$300,$3e0,$200,$204,$20e,$20c,$3f8,$000
+        .byte 0,$be,$16
+        .text " ANCHOR "
+        ; moth: 164 open tiles, 16 landmarks
+        .word $000,$000,$09e,$132,$222,$232,$000,$21c,$304,$23c,$000
+        .byte 7,$4a,$19
+        .text "  MOTH  "
+        ; dungeon: 160 open tiles, 12 landmarks
+        .word $000,$000,$3bc,$0a4,$084,$0a0,$02e,$3a0,$00a,$3aa,$000
+        .byte 1,$bc,$8b
+        .text "DUNGEON "
+        ; harbour: 156 open tiles, 16 landmarks
+        .word $000,$000,$3aa,$02a,$32a,$200,$2fc,$000,$32a,$32a,$000
+        .byte 13,$63,$16
+        .text "HARBOUR "
+        ; atoll: 174 open tiles, 16 landmarks
+        .word $000,$000,$1f0,$00c,$0c4,$2c0,$0c4,$00c,$1f0,$000,$000
+        .byte 13,$28,$76
+        .text " ATOLL  "
+        ; chips: 128 open tiles, 12 landmarks
+        .word $000,$000,$1fc,$3fe,$1fc,$000,$1fc,$3fe,$1fc,$000,$000
+        .byte 9,$53,$1b
+        .text " CHIPS  "
+        ; dragon: 144 open tiles, 14 landmarks
+        .word $000,$000,$206,$31c,$3f8,$3e2,$38e,$312,$230,$066,$000
+        .byte 10,$2a,$79
+        .text " DRAGON "
+        ; finale: 140 open tiles, 10 landmarks
+        .word $000,$000,$332,$278,$0fc,$1fe,$0fc,$278,$332,$000,$000
+        .byte 5,$4e,$72
+        .text " FINALE "
+arenaCount      = 40

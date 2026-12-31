@@ -31,7 +31,8 @@ build_packed() (
     64tass -q -b -a -C --vice-labels -l "$label_file" \
         --normal-labels -l "build/$program_name.sym" -L "$listing_file" \
         -o build/game.bin "$assembly_source"
-    "${ZX02:-zx02}" -f build/game.bin build/game.zx02 >/dev/null 2>&1
+    # QUICK=1 packs fast for test runs. A release is always packed with full effort.
+    "${ZX02:-zx02}" -f ${QUICK:+-q} build/game.bin build/game.zx02 >/dev/null 2>&1
 
     entry_address=$(sed -n 's/^al \([0-9a-f]*\) \.start$/\1/p' "$label_file")
     64tass -q -a -C -D "EXT=$extended_loader" -D "START=\$$entry_address" \
@@ -51,6 +52,7 @@ python3 shared/sprites.py build/sprites-2k.bin
 build_packed ontherun-new-2k new-2k/ontherun.asm 0 2048
 
 python3 shared/sprites.py build/sprites-extended.bin ext
+python3 shared/sprites.py build/star.bin star
 python3 new-extended/art/font.py build/font.bin
 python3 new-extended/art/title.py build/title.bin
 "${ZX02:-zx02}" -f build/title.bin build/title.zx02 >/dev/null 2>&1

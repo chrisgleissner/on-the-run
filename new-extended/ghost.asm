@@ -1,9 +1,9 @@
-; The ghost joins the hunt from the third level on. It drifts straight through walls towards the
+; The ghost joins the hunt from the fifth round on. It drifts straight through walls towards the
 ; runner, so no corner stays safe, but it is slower than a walking serpent. Whoever it touches
 ; freezes for a second and loses half a full breath. That can be the runner in front of the chaser,
 ; or a chaser the runner has led into it. Then the ghost fades and withdraws for a while.
 
-ghostSpeed      .byte 0,0,72,92,112           ; Per axis, in 1/256 unit per tick, for each level.
+ghostSpeed      .byte 0,0,72,86,100           ; Per axis, in 1/256 unit per tick, for each step of danger.
 ghostRestTicks  = 200
 ghostStartTicks = 100
 
@@ -29,7 +29,7 @@ _thaw           lda ghostFreeze,x
                 dec ghostFreeze,x
 +               dex
                 bpl _thaw
-                ldx levelIndex
+                ldx danger
                 cpx #2
                 bcc _rest
                 lda headStart
@@ -119,7 +119,7 @@ watchGhost      ldy opposingPlayer
                 sta threatY
                 cpx chaser
                 beq _done
-                lda levelIndex
+                lda danger
                 cmp #2
                 bcc _done
                 lda ghostRest

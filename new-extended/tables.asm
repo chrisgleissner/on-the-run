@@ -1,20 +1,25 @@
-; Tables of the front end that fill the gap between the packed picture and the character set.
-
-; The first hall of fame. Points and rivals agree with the ratings.
+; The first hall of fame, for one player and then for two.
 famous          .macro
                 .text \1
-                .byte \2,\3,\4,\5,\6,\7,\8
+                .byte \2,\3,\4
                 .endmacro
-careerDefaults  .byte $4f,$54,$52,1           ; Mark and version of the file.
-                .byte 2                       ; First rival: neither the weakest nor a strong one.
-                .fill rivalCount,0            ; Stars per rival.
-                .famous "ACE",$16,$00,6,2,$00,2,$50
-                .famous "SID",$14,$50,4,2,$55,2,$30
-                .famous "VIC",$13,$00,3,2,$60,2,$10
-                .famous "CIA",$11,$50,2,2,$70,1,$95
-                .famous "PLA",$10,$00,1,2,$80,1,$80
-                .famous "ROM",$08,$50,1,2,$50,2,$25
-                .famous "RAM",$07,$00,0,2,$60,2,$10
-                .famous "BUS",$05,$50,0,2,$20,2,$60
+careerDefaults  .byte $4f,$54,$52,2           ; Mark and version of the file.
+                .byte 0                       ; The first match starts with the first rival.
+                .famous "ACE",$05,$00,$08
+                .famous "SID",$03,$50,$07
+                .famous "VIC",$02,$50,$06
+                .famous "CIA",$01,$70,$05
+                .famous "PLA",$01,$00,$04
+                .famous "ROM",$00,$60,$03
+                .famous "RAM",$00,$30,$02
+                .famous "BUS",$00,$10,$01
+                .famous "ACE",$05,$00,$10
+                .famous "SID",$04,$00,$10
+                .famous "VIC",$03,$00,$10
+                .famous "CIA",$02,$50,$10
+                .famous "PLA",$02,$00,$10
+                .famous "ROM",$01,$50,$10
+                .famous "RAM",$01,$00,$10
+                .famous "BUS",$00,$50,$10
                 .byte 0
                 .cerror * - careerDefaults != careerSize, "the defaults do not fill the career"

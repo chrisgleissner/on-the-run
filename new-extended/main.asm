@@ -78,7 +78,13 @@ main            lda #frameRaster
                 bcc gameFrame
                 lda #0
                 sta videoPhase
-                jmp videoDone
+                lda state
+                cmp #matchState
+                bne +
+                lda planMissed                ; The spare frame makes up for a plan that found no time.
+                beq +
+                jsr updateComputers
++               jmp videoDone
 
 ; Dispatch a game tick to a match or the title and result input.
 ; In: game state. Out: one logical tick.
@@ -121,13 +127,6 @@ readMenuStick
 startMatch      jsr darkenScreen
                 jsr initialiseSound
                 jsr clearTextScreens
-                ldx #purpleColour             ; Every rival has a colour of its own.
-                lda mode
-                bne +
-                ldy rival
-                ldx rivalColour,y
-+               stx playerColours+1
-                stx figureColour+1
                 lda #fieldSpriteMulticolourMask
                 sta vicSpriteMulticolour
                 ldx #spriteCount              ; The interface used the same sprites.
@@ -152,34 +151,25 @@ startMatch      jsr darkenScreen
                 inx
                 cpx #demo-chaser
                 bne -
-                ldx #7
--               sta earnedLow,x
-                sta earnedHigh,x
-                dex
-                bpl -
+                sta catchTime
                 sta paused
                 sta exhausted
                 sta exhausted+1
                 lda #1
                 sta openingLevel
                 sta state
-                sta chaser
-                lda mode
+                lda mode                      ; Player 1 chases first.
                 bne +
                 inc computerControlled+1
 +               lda demo
                 beq +
                 inc computerControlled
-                ldx demoLevel                 ; Show another layout in every demonstration.
-                stx levelIndex
-                stx nextLevel
                 lda #<demoTicks
                 sta demoTime
                 lda #>demoTicks
                 sta demoTime+1
-+               lda #openingHeadStart
-                sta framesToSecond
-                ; The opening head start and initial clock divider share one load.
++               jsr firstRound
+                lda #openingHeadStart
                 sta headStart
                 inc tagArmed
                 ldx #1
@@ -229,9 +219,11 @@ _run            lda catchTime
 +               lda levelPause                ; The clock waits for the banner.
                 bne _checkLevelTransition
                 jsr measureGap
+                lda revealColumn
+                cmp #screenColumns/2
+                bcc _checkLevelTransition
                 jsr updateMatchClock
-                lda state
-                cmp #matchState
+                lda catchTime
                 bne _completeTick
 _checkLevelTransition
                 lda levelPause
@@ -240,13 +232,8 @@ _checkLevelTransition
                 jmp _completeTick
 +               lda revealColumn
                 cmp #screenColumns/2
-                bcs +
+                bcs _moveSerpents
                 jsr revealArena
-                jmp _completeTick
-+               lda nextLevel
-                cmp levelIndex
-                beq _moveSerpents
-                jsr startLevel
                 jmp _completeTick
 _moveSerpents   jsr eraseCut
                 ldx chaser
@@ -259,8 +246,6 @@ _moveSerpents   jsr eraseCut
                 jsr checkContact
                 dec headStart
                 bne _collectGold
-                lda #0
-                sta tagNotice
                 inc tagArmed                  ; A runner that never moved away can be caught again.
                 jmp _collectGold
 _moveChaser     ldx chaser

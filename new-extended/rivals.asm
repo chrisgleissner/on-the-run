@@ -12,15 +12,10 @@ rivalTraits     .text " SLOW AND SLEEPY"
                 .text "BREATHLESS SPEED"
                 .text "  MASTER OF ALL "
 rivalColour     .byte purpleColour,14,8,15,10,4,8,10
-; How strong each rival is, in packed decimal hundreds. The rating of a match builds on it.
-rivalStrength   .byte $06,$08,$10,$12,$14,$16,$18,$20
 
 ; Ticks before a chaser or a runner changes its goal.
 reaction        .byte 30,22,13,9,3,6,2,2
 fleeDelay       .byte 50,32,14,12,12,8,5,4
-; Deliberate pauses: rest while the masked tick counter is below the gap.
-hesitateMask    .byte 7,15,15,15,15,15,15,15
-hesitateGap     .byte 2,3,2,1,0,0,0,0
 ; Heads closer than this: spend breath, and step away tile by tile. Matches of simulated players show
 ; that short bursts catch more often than an early sprint, which leaves no breath for the last metres.
 sprintNear      .byte 26,34,40,48,36,40,36,36

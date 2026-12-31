@@ -36,6 +36,7 @@ updateComputers
 ; In: X player. Out: updated stick when eligible. Clobbers: A, X, Y.
 _plan           lda computerControlled,x
                 beq _done
+                sta planMissed
         ; Keep the previous stick on a busy frame. Steering never borrows
         ; the time reserved for sound and the next video tick.
                 lda vicRaster
@@ -50,6 +51,8 @@ _plan           lda computerControlled,x
 _late           cmp #computerWorkDeadline
                 bcs _done
 +               stx activePlayer
+                lda #0
+                sta planMissed
                 jsr chooseComputerStick
                 ldx activePlayer
                 sta computerStick,x
@@ -154,12 +157,10 @@ _plan           ldy rival
                 jsr startSearch
 _spread         jsr searchSlice
                 ldx activePlayer
-                ldy rival
-                lda frame
-                clc
-                adc computerPhase,x
-                and hesitateMask,y
-                cmp hesitateGap,y
+                lda paceCount,x               ; Spread the pauses of a slower rival evenly.
+                sec
+                adc pace
+                sta paceCount,x
                 bcs +
                 jmp _idle
 +               cpx chaser
@@ -623,7 +624,6 @@ pointToSearchPages
 directSkill     = 1
 guardSkill      = 2
 thriftySkill    = 4
-computerPhase   .byte 0,5
 directionBit  .byte 1,2,4,8
 neighbourOffset .byte 256-mapWidth,mapWidth,255,1
 escapeNodes .byte 0,10,19,64,70,75,100,119,144,149,155,200,209,219

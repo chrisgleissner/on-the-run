@@ -128,14 +128,24 @@ freezeNotes     .note $1390, triangle, 5
                 .note $0c4e, triangle, 5
                 .note $09c8, triangle, 14
                 .byte 0
-        ; The teasing chant of every playground: G G E A G E.
+        ; The teasing chant of every playground, G G E A G E, then again higher and faster, and a raspberry.
 tagNotes        .note $1800, noise | gate, 3
                 .note $3426, triangle, 8
                 .note $3426, triangle, 8
                 .note $2bd9, triangle, 8
                 .note $3a89, triangle, 8
                 .note $3426, triangle, 8
-                .note $2bd9, triangle, 18
+                .note $2bd9, triangle, 13
+                .note $459c, triangle, 5
+                .note $459c, triangle, 5
+                .note $3a89, triangle, 5
+                .note $4e23, triangle, 5
+                .note $459c, triangle, 5
+                .note $3a89, triangle, 10
+                .note $0a00, noise | gate, 3
+                .note $0700, noise | gate, 3
+                .note $0a00, noise | gate, 3
+                .note $0500, noise | gate, 9
                 .byte 0
 triumphNotes    .note $1800, noise | gate, 3
                 .note $22ce, triangle, 6
