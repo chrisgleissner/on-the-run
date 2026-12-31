@@ -60,13 +60,6 @@ setupRound      lda roundIndex
                 sbc #arenaCount
                 bcs -
 +               sta arena
-                ldx #purpleColour             ; Every rival has a colour of its own.
-                lda mode
-                bne +
-                ldy rival
-                ldx rivalColour,y
-+               stx playerColours+1
-                stx figureColour+1
                 lda #0
                 sta turn
                 sta statusNames

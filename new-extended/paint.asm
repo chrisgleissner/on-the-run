@@ -38,7 +38,48 @@ _found          ldy #arenaSize-1
                 inx
                 cpx #32
                 bne -
+
+; Give the second serpent its colour, or another one when walls or floor have that colour already.
+; In: mode, rival, arena record. Out: playerColours+1, figureColour+1. Clobbers: A, X, Y.
+chooseRivalColour
+                ldx #purpleColour             ; Every rival has a colour of its own.
+                lda mode
+                bne +
+                ldy rival
+                ldx rivalColour,y
++               ldy #spareColourEnd-spareColours-1
+_check          stx wallInk
+                lda arenaRecord+23
+                jsr _compare
+                beq _taken
+                lda arenaRecord+24
+                jsr _compare
+                beq _taken
+                stx playerColours+1
+                stx figureColour+1
                 rts
+_taken          ldx spareColours,y
+                dey
+                bpl _check
+                stx playerColours+1
+                stx figureColour+1
+                rts
+_compare        pha                           ; Zero flag: one of the two nibbles is this colour.
+                and #15
+                cmp wallInk
+                beq +
+                pla
+                lsr
+                lsr
+                lsr
+                lsr
+                cmp wallInk
+                rts
++               pla
+                lda #0
+                rts
+spareColours    .byte 10,15,8,14,purpleColour ; Tried from the last to the first.
+spareColourEnd
 
 themeLow        .for theme := 0, theme < themeCount, theme += 1
                 .byte <(allThemes+theme*themeSize)

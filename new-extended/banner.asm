@@ -124,6 +124,8 @@ _final          ldy #turnsText-bannerTexts
                 sta colourRam+16*screenColumns+9,x
                 lda playerColours+1
                 sta colourRam+16*screenColumns+22,x
+                lda #yellowColour             ; The worth of a turn.
+                sta colourRam+14*screenColumns+24,x
                 lda #lightGreyColour
                 sta colourRam+12*screenColumns+16,x
                 dex

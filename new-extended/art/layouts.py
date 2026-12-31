@@ -511,12 +511,12 @@ LOOKS = {
     "vault": ("mesh", (11, 12, 3, 11)),
     "wings": ("crystal", (2, 10, 15, 2)),
     "heart": ("bubble", (2, 10, 1, 2)),
-    "invader": ("circuit", (5, 13, 1, 11)),
+    "invader": ("circuit", (6, 14, 1, 11)),
     "spider": ("mesh", (11, 12, 1, 9)),
     "hourglas": ("crystal", (9, 8, 7, 9)),
     "crown": ("lava", (9, 8, 7, 2)),
     "smile": ("bubble", (9, 7, 1, 11)),
-    "forest": ("hedge", (5, 13, 7, 9)),
+    "forest": ("hedge", (2, 8, 7, 9)),
     "robot": ("pipe", (11, 12, 7, 6)),
     "spiral": ("neon", (6, 14, 1, 4)),
     "bridges": ("wood", (9, 8, 15, 6)),
@@ -527,7 +527,7 @@ LOOKS = {
     "dungeon": ("brick", (11, 12, 8, 11)),
     "harbour": ("water", (6, 3, 1, 6)),
     "atoll": ("water", (2, 8, 7, 6)),
-    "chips": ("circuit", (5, 3, 1, 11)),
+    "chips": ("circuit", (6, 3, 1, 11)),
     "dragon": ("lava", (2, 10, 7, 9)),
     "finale": ("crystal", (4, 14, 7, 2)),
 }
@@ -572,6 +572,7 @@ def main():
     for name, art in LAYOUTS.items():
         assert len(name) <= 8
         theme, (dark, middle, bright, floor) = LOOKS[name]
+        assert not {5, 13} & {dark, middle, bright, floor}, (name, "player 1 is green")
         rows = art.split()
         free, landmarks = check(name, rows)
         packed = [sum((cell == "#") << column for column, cell in enumerate(row[:10])) for row in rows]

@@ -88,7 +88,7 @@ allArenas
         .text " HEART  "
         ; invader: 150 open tiles, 10 landmarks
         .word $000,$000,$020,$3e0,$3f0,$3f8,$3fa,$03a,$1a0,$008,$000
-        .byte 9,$5d,$1b
+        .byte 9,$6e,$1b
         .text "INVADER "
         ; spider: 158 open tiles, 16 landmarks
         .word $000,$000,$38c,$3c8,$380,$39e,$380,$3c8,$08c,$000,$000
@@ -108,7 +108,7 @@ allArenas
         .text " SMILE  "
         ; forest: 146 open tiles, 14 landmarks
         .word $000,$000,$084,$1ce,$084,$230,$378,$330,$303,$397,$007
-        .byte 8,$5d,$79
+        .byte 8,$28,$79
         .text " FOREST "
         ; robot: 152 open tiles, 16 landmarks
         .word $000,$000,$3c0,$040,$34e,$002,$3f2,$3f0,$3f2,$060,$000
@@ -152,7 +152,7 @@ allArenas
         .text " ATOLL  "
         ; chips: 128 open tiles, 12 landmarks
         .word $000,$000,$1fc,$3fe,$1fc,$000,$1fc,$3fe,$1fc,$000,$000
-        .byte 9,$53,$1b
+        .byte 9,$63,$1b
         .text " CHIPS  "
         ; dragon: 144 open tiles, 14 landmarks
         .word $000,$000,$206,$31c,$3f8,$3e2,$38e,$312,$230,$066,$000
