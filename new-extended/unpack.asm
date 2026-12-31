@@ -1,8 +1,6 @@
-; Unpack the title picture, and the front end from the RAM below the I/O registers.
+; Unpack the title picture and switch between the match and the other screens.
 ; ZX02 decompressor (c) 2022 DMSC, MIT licence. See ../shared/ZX02-LICENSE.txt.
 
-frontBase       = $6100                       ; Unused coverage planes hold the front end.
-packedFront     = $cb00                       ; The end of the last block lies below the I/O registers.
 pictureColours  = fieldBitmap+13*320          ; Two tables of 520 bytes follow the bitmap.
 allRamMapping   = $34
 decoder         = $f7
@@ -11,24 +9,6 @@ decoderInput    = decoder+2
 decoderOutput   = decoder+4
 decoderBits     = decoder+6
 decoderMatch    = decoder+7
-
-; Move the packed front end below the I/O registers, once at the start.
-; In: block at $6000. Out: block at $cb00. Clobbers: A, X, Y.
-storeFront      lda #allRamMapping
-                sta cpuMemoryPort
-                ldx #>($e000-packedFront)
-                ldy #0
-_read           lda $6000,y
-_write          sta packedFront,y
-                iny
-                bne _read
-                inc _read+2
-                inc _write+2
-                dex
-                bne _read
-                lda #gameRamMapping
-                sta cpuMemoryPort
-                rts
 
 ; Unpack a block with interrupts off and the screen dark.
 ; In: Y offset into blockTable. Out: block unpacked. Clobbers: A, X, Y.
@@ -112,10 +92,6 @@ _put            sta (decoderOutput),y
 blockTable      .byte 0
                 .word packedPicture,fieldBitmap
                 .byte $80
-frontBlock      = * - blockTable
-                .byte 0
-                .word packedFront,frontBase
-                .byte $80
                 .cerror decoder+8 > $ff, "the decoder leaves zero page"
 
 ; Darken the screen without cutting through a picture. Clobbers: A.
@@ -131,7 +107,7 @@ darkenScreen    lda #frameRaster
                 rts
 
 ; Leave for the title. In: none. Out: title shown. Clobbers: A, X, Y.
-showTitle       jsr loadFront
+showTitle       jsr quietScreen
                 ldy #0
                 jsr unpackBlock
                 lda #titleState
@@ -143,7 +119,7 @@ showTitle       jsr loadFront
 ; In: scores. Out: result shown. Clobbers: A, X, Y.
 showResult      lda demo
                 bne endDemo
-                jsr loadFront
+                jsr quietScreen
                 lda #resultState
                 sta state
                 jsr drawResult
@@ -163,10 +139,8 @@ showText        lda #0
                 cli
                 rts
 
-loadFront       jsr darkenScreen
-                jsr initialiseSound
-                ldy #frontBlock
-                jmp unpackBlock
+quietScreen     jsr darkenScreen
+                jmp initialiseSound
 
 ; Let two computers play while nobody touches the joysticks.
 ; In: rival. Out: a running demonstration. Clobbers: A, X, Y.

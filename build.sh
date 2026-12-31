@@ -31,16 +31,6 @@ build_packed() (
     64tass -q -b -a -C --vice-labels -l "$label_file" \
         --normal-labels -l "build/$program_name.sym" -L "$listing_file" \
         -o build/game.bin "$assembly_source"
-    if [ "$extended_loader" = 1 ]; then
-        # The front end starts $4100 bytes into the image. Pack it apart from the resident part.
-        tail -c +16641 build/game.bin >build/front.bin
-        "${ZX02:-zx02}" -f build/front.bin build/front.zx02 >/dev/null 2>&1
-        head -c 16384 build/game.bin >build/resident.bin
-        cat build/resident.bin build/front.zx02 >build/game.bin
-        front_size=$(wc -c <build/front.zx02)
-        echo "packed front end: $front_size bytes, limit 5376"
-        [ "$front_size" -le 5376 ]
-    fi
     "${ZX02:-zx02}" -f build/game.bin build/game.zx02 >/dev/null 2>&1
 
     entry_address=$(sed -n 's/^al \([0-9a-f]*\) \.start$/\1/p' "$label_file")
@@ -64,5 +54,5 @@ python3 shared/sprites.py build/sprites-extended.bin ext
 python3 new-extended/art/font.py build/font.bin
 python3 new-extended/art/title.py build/title.bin
 "${ZX02:-zx02}" -f build/title.bin build/title.zx02 >/dev/null 2>&1
-build_packed ontherun-new-extended new-extended/ontherun.asm 1 16384
+build_packed ontherun-new-extended new-extended/ontherun.asm 1 24576
 python3 tools/make_d64.py build/ontherun-new-extended.prg build/ontherun-new-extended.d64 "on the run" "on the run"

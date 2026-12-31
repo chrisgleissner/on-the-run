@@ -58,8 +58,7 @@ start           sei
                 bne +
                 ldx #8                        ; Emulators can start a program without one.
 +               stx loadDevice
-                jsr storeFront
-                jsr loadFront                 ; Read the career first: the drive needs the interrupts off.
+                jsr quietScreen               ; Read the career first: the drive needs the interrupts off.
                 jsr startCareer
                 jsr showTitle
 

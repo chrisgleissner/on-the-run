@@ -1,6 +1,4 @@
 ; Everything outside a match: title, menu, help, hall of fame, results and the tune.
-; This part is packed. It is unpacked over the unused coverage planes before the title or a result
-; appears, and the next match clears it again. Nothing here may be called during a match.
 
 ; Print a list of texts. Each entry holds row, column, colour and the characters up to a zero.
 ; In: A/Y address of a list that ends with a row of 255. Out: texts. Clobbers: A, X, Y.
@@ -284,9 +282,3 @@ counter         .byte 0
 frameLeft       .byte 2
 frameRight      .byte 37
 
-        .include "scene.asm"
-        .include "arenas.asm"
-        .include "menu.asm"
-        .include "result.asm"
-        .include "career.asm"
-        .include "../music.asm"
