@@ -157,6 +157,7 @@ fieldShake              .fill 1   ; Horizontal scroll of the field, 0..7 pixels.
 arenaStart              .fill 1   ; Arena of round 1.
 planMissed              .fill 1   ; Set when a computer had no time for its plan.
 turnWinner              .fill 1
+burstOwner              .fill 1   ; Index of the serpent that bursts.
 turnChaser              .fill 1   ; Who chased in the turn that has just ended.
         ; paint.asm
 arena                   .fill 1   ; Index of the current arena.

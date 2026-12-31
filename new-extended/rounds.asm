@@ -102,24 +102,22 @@ huntPace        .byte 130,136,142,149,155,162,168,175,181,188,194,200
 
 ; Let the body of a caught serpent fall to pieces from its tail on. It starts the next turn short.
 ; In: X serpent. Out: detached segments queued. Clobbers: A, Y; X preserved.
-burstSerpent    lda visibleLength,x
+burstSerpent    stx burstOwner
+-               lda cutCount                  ; Finish an earlier bite: the tail has moved on since then.
+                beq +
+                jsr eraseCut
+                jmp -
++               ldx burstOwner
+                lda visibleLength,x
                 sec
                 sbc #minimumLength
                 beq _done
                 bcc _done
+                sta cutCount
                 sta scratchByte
-                lda cutCount                  ; A bite of a moment ago may still be falling off.
-                beq _start
-                cpx cutPlayer
-                bne _done
-                clc
-                adc scratchByte
-                bne _count
-_start          stx cutPlayer
+                stx cutPlayer
                 lda trailTail,x
                 sta cutTail
-                lda scratchByte
-_count          sta cutCount
                 lda trailTail,x
                 clc
                 adc scratchByte
