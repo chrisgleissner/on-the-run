@@ -158,7 +158,11 @@ _lives          ldx #livesTextEnd-livesText-1
                 sta colourRam+noticeRow*screenColumns+24,x
                 dex
                 bpl -
-                rts
+                lda lives
+                bne +
+                lda #"0"
+                sta statusScreen+noticeRow*screenColumns+24
++               rts
 livesText       .text "LIVES LEFT"
 livesTextEnd
 

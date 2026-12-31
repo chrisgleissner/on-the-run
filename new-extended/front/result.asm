@@ -112,6 +112,11 @@ placeHeads      lda playerColours
                 tax
                 lda #sleepKind
                 sta frontKind,x
++               lda mode                      ; Below the wide letters of a lost game.
+                bne +
+                lda #108
+                sta frontY
+                sta frontY+1
 +               rts
 
 resultForTwo    jsr placeHeads
