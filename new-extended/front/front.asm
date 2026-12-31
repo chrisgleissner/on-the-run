@@ -27,6 +27,17 @@ _next           iny
                 bne _entry
 _done           rts
 
+; Write a text up to its zero at the current position. In: A/Y address. Clobbers: A, X, Y.
+putText         sta sourcePointer
+                sty sourcePointer+1
+                ldy #0
+-               lda (sourcePointer),y
+                beq +
+                jsr putCharacter
+                iny
+                bne -
++               rts
+
 ; Write one character in the current colour. In: A code, screen pointers and column.
 ; Out: column advanced. Clobbers: A; X, Y preserved.
 putCharacter    sty savedColumn
@@ -263,8 +274,8 @@ spritePlaces    .byte 28,171                  ; Rival card.
                 .byte 26,168, 26,192, 26,216  ; Three help items.
                 .byte 18,68, 154,68           ; Both sides of the result.
 ; The sparkle's place for each eighth of the cycle, and how it flares up and fades.
-sparkleX        .byte 46,113,85,73,148,90,46,85
-sparkleY        .byte 75,75,75,77,75,118,75,75
+sparkleX        .byte 46,113,85,73,148,85,46,85
+sparkleY        .byte 75,75,75,77,75,75,75,75  ; Above the glow, whose timing sprites disturb.
 sparkleColour   .byte 12,15,1,1,15,12,0,0
 textColour      .byte 0
 savedColumn     .byte 0
@@ -274,6 +285,7 @@ frameLeft       .byte 2
 frameRight      .byte 37
 
         .include "scene.asm"
+        .include "arenas.asm"
         .include "menu.asm"
         .include "result.asm"
         .include "career.asm"

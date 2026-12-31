@@ -54,7 +54,7 @@ function sendInput(state, frame) {
         if (state === 0 && extended) {
             poke(ZP.choice, mode);
             poke(ZP.rival, rival);
-            poke(LABELS.unlocked, 7);
+            poke(LABELS.lastRival, 7);
             poke(LABELS.page, 0);
         }
     } else if (frame % 9 === 0) {

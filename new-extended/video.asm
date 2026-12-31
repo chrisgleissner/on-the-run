@@ -455,21 +455,11 @@ _setHead        jsr setImage
                 tay
                 lda starColour,y
                 sta vicSpriteColour+6
-        ; The ghost is dark while it rests and flashes when it closes in on the runner.
+        ; The ghost has two looks: its own colour while it hunts, dark while it rests and harms nobody.
                 ldy #11                       ; Dark grey.
                 lda ghostRest
                 bne +
                 ldy figureColour+5
-                lda chaser
-                eor #1
-                tax
-                jsr ghostGap
-                cmp #ghostNear
-                bcs +
-                lda videoFrame
-                and #4
-                beq +
-                ldy #whiteColour
 +               sty vicSpriteColour+5
                 lda #(popupImage-fieldSprites)/spriteBytes
                 sta fieldScreen+spritePointerOffset+7

@@ -1,4 +1,4 @@
-; Keep unlocked rivals, stars and the hall of fame on the disk the game came from.
+; Keep the next rival, stars and the hall of fame on the disk the game came from.
 ; The data stays in memory between matches, so the game also works without a drive.
 
 fileNumber      = 2
@@ -14,6 +14,13 @@ kernalSetOutput = $ffc9
 kernalClear     = $ffcc
 kernalRead      = $ffcf
 kernalWrite     = $ffd2
+
+; Start with the saved career or the defaults. Out: career, rival. Clobbers: A, X, Y.
+startCareer     jsr resetCareer
+                jsr loadCareer
+                lda lastRival
+                sta rival
+                rts
 
 ; Fill the career with defaults. Clobbers: A, X.
 resetCareer     ldx #careerSize-1
@@ -348,22 +355,3 @@ failedTexts     .byte lastRow,6,lightRedColour
                 .text "THE DISK COULD NOT BE SAVED",0
                 .byte 255
 careerBuffer    .fill careerSize,0
-
-; The first hall of fame. Points and rivals agree with the ratings.
-famous          .macro
-                .text \1
-                .byte \2,\3,\4,\5,\6,\7,\8
-                .endmacro
-careerDefaults  .byte $4f,$54,$52,1           ; Mark and version of the file.
-                .byte 0                       ; Highest unlocked rival.
-                .fill rivalCount,0            ; Stars per rival.
-                .famous "ACE",$16,$00,6,2,$00,2,$50
-                .famous "SID",$14,$50,4,2,$55,2,$30
-                .famous "VIC",$13,$00,3,2,$60,2,$10
-                .famous "CIA",$11,$50,2,2,$70,1,$95
-                .famous "PLA",$10,$00,1,2,$80,1,$80
-                .famous "ROM",$08,$50,1,2,$50,2,$25
-                .famous "RAM",$07,$00,0,2,$60,2,$10
-                .famous "BUS",$05,$50,0,2,$20,2,$60
-                .byte 0
-                .cerror * - careerDefaults != careerSize, "the defaults do not fill the career"

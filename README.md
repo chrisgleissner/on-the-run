@@ -12,7 +12,7 @@ A Commodore 64 game of tag entered in **64'er magazine’s 2K competition in 199
 |---|---:|---|---|
 | [Original 2K](original-2k) | 2,048 bytes | Two players alternate roles between rounds across five stages. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-original-2k.prg) |
 | [New 2K](new-2k) | 2,042 bytes | One or two players, three layouts, one piece of gold at a time. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-2k.prg) |
-| [New extended](new-extended) | 15,368 bytes | A ladder of eight rivals or two players. Five layouts, gold, stars, growing tails, sprinting, a ghost that hunts the RUNNER, and a hall of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) · [D64](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.d64) |
+| [New extended](new-extended) | 16,183 bytes | Eight computer rivals of rising strength, or two players. Twenty arenas, gold, stars, growing tails, sprinting, a ghost that hunts the RUNNER, and a hall of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) · [D64](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.d64) |
 
 ZX02 compresses the New 2K file to fit 2,048 bytes. The 1991 original is uncompressed. The extended build also uses ZX02 and fits its 16,384-byte limit.
 
@@ -49,11 +49,12 @@ In both versions head contact swaps the roles and gives the new RUNNER a 3.5-sec
 
 ### New extended
 
-- Left and right choose a rival, fire starts. Beating a rival opens the next one. Down reaches two-player play, the hall of fame and three pages of help.
+- The card on the title is the match against the computer: left for an easier rival, right for a harder one, fire starts. All eight are open. Down reaches two-player play, the hall of fame and three pages of help.
 - The RUNNER earns one point per second, two near the CHASER and four very near. Gold pays the RUNNER 5 and the CHASER 2 and grows the tail, a star pays 10 and refills the breath for sprinting. Tails pay at the end of each level.
 - A catch pays 15 points and costs the caught serpent 10. Bitten tail segments move points from the victim to the biter. The last level counts twice.
-- From level 3 a ghost hunts the RUNNER through the walls. Its touch freezes either serpent for a second.
-- Points against weak and strong rivals are not comparable, so the hall of fame ranks a rating that includes the strength of the rival. The game saves the ladder and the hall of fame on its disk.
+- From level 3 a ghost hunts the RUNNER through the walls. Its touch freezes either serpent for a second. Blue means it hunts, grey means it is harmless.
+- RUN/STOP pauses. Fire then plays on, RUN/STOP again leaves the match.
+- Points against weak and strong rivals are not comparable, so the hall of fame ranks a rating that includes the strength of the rival. The game saves the stars and the hall of fame on its disk.
 
 [`new-extended/README.md`](new-extended/README.md) lists all rules, the rating formula and the memory map. Use the D64 image to keep results: the game saves to the disk it was loaded from.
 
@@ -82,8 +83,9 @@ node tools/bridge.mjs --both --disk '{"files":[]}' tests/career.js
 | [`front.js`](tests/front.js) | Title, menu, help, results, initials and the hall of fame. |
 | [`career.js`](tests/career.js) | Saving and loading on a disk, a missing drive and a write-protected disk. |
 | [`recover.js`](tests/recover.js) | Recovery of a save that stopped before its last step. |
-| [`timing.js`](tests/timing.js) | Lost frames and the slowest tick per level layout. |
-| [`arena.js`](tests/arena.js) | Matches played through the joystick ports by simulated players of different plans and skills. It unlocks the rivals to choose one and writes nothing else to the game's memory, except with `PART` or `TUNE`. [`arena-report.py`](tools/arena-report.py) summarises the results. |
+| [`timing.js`](tests/timing.js) | Lost frames and the slowest tick per level. `--set ARENA=0..19` runs all arenas. |
+| [`flicker.js`](tests/flicker.js) | The colours behind the title: every line of every frame, and the start of the timer that places them. |
+| [`arena.js`](tests/arena.js) | Matches played through the joystick ports by simulated players of different plans and skills. It chooses a rival and writes nothing else to the game's memory, except with `PART` or `TUNE`. [`arena-report.py`](tools/arena-report.py) summarises the results. |
 | [`soak.js`](tests/soak.js) | Repeated matches with randomized steering and checks for progress and field bounds. |
 | [`play.js`](tests/play.js) | Full matches with simulated players. New 2K also measures intervals between TAGs in computer-only matches. |
 | [`difficulty.js`](tests/difficulty.js) | The differences between the rivals of New extended. |

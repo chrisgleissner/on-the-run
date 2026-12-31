@@ -3,7 +3,7 @@
 // screen. Joystick and keys drive the game; pokes only shorten matches. Texts are read as screen codes.
 //
 //   node tools/bridge.mjs --both tests/front.js
-//   node tools/bridge.mjs --set 'PART="menu"' tests/front.js    (scene, menu, result, tips, two, attract)
+//   node tools/bridge.mjs --set 'PART="menu"' tests/front.js    (scene, menu, panel, result, rating, two, attract)
 let bad = 0;
 const failures = [];
 const videoRun = run;
@@ -53,7 +53,6 @@ const press = (keys, joystick = joy2) => {
     step(2);
 };
 const RUN_STOP = 0x80;
-const KEY_Q = 0x40;
 const tap = (key) => {
     poke(0xdc01, 0xff ^ key);
     poke(0xdc03, key);
@@ -74,7 +73,7 @@ const moveTo = (choice) => {
 };
 const chooseRival = (rival) => {
     moveTo(0);
-    while (get("rival") !== rival) press("right");
+    while (get("rival") !== rival) press(get("rival") < rival ? "right" : "left");
 };
 const playable = () => step(400, () => get("state") === 1 && !get("openingLevel") && !get("levelPause"));
 // End the running match with these scores and wait for the result screen.
@@ -113,17 +112,15 @@ const bigWord = (word) => Array.from({ length: 4 }, (_, row) =>
 const showsBigWord = (word, column) => bigWord(word).every((codes, row) =>
     bytes(0x400 + 40 * (1 + row) + column, 4 * word.length).join() === codes);
 
-// Read RUN GOLD HUNT LOST SUM of one table row.
-const tableRow = (player) => [13, 18, 23, 28, 33].map((column) => Number(text(8 + 2 * player, column, 3)));
-const earned = (player) => [0, 2, 4, 6].map((kind) =>
-    100 * bcd(peek(LABELS.earnedHigh + kind + player)) + bcd(peek(LABELS.earnedLow + kind + player)));
+// The points in one row of the table.
+const tableRow = (player) => Number(text(7 + 2 * player, 33, 3));
 const rated = () => 100 * bcd(peek(LABELS.rating)) + bcd(peek(LABELS.rating + 1));
 
 // Rows of the menu below the picture.
 const CARD = CONST.panelRow + 1;
 const FACTS = CONST.panelRow + 3;
 const WORDS = CONST.choiceLine;
-const words = [[1, "TWO PLAYERS"], [14, "HALL OF FAME"], [28, "HOW TO PLAY"]];
+const words = [[1, "2 PLAYERS"], [14, "HALL OF FAME"], [28, "HOW TO PLAY"]];
 const arrowColumns = [0, 13, 27];
 
 // Only the chosen word carries the arrow and is white.
@@ -134,12 +131,15 @@ const marked = (choice) => words.every(([column], index) =>
 at(MAIN, () => true);
 videoRun(1500);
 ok("the title appears", cpu().pc === MAIN && onTitle() && panel() === 0, JSON.stringify(cpu()));
+ok("a new player starts with a rival of medium strength", get("rival") === 2, get("rival"));
+chooseRival(0);
 const part = typeof PART === "undefined" ? "all" : PART;
 const selected = (name) => part === "all" || part === name;
 if (selected("scene")) checkScene();
 if (selected("menu")) checkMenu();
+if (selected("panel")) checkSteadyPanel();
 if (selected("result")) checkResult();
-if (selected("tips")) checkTips();
+if (selected("rating")) checkRating();
 if (selected("two")) checkTwoPlayers();
 if (selected("attract")) checkAttract();
 press("down", joy1);
@@ -147,22 +147,19 @@ ok("port 1 moves the menu too", get("choice") === 1);
 failures.slice(0, 40).forEach((failure) => log("FAIL " + failure));
 log(bad ? "FAILED " + bad : "ALL OK");
 
-function checkCard(rival, open) {
+function checkCard(rival) {
     const name = "card of rival " + rival + ": ";
     ok(name + "position in the ladder", text(FACTS, 34, 3) === rival + 1 + "/8", text(FACTS, 34, 3));
+    ok(name + "says what it starts", line(CONST.panelRow).includes(" 1 PLAYER VS COMPUTER "), line(CONST.panelRow));
     ok(name + "arrows", text(CARD, 8, 1) === "<" && text(CARD, 18, 1) === ">", line(CARD));
-    if (open) {
-        ok(name + "name and trait", text(CARD, 10, 8).trim() === rivalName(rival) &&
-            text(CARD, 21, 16).trim() === stored(LABELS.rivalTraits + 16 * rival, 16).trim(), line(CARD));
-        ok(name + "strength", text(FACTS, 10, 8) === "STRENGTH" &&
-            text(FACTS, 19, 4).trim() === String(strength(rival)), line(FACTS));
-        const stars = peek(LABELS.careerStars + rival);
-        ok(name + "stars", text(FACTS, 25, 3) === "*".repeat(stars) + "o".repeat(3 - stars), line(FACTS));
-    } else {
-        ok(name + "locked", text(FACTS, 10, 8) === "& LOCKED" &&
-            text(CARD, 21, 16).trim() === "BEAT " + rivalName(rival - 1) && text(CARD, 10, 8).trim() === "" &&
-            !line(FACTS).includes("STRENGTH"), line(CARD) + "|" + line(FACTS));
-    }
+    ok(name + "name and trait", text(CARD, 10, 8).trim() === rivalName(rival) &&
+        text(CARD, 21, 16).trim() === stored(LABELS.rivalTraits + 16 * rival, 16).trim(), line(CARD));
+    ok(name + "strength", text(FACTS, 10, 8) === "STRENGTH" &&
+        text(FACTS, 19, 4).trim() === String(strength(rival)), line(FACTS));
+    const stars = peek(LABELS.careerStars + rival);
+    ok(name + "stars", text(FACTS, 25, 3) === "*".repeat(stars) + "o".repeat(3 - stars), line(FACTS));
+    ok(name + "how to choose and start", line(CONST.hintLine) === "FIRE: PLAY  LEFT: EASIER  RIGHT: HARDER",
+        line(CONST.hintLine));
 }
 function checkMenu() {
     ok("the three words stand side by side", words.every(([column, word]) => text(WORDS, column, word.length) === word),
@@ -199,45 +196,36 @@ function checkMenu() {
     ok("a held direction moves once", get("choice") === 2, get("choice"));
     press("up");
     press("up");
-    // Rivals wrap; all above the unlocked one are locked.
-    ok("only the first rival is open at first", peek(LABELS.unlocked) === 0);
-    checkCard(0, true);
+    // The ladder ends at the weakest and at the strongest rival, and every rival is open.
     press("left");
-    ok("left wraps to the last rival", get("rival") === 7);
-    checkCard(7, false);
-    press("right");
-    ok("right wraps to the first rival", get("rival") === 0);
+    ok("left stays at the weakest rival", get("rival") === 0);
+    checkCard(0);
     for (let rival = 1; rival < 8; rival++) {
         press("right");
-        checkCard(rival, false);
-        press("fire");
-        ok("fire on locked rival " + rival + " starts nothing", onTitle() && panel() === 0);
+        ok("right leads to rival " + rival, get("rival") === rival, get("rival"));
+        checkCard(rival);
     }
     press("right");
-    poke(LABELS.unlocked, 7);
-    for (let rival = 0; rival < 8; rival++) {
-        chooseRival(rival);
-        press("right");
-        press("left");
-        checkCard(rival, true);
-    }
+    ok("right stays at the strongest rival", get("rival") === 7);
     chooseRival(0);
-    poke(LABELS.unlocked, 0);
+    for (const [choice, hint] of [[1, "FIRE: PLAY  P1: PORT 2  P2: PORT 1"], [2, "FIRE: OPEN  UP/DOWN: BACK"]]) {
+        moveTo(choice);
+        ok("hint of menu entry " + choice, line(CONST.hintLine) === hint, line(CONST.hintLine));
+    }
 
     // Hall of fame.
     moveTo(2);
     press("fire");
-    ok("the hall opens", panel() === 1 && onTitle() && text(14, 4).includes("NAME RATE  AGAINST   POINTS"), line(14));
+    ok("the hall opens", panel() === 1 && onTitle() && line(14) === "NAME   RATING   RIVAL", line(14));
     let previous = Infinity;
     for (let place = 0; place < CONST.hallEntries; place++) {
         const entry = LABELS.hall + place * CONST.hallEntrySize;
         const value = (offset) => 100 * bcd(peek(entry + offset)) + bcd(peek(entry + offset + 1));
         const rating = value(CONST.hallRating);
         const row = 16 + place;
-        ok("hall place " + (place + 1), text(row, 4, 1) === String(place + 1) && text(row, 7, 3) === stored(entry, 3) &&
-            text(row, 12, 4).trim() === String(rating) &&
-            text(row, 18, 8).trim() === rivalName(peek(entry + CONST.hallRival)) &&
-            text(row, 28, 7).replace(/ /g, "") === value(CONST.hallMine) + "-" + value(CONST.hallTheirs) &&
+        ok("hall place " + (place + 1), text(row, 7, 1) === String(place + 1) && text(row, 10, 3) === stored(entry, 3) &&
+            text(row, 18, 4).trim() === String(rating) &&
+            text(row, 26, 8).trim() === rivalName(peek(entry + CONST.hallRival)) &&
             rating <= previous, line(row));
         previous = rating;
     }
@@ -249,7 +237,7 @@ function checkMenu() {
     // Help.
     moveTo(3);
     press("fire");
-    const pages = ["THE RUNNER SCORES EVERY SECOND", "GOLD: 5 FOR RUNNER, 2 FOR CHASER", "THE GHOST HUNTS THE RUNNER"];
+    const pages = ["THE RUNNER SCORES EVERY SECOND", "GOLD: 5 FOR RUNNER, 2 FOR CHASER", "THE GHOST FREEZES WHO IT TOUCHES"];
     ok("help opens on its first page", panel() === 2 && text(15, 8).startsWith(pages[0]), line(15));
     ok("the help pictures are shown", (peek(0xd015) & 7) === 7, peek(0xd015));
     // A press turns to the next page; the one after the last returns to the menu.
@@ -261,7 +249,7 @@ function checkMenu() {
         }
     }
     ok("a press on the last help page returns to the menu", panel() === 0 && get("choice") === 3 &&
-        text(WORDS, 1, 11) === "TWO PLAYERS", [panel(), get("choice")]);
+        text(WORDS, 1, 9) === "2 PLAYERS", [panel(), get("choice")]);
     // A page that the player opened stays until a key is pressed.
     press("fire");
     step(4 * CONST.idleTicks);
@@ -274,7 +262,7 @@ function checkMenu() {
         const ticks = step(2 * CONST.idleTicks + 4, () => panel() === next);
         changes.push(ticks);
         ok("the idle title shows page " + next, panel() === next && onTitle() &&
-            (next === 1 ? text(14, 4).includes("NAME RATE") : text(15, 8).startsWith(pages[next - 2])), line(15));
+            (next === 1 ? line(14).startsWith("NAME   RATING") : text(15, 8).startsWith(pages[next - 2])), line(15));
     }
     ok("each idle page lasts two ticks per unit", changes.slice(1).every((ticks) => ticks === 2 * CONST.idleTicks),
         changes.join());
@@ -305,20 +293,17 @@ function checkResult() {
     release();
     step(2);
     ok("a win is announced", showsBigWord("VICTORY", 6) && peek(LABELS.winner) === 0);
-    ok("the table names both sides", text(6, 13).includes("RUN GOLD HUNT LOST  SUM") &&
-        text(8, 3, 8) === "PLAYER 1" && text(10, 3, 8).trim() === rivalName(0), line(8) + "|" + line(10));
-    ok("the table shows the sources and totals",
-        [0, 1].every((player) => tableRow(player).join() === [...earned(player), player ? 100 : 300].join()),
-        tableRow(0).join() + "/" + tableRow(1).join());
+    ok("the table names both sides", text(7, 3, 8) === "PLAYER 1" && text(9, 3, 8).trim() === rivalName(0),
+        line(7) + "|" + line(9));
+    ok("the table shows the points", tableRow(0) === 300 && tableRow(1) === 100, tableRow(0) + "/" + tableRow(1));
     // Strength of the rival and two for each of the 200 points ahead.
     ok("the rating follows the formula", Math.abs(rated() - (strength(0) + 400)) <= 2 &&
         text(13, 8, 6) === "RATING" && text(13, 16, 4).trim() === String(rated()), line(13));
-    ok("a win gets no tip", !line(17).includes("TIP:"), line(17));
     ok("three times the points earn three stars", text(15, 18, 3) === "***" && peek(LABELS.careerStars) === 3);
-    ok("the next rival is announced", text(17, 8).startsWith("NEW RIVAL AWAITS: " + rivalName(1)) &&
-        peek(LABELS.unlocked) === 1 && get("rival") === 1, line(17));
+    ok("the next rival is announced", text(17, 7).startsWith("NEXT, STRONGER RIVAL: " + rivalName(1)) &&
+        peek(LABELS.lastRival) === 1 && get("rival") === 1, line(17));
     ok("the hall asks for initials", text(20, 8).startsWith("HALL OF FAME! INITIALS") &&
-        text(20, 31, 3) === "YOU" && text(21, 31, 3) === "_  " && text(23, 6).startsWith("UP/DOWN: LETTER  FIRE: NEXT"),
+        text(20, 31, 3) === "YOU" && text(21, 31, 3) === "_  " && text(23, 1).startsWith("TYPE AND RETURN, OR JOYSTICK AND FIRE"),
         line(20) + "|" + line(21));
     // Initials: letters wrap through the full stop, the mark moves and fire confirms on the last one.
     for (const [keys, initials, mark] of [["up", "ZOU", "_  "], ["up", ".OU", "_  "], ["up", "AOU", "_  "],
@@ -332,6 +317,32 @@ function checkResult() {
     ok("fire on the last letter confirms", peek(LABELS.entering) === 0 && text(21, 31, 3) === "   " &&
         get("state") === 2 && text(23, 6).startsWith("FIRE: PLAY    UP/DOWN: MENU"), text(21, 31, 3) + line(23));
     ok("the entry is in the hall", stored(LABELS.hall + peek(LABELS.entryOffset), 3) === "ZNU");
+    // The same with keys. Only the lines above the joystick ones can be pulled here: O, Q and RUN/STOP.
+    // The other keys are compared with the matrix of the C64, and take the place of Q for a moment.
+    const matrix = [`<>......`, `.WA.ZSE.`, `.RD.CFTX`, `.YG.BHUV`, `.IJ.MKON`, `.PL..,..`, `........`, `......Q!`];
+    const keyCode = { "<": CONST.deleteKey, ">": CONST.returnKey, "!": CONST.stopCode };
+    const wantedKeys = [...matrix.join("")].map((key, index) => index === 44 ? 46 : /[A-Z]/.test(key)
+        ? key.charCodeAt(0) - 64 : keyCode[key] ?? 0);
+    ok("the key table matches the matrix", bytes(LABELS.keyCodes, 64).join() === wantedKeys.join(),
+        bytes(LABELS.keyCodes, 64).join());
+    poke(LABELS.entering, 1);
+    poke(LABELS.entryLetter, 0);
+    const hitKey = (code) => {
+        poke(LABELS.keyCodes + 7 * 8 + 6, code);
+        tap(0x40);
+    };
+    for (const [code, initials, mark] of [[1, "ANU", " _ "], [2, "ABU", "  _"], [3, "ABC", "  _"],
+        [CONST.deleteKey, "ABC", " _ "], [26, "AZC", "  _"], [CONST.stopCode, "AZC", "  _"]]) {
+        hitKey(code);
+        ok("initials after key " + code, text(20, 31, 3) === initials && text(21, 31, 3) === mark &&
+            peek(LABELS.entering) === 1 && get("state") === 2, text(20, 31, 3) + "|" + text(21, 31, 3));
+    }
+    hitKey(CONST.returnKey);
+    ok("RETURN confirms", peek(LABELS.entering) === 0 && get("state") === 2 &&
+        stored(LABELS.hall + peek(LABELS.entryOffset), 3) === "AZC" && line(23) === "FIRE: PLAY    UP/DOWN: MENU", line(23));
+    hitKey(1);
+    ok("other keys do nothing then", get("state") === 2);
+    poke(LABELS.lastInitials, [26, 14, 21]);
     // Rematch against the newly opened rival.
     joy2("fire");
     step(3);
@@ -344,7 +355,6 @@ function checkResult() {
     ok("a defeat is announced", showsBigWord("DEFEAT", 8) && peek(LABELS.winner) === 1);
     ok("a defeat earns the share of the strength and no stars", Math.abs(rated() - strength(1) / 2) <= 2 &&
         text(13, 16, 4).trim() === String(rated()) && line(15) === "", line(13) + "|" + line(15));
-    ok("a defeat by running points names running", line(17) === "TIP: RUN CLOSE BY FOR X2 AND X4", line(17));
     ok("a poor rating stays out of the hall", !peek(LABELS.entering) && !line(20).includes("HALL"), line(20));
     // A direction held into the title does not move the menu.
     joy2("down");
@@ -360,7 +370,8 @@ function checkResult() {
     finish(999, 10);
     waitForResult();
     ok("the last initials are offered again", text(20, 31, 3) === "ZNU", text(20, 31, 3));
-    ok("a draw of no news for a beaten rival", !line(17).includes("NEW RIVAL") && peek(LABELS.unlocked) === 1, line(17));
+    ok("every win leads on to the next rival", line(17).includes("STRONGER RIVAL") && get("rival") === 1 &&
+        peek(LABELS.lastRival) === 1, line(17));
     press("fire");
     press("fire");
     press("fire");
@@ -371,28 +382,11 @@ function checkResult() {
     ok("a draw is announced", showsBigWord("DRAW", 12) && peek(LABELS.winner) === 2 && line(15) === "", line(15));
     for (let letter = 0; letter < 3 && peek(LABELS.entering); letter++) press("fire");
     press("up");
-    ok("back on the title", onTitle() && menu() === "0,0", menu());
+    ok("back on the title", onTitle() && menu() === "0,1", menu());
 }
 
-// A defeat names the source in which the rival was furthest ahead.
-function checkTips() {
+function checkRating() {
     chooseRival(0);
-    // Points by source for the person and the rival: run, loot, hunt, lost.
-    const cases = [
-        ["gold", [10, 0, 0, 0], [10, 50, 20, 0], "TIP: TAKE GOLD ON YOUR WAY PAST"],
-        ["hunting", [10, 0, 0, 0], [10, 20, 50, 0], "TIP: SPRINT ONLY WHEN YOU ARE NEAR"],
-        ["losses", [90, 0, 0, 60], [40, 0, 0, 0], "TIP: SAVE BREATH FOR YOUR ESCAPE"],
-        ["running", [10, 0, 0, 0], [200, 90, 50, 0], "TIP: RUN CLOSE BY FOR X2 AND X4"],
-    ];
-    for (const [name, mine, theirs, tip] of cases) {
-        press("fire");
-        const sum = (p) => p[0] + p[1] + p[2] - p[3];
-        finish(sum(mine), sum(theirs), [mine, theirs]);
-        waitForResult();
-        ok("a defeat by " + name + " gets its tip", line(17) === tip, line(17));
-        for (let letter = 0; letter < 3 && peek(LABELS.entering); letter++) press("fire");
-        press("up");
-    }
     // Every point ahead counts twice, up to 800.
     for (const [mine, theirs, ahead] of [[120, 100, 40], [500, 101, 798], [501, 101, 800], [999, 10, 800]]) {
         press("fire");
@@ -442,7 +436,7 @@ function checkScene() {
     ok("below and above the picture's effect the title is black and unshifted", samples > 100 && !bad,
         samples + " samples " + bad);
     for (const [name, open, close] of [
-        ["a match", () => { moveTo(1); press("fire"); }, () => { tap(RUN_STOP); tap(KEY_Q); }]]) {
+        ["a match", () => { moveTo(1); press("fire"); }, () => { tap(RUN_STOP); tap(RUN_STOP); }]]) {
         open();
         step(60);
         [samples, bad] = dirty([0, 0]);
@@ -467,19 +461,20 @@ function checkTwoPlayers() {
     pause(joy2);
     let x = get("playerX");
     tap(RUN_STOP);
-    ok("RUN/STOP pauses with the stick held", get("paused") === 1 && text(24, 17, 5) === "PAUSE",
+    ok("RUN/STOP pauses with the stick held", get("paused") === 1 && text(24).trim() === "PAUSED  FIRE: PLAY ON  RUN/STOP: QUIT",
         [get("paused"), get("state"), peek(LABELS.catchTime), text(24)]);
     x = get("playerX");
     step(100);
     ok("nothing moves while paused", get("playerX") === x && get("paused") === 1);
-    tap(RUN_STOP);
+    release();
+    step(2);
+    press("fire");
+    joy2("left");
     step(20);
-    ok("RUN/STOP resumes", get("paused") === 0 && get("playerX") !== x);
-    tap(KEY_Q);
-    ok("Q does nothing unpaused", get("state") === 1);
+    ok("fire resumes", get("paused") === 0 && get("playerX") !== x, [x, get("playerX")]);
     tap(RUN_STOP);
-    tap(KEY_Q);
-    ok("Q quits a paused match", onTitle() && panel() === 0 && get("paused") === 0);
+    tap(RUN_STOP);
+    ok("RUN/STOP quits a paused match", onTitle() && panel() === 0 && get("paused") === 0);
     step(60);
     ok("the held stick does nothing on the title", onTitle() && menu() === "1,0" && panel() === 0, menu());
     release();
@@ -491,7 +486,7 @@ function checkTwoPlayers() {
     waitForResult();
     ok("player 1 wins", showsBigWord("P1 WINS", 6) && peek(LABELS.winner) === 0);
     ok("two people get a tally instead of a rating", text(13, 14, 11) === "MATCHES WON" && tallies() === "01-00" &&
-        !line(13).includes("RATING") && !line(20).includes("HALL") && text(10, 3, 8) === "PLAYER 2",
+        !line(13).includes("RATING") && !line(20).includes("HALL") && text(9, 3, 8) === "PLAYER 2",
         line(13) + "|" + tallies());
     press("fire");
     ok("fire rematches", get("state") === 1 && get("mode") === 1);
@@ -533,4 +528,34 @@ function checkAttract() {
     const length = step(CONST.demoTicks + 100, () => get("state") !== 1);
     ok("an untouched demonstration ends on time", length === CONST.demoTicks + 1, length);
     ok("the title returns with the menu as it was", onTitle() && panel() === 0 && menu() === chosen, menu());
+}
+
+// Changing the rival or the menu entry must leave everything else on the screen alone in every single frame.
+function checkSteadyPanel() {
+    const first = 51 + 8 * CONST.panelRow;
+    const part = (left, right, top, bottom) => {
+        const colours = [];
+        for (let y = top; y < bottom; y += 2) for (let x = left; x < right; x += 2) colours.push(pixel(x + 24, y));
+        return colours.join("");
+    };
+    const heading = () => part(80, 232, first, first + 8);
+    const frameSides = () => part(16, 24, first + 8, first + 32) + part(296, 304, first + 8, first + 32);
+    const wordRow = () => part(112, 320, first + 48, first + 56);
+    let changes = 0;
+    let presses = 0;
+    for (const [keys, parts] of [["right", [heading, frameSides, wordRow]], ["right", [heading, frameSides, wordRow]],
+        ["left", [heading, frameSides, wordRow]], ["left", [heading, frameSides, wordRow]],
+        ["down", [heading, wordRow]], ["up", [heading, wordRow]]]) {
+        step(6);
+        videoRun(1);
+        const before = parts.map((area) => area()).join();
+        presses++;
+        joy2(keys);
+        for (let i = 0; i < 12; i++) {
+            if (i === 4) joy2("");
+            videoRun(1);
+            if (parts.map((area) => area()).join() !== before) changes++;
+        }
+    }
+    ok("the panel stands still while the choice changes", presses === 6 && !changes, changes + " disturbed frames");
 }

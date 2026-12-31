@@ -386,12 +386,18 @@ _nextRole       dex
                 bpl _role
 
         ; The centre shows one mark per level, or a message.
-                ldy #4
-_centre         lda paused
-                beq +
-                lda pausedNotice,y
-                bne _put
-+               lda tagNotice
+                lda paused
+                beq _running
+                ldy #screenColumns-1          ; A halted match uses the whole row.
+-               lda pausedText,y
+                sta statusScreen+noticeRow*screenColumns,y
+                lda #whiteColour
+                sta colourRam+noticeRow*screenColumns,y
+                dey
+                bpl -
+                rts
+_running        ldy #4
+_centre         lda tagNotice
                 beq +
                 lda tagNoticeText,y
                 bne _put
@@ -443,7 +449,6 @@ roleColumn      .byte 10,24
 rateColumn      .byte 7,31
 roleTexts       .text "CHASER"
 runnerText      .text "RUNNER"
-pausedNotice    .text "PAUSE"
 demoNotice      .text "DEMO "
 tagNoticeText   .text "TAG! "
 playerOneName   .text "PLAYER 1"

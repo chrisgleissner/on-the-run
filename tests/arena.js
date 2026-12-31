@@ -253,7 +253,7 @@ const press = (keys) => { joy2(keys); run(4); joy2(""); run(4); };
 if ("rival" in ZP) {
     // The ladder opens one rival at a time. The test skips that, everything else is played.
     if (typeof second === "number") {
-        poke(LABELS.unlocked, 7);
+        poke(LABELS.lastRival, 7);
         for (let tries = 0; peek(ZP.rival) !== second && tries < 12; tries++) press("right");
         if (peek(ZP.rival) !== second) throw new Error("the menu never reached rival " + second);
     } else {

@@ -8,26 +8,80 @@ waterTop        = pictureTop+87
 waterLines      = 16
 sceneTop        = glowTop-2
 
-; Draw the lines of the glow and the water. This runs in the raster interrupt.
-; In: line sceneTop. Out: split below the picture requested. Clobbers: A, X.
+; Draw the lines of the glow and the water. This runs in the raster interrupt. Timer A of CIA 1 runs
+; out once per line, shortly before the beam reaches the right border (see lockTimer). Every register
+; changes there. Waiting for the raster line alone would change it up to 20 cycles into the next line,
+; because the wait loop varies and sprites and bad lines take cycles away.
+; In: line sceneTop. Out: split below the picture requested. Clobbers: A, X, Y.
 drawScene       lda #titleSplit
                 sta vicRaster
-                ldx #glowTop
-_glow           lda glowColour-glowTop,x
+                ldx #glowTop-1
 -               cpx vicRaster
                 bne -
-                sta vicBackground
+                lda ciaInterruptControl       ; Forget the earlier lines.
+                ldx #0
+_glow           ldy glowColour,x
+-               lda ciaInterruptControl       ; Reading clears the event of this line.
+                beq -
+                sty vicBackground
                 inx
-                cpx #glowTop+glowLines
+                cpx #glowLines
                 bne _glow
-_water          lda waterShift-waterTop,x
--               cpx vicRaster
-                bne -
-                sta vicControlX
+                ldx #0
+_water          ldy waterShift,x
+-               lda ciaInterruptControl
+                beq -
+                sty vicControlX
                 inx
-                cpx #waterTop+waterLines
+                cpx #waterLines
                 bne _water
                 rts
+
+; Start timer A of CIA 1 in step with the raster beam. The disk routines of the KERNAL use this CIA, so
+; this follows every disk access. The first loop finds a line to within seven cycles. The second one
+; reads the line number one cycle earlier in each line until it still sees the old one.
+; In: interrupts allowed. Out: timer running. Clobbers: A, X, Y.
+lockTimer       sei
+                lda #0
+                sta ciaOneTimerAControl
+                sta ciaOneTimerA+1
+                ldx #64                       ; 65 cycles per line on NTSC, 63 on PAL.
+                lda videoStandard
+                beq +
+                ldx #62
++               stx ciaOneTimerA
+                ldx #lockLine
+-               cpx vicRaster
+                bne -
+                nop                           ; Without it the first round would be a cycle too short.
+_line           inx
+                lda @w videoStandard
+                bne _pal
+                bit videoStandard
+_pal            ldy #9
+-               dey
+                bne -
+                cpx vicRaster
+                beq _line
+                .cerror (>_line) != (>*), "the timing loop crosses a page"
+                ldy #timerPhase
+-               dey
+                bne -
+                nop
+                nop
+                lda @w videoStandard          ; The right border comes later on NTSC, so start two later.
+                bne +
+                bit videoStandard
++               lda #%00010001                ; Load and start.
+                sta ciaOneTimerAControl
+                lda #titleTop                 ; The next interrupt starts a whole frame.
+                sta vicRaster
+                lda #vicRasterInterrupt
+                sta vicInterruptStatus
+                cli
+                rts
+lockLine        = 8                           ; In the vertical blank, without bad lines or sprites.
+timerPhase      = 6
 
 ; Prepare the next frame of the water and move the serpents' faces.
 ; In: videoFrame. Out: waterShift, sprites 3 to 6. Clobbers: A, X, Y.

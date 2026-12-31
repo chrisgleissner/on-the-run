@@ -60,8 +60,7 @@ start           sei
 +               stx loadDevice
                 jsr storeFront
                 jsr loadFront                 ; Read the career first: the drive needs the interrupts off.
-                jsr resetCareer
-                jsr loadCareer
+                jsr startCareer
                 jsr showTitle
 
 ; Wait for the frame raster and run the PAL-rate game on either video standard.
@@ -121,6 +120,7 @@ readMenuStick
 ; In: selected mode, demo flag. Out: first level banner and initialized match.
 ; Clobbers: A, X, Y.
 startMatch      jsr darkenScreen
+                jsr loadArenas
                 jsr initialiseSound
                 jsr clearTextScreens
                 ldx #purpleColour             ; Every rival has a colour of its own.
@@ -284,12 +284,13 @@ videoDone
                 jsr updateStatus
                 jmp main
 
-; Watch RUN/STOP to halt the match and Q to leave a halted match.
+; Watch RUN/STOP. It halts the match, and pressed again it leaves the match. Fire plays on.
 ; The keyboard shares its port with the joysticks, so read one column and restore it.
-; In: previous keys. Out: paused flag, or the title. Clobbers: A, X, Y.
-updatePause     lda #$ff
+; In: A newly pressed joystick bits, previous keys. Out: paused flag, or the title. Clobbers: A, X, Y.
+updatePause     tay
+                lda #$ff
                 sta ciaPortADirection
-                lda #$7f                      ; Column of RUN/STOP and Q.
+                lda #$7f                      ; Column of RUN/STOP.
                 sta ciaJoystickTwo
                 lda ciaJoystickOne
                 ldx #$ff
@@ -297,26 +298,31 @@ updatePause     lda #$ff
                 inx
                 stx ciaPortADirection
                 eor #$ff
-                and #stopKey | quitKey
-                tax
+                and #%11100000
+                cmp #stopKey                  ; A device that pulls all lines is not the key.
+                beq +
+                lda #0
++               tax
                 eor previousKeys
                 stx previousKeys
-                and previousKeys              ; Newly pressed keys only.
-                tax
-                and #quitKey
-                beq _stop
+                and previousKeys              ; Newly pressed only.
+                beq _fire
                 lda paused
+                bne _quit
+                inc paused
+_done           rts
+_fire           lda paused
+                beq _done
+                tya
+                and #stickFire
                 beq _done
                 lda #0
                 sta paused
-                jmp showTitle
-_stop           txa
-                beq _done
-                lda paused
-                eor #1
+                sta statusNames               ; Draw the whole lower row again.
+                rts
+_quit           lda #0
                 sta paused
-_done           rts
+                jmp showTitle
 
 stopKey         = $80
-quitKey         = $40
 lastInitials    .text "YOU"

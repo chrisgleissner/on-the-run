@@ -51,6 +51,12 @@ drawTitle       jsr clearTextScreens
                 lda #(popupImage-fieldSprites)/spriteBytes
                 sta fieldScreen+spritePointerOffset+7
                 jsr loadFaces
+                jsr lockTimer
+                ldx #pauseTextLength-1        ; The match has no room for this text.
+-               lda pauseText,x
+                sta pausedText,x
+                dex
+                bpl -
                 lda #0
                 tax
                 jsr startMusic
@@ -67,26 +73,57 @@ drawPage        ldx #panelRow
                 jmp drawHall
 +               jmp drawHelp
 
-; Draw the rival's card and the menu. In: choice, rival, career. Clobbers: A, X, Y.
+; Draw the menu and the rival's card. Every text overwrites the earlier one in full, so a change of the
+; choice needs no empty panel in between. changeMenu leaves out the frame, whose upper line would cover
+; the heading for a moment.
+; In: choice, rival, career, a panel that is empty or shows the menu. Clobbers: A, X, Y.
 drawMenu        ldx #panelRow
-                jsr clearRows
-                ldy #6                            ; Blue.
-                lda choice
-                bne +
-                ldy #3
-+               ldx #panelRow
                 lda #3
                 jsr drawFrame
+changeMenu      lda #6                        ; Blue, or cyan while the card is chosen. The heading stays white.
+                ldx choice
+                stx drawnChoice
+                bne +
+                lda #3
++               ldx #cardWidth-1
+-               sta colourRam+(panelRow+4)*screenColumns+2,x
+                cpx #7
+                bcs +
+                sta colourRam+panelRow*screenColumns+2,x
+                sta colourRam+panelRow*screenColumns+cardWidth-5,x
++               dex
+                bpl -
+        .for row := panelRow+1, row < panelRow+4, row += 1
+                sta colourRam+row*screenColumns+2
+                sta colourRam+row*screenColumns+cardWidth+1
+        .endfor
                 lda #<menuTexts
                 ldy #>menuTexts
                 jsr printList
-                ldx #0
+                ldx #choiceLine               ; Light up the chosen word.
+                jsr pointToScreenRow
+                ldx choice
+                beq _hint
+                ldy choiceColumn,x
+                lda #arrowRightGlyph
+                sta (screenPointer),y
+                ldx #13
+                lda #whiteColour
+-               sta (colourPointer),y
+                iny
+                dex
+                bne -
+_hint           ldx choice                    ; Say what the joystick does here.
+                lda hintLow,x
+                ldy hintHigh,x
+                jsr printList
+                lda #screenColumns
+                jsr padText
+
+; Draw what belongs to the rival. In: rival, career, a drawn menu. Clobbers: A, X, Y.
+drawCard        ldx #0
                 ldy #0
-                lda rival
-                cmp unlocked
-                beq +
-                bcs _locked
-+               lda #headKind
+                lda #headKind
                 jsr placeSprite
                 ldy rival
                 lda rivalColour,y
@@ -97,14 +134,15 @@ drawMenu        ldx #panelRow
                 jsr moveTo
                 lda rival
                 jsr putRival
+                lda #nameColumn+8
+                jsr padText
                 ldx #panelRow+1               ; How the rival plays.
                 lda #traitColumn
                 ldy #whiteColour
                 jsr moveTo
                 jsr putTrait
-                lda #<strengthTexts
-                ldy #>strengthTexts
-                jsr printList
+                lda #traitColumn+16
+                jsr padText
                 ldx #panelRow+3
                 lda #nameColumn+9
                 ldy #whiteColour
@@ -121,23 +159,7 @@ drawMenu        ldx #panelRow
                 ldx rival
                 lda careerStars,x
                 jsr putStars
-                jmp _items
-_locked         lda #sleepKind
-                jsr placeSprite
-                lda #11
-                sta frontColour
-                lda #<lockedTexts
-                ldy #>lockedTexts
-                jsr printList
-                ldx #panelRow+1
-                lda #traitColumn+5
-                ldy #lightGreyColour
-                jsr moveTo
-                ldx rival
-                dex
-                txa
-                jsr putRival
-_items          ldx #panelRow+3               ; Position in the ladder.
+                ldx #panelRow+3               ; Position in the ladder.
                 lda #34
                 ldy #greyColour
                 jsr moveTo
@@ -149,20 +171,7 @@ _items          ldx #panelRow+3               ; Position in the ladder.
                 jsr putCharacter
                 lda #rivalCount
                 jsr putDigit
-                ldx #choiceLine               ; Light up the chosen word.
-                jsr pointToScreenRow
-                ldx choice
-                beq _best
-                ldy choiceColumn,x
-                lda #arrowRightGlyph
-                sta (screenPointer),y
-                ldx #13
-                lda #whiteColour
--               sta (colourPointer),y
-                iny
-                dex
-                bne -
-_best           lda hall+hallRating           ; The table's best rating, a goal in plain sight.
+                lda hall+hallRating           ; The table's best rating, a goal in plain sight.
                 pha
                 ldx #bestLine
                 lda #21
@@ -176,6 +185,16 @@ _best           lda hall+hallRating           ; The table's best rating, a goal 
                 jsr putCharacter
                 ldx #0
                 jmp putInitials
+
+; Blank the rest of a field. In: A column behind it, position. Clobbers: A.
+padText         sta counter
+-               lda screenColumn
+                cmp counter
+                bcs +
+                lda #spaceGlyph
+                jsr putCharacter
+                jmp -
++               rts
 
 ; Write what the rival is known for. In: rival, position. Clobbers: A, X, Y.
 putTrait        lda rival
@@ -225,37 +244,27 @@ _place          lda hallPlace
                 ldy hallPlace
                 lda placeColour,y
                 tay
-                lda #4
+                lda #7
                 jsr moveTo
                 lda hallPlace
                 clc
                 adc #1
                 jsr putDigit
-                lda #7
+                lda #10
                 sta screenColumn
                 ldy hallPlace
                 ldx hallOffset,y
                 jsr putInitials
-                lda #12
+                lda #18
                 sta screenColumn
                 lda hall+hallRating,x
                 jsr putRating
                 lda hall+hallRating+1,x
                 jsr putDecimal
-                lda #18
+                lda #26
                 sta screenColumn
                 lda hall+hallRival,x
                 jsr putRival
-                lda #28
-                sta screenColumn
-                lda hall+hallMine,x
-                ldy hall+hallMine+1,x
-                jsr putPoints
-                lda #"-"
-                jsr putCharacter
-                lda hall+hallTheirs,x
-                ldy hall+hallTheirs+1,x
-                jsr putPoints
                 inc hallPlace
                 lda hallPlace
                 cmp #hallEntries
@@ -356,11 +365,16 @@ _menu           sta pressed
                 bne _words
                 lsr
                 bcc +
-                dec rival
+                dec rival                     ; The ladder ends at the weakest and the strongest.
+                bpl +
+                inc rival
 +               lsr
                 bcc _redraw
+                ldx rival
+                cpx #rivalCount-1
+                beq _redraw
                 inc rival
-                bcs _redraw
+                bne _redraw
 _words          lsr                           ; The words stand side by side.
                 bcc +
                 dec choice
@@ -370,19 +384,15 @@ _words          lsr                           ; The words stand side by side.
 _redraw         lda choice
                 and #menuItems-1
                 sta choice
-                lda rival
-                and #rivalCount-1
-                sta rival
                 lda #0
                 sta idleTime
-                jmp drawMenu
+                lda choice
+                cmp drawnChoice
+                bne +
+                jmp drawCard                  ; Only the rival can have changed.
++               jmp changeMenu
 _choose         lda choice
                 bne _notSolo
-                lda unlocked
-                cmp rival
-                bcs +
-                rts                           ; Locked rivals do not play.
-+               lda #0
                 sta mode
                 jmp startMatch
 _notSolo        cmp #1
@@ -401,14 +411,17 @@ sparkleArt      .byte $10,$10,$38,$fe,$38,$10,$10
 sparkleLines    = * - sparkleArt
 sparkleRow      .byte 0,3,6,9,12,15,18
 nameColumn      = 10
+cardWidth       = 36
 traitColumn     = 21
-choiceLine      = panelRow+7
-bestLine        = panelRow+9
+choiceLine      = panelRow+6
+hintLine        = panelRow+8
+bestLine        = panelRow+10
 choiceColumn    .byte 0,0,13,27
 page            .byte 0
 idleTime        .byte 0
 touring         .byte 0                       ; The title shows its pages by itself.
 pressed         .byte 0
+drawnChoice     .byte 0
 hallPlace       .byte 0
 helpIndex       .byte 0
 placeColour     .byte yellowColour,whiteColour,whiteColour,lightGreyColour,lightGreyColour,greyColour,greyColour,greyColour
@@ -422,30 +435,40 @@ helpKind        .byte headKind,headKind,ringImage,0
                 .byte goldImage,starImage,headKind,0
                 .byte ghostImage,headKind,sleepKind,0
 
-menuTexts       .byte panelRow+1,nameColumn-2,3
+menuTexts       .byte panelRow,nameColumn-1,whiteColour
+                .text " 1 PLAYER VS COMPUTER ",0
+                .byte panelRow+1,nameColumn-2,3
                 .text "<",0
                 .byte panelRow+1,nameColumn+8,3
                 .text ">",0
-                .byte choiceLine,1,14
-                .text "TWO PLAYERS",0
-                .byte choiceLine,14,14
-                .text "HALL OF FAME",0
-                .byte choiceLine,28,14
-                .text "HOW TO PLAY",0
+                .byte choiceLine,0,14
+                .text " 2 PLAYERS",0
+                .byte choiceLine,13,14
+                .text " HALL OF FAME",0
+                .byte choiceLine,27,14
+                .text " HOW TO PLAY",0
+                .byte panelRow+3,nameColumn,lightGreyColour
+                .text "STRENGTH",0
                 .byte bestLine,11,greyColour
                 .text "TOP RATED",0
                 .byte 255
-strengthTexts   .byte panelRow+3,nameColumn,lightGreyColour
-                .text "STRENGTH",0
+hintLow         .byte <soloHint,<twoHint,<openHint,<openHint
+hintHigh        .byte >soloHint,>twoHint,>openHint,>openHint
+soloHint        .byte hintLine,1,lightGreyColour
+                .text "FIRE: PLAY  LEFT: EASIER  RIGHT: HARDER",0
                 .byte 255
-lockedTexts     .byte panelRow+3,nameColumn,greyColour
-                .byte lockGlyph
-                .text " LOCKED",0
-                .byte panelRow+1,traitColumn,lightGreyColour
-                .text "BEAT",0
+twoHint         .byte hintLine,1,lightGreyColour
+                .text "  FIRE: PLAY  P1: PORT 2  P2: PORT 1",0
                 .byte 255
+openHint        .byte hintLine,1,lightGreyColour
+                .text "       FIRE: OPEN  UP/DOWN: BACK",0
+                .byte 255
+        ; Forty characters for the lowest row of a halted match.
+pauseText       .text " PAUSED  FIRE: PLAY ON  RUN/STOP: QUIT  "
+pauseTextLength = * - pauseText
+                .cerror pauseTextLength != screenColumns, "the text must fill the row"
 hallTexts       .byte panelRow,4,whiteColour
-                .text "   NAME RATE  AGAINST   POINTS",0
+                .text "      NAME   RATING   RIVAL",0
                 .byte 255
 helpLow         .byte <helpOne,<helpTwo,<helpThree
 helpHigh        .byte >helpOne,>helpTwo,>helpThree
@@ -476,15 +499,17 @@ helpTwo         .byte 15,8,whiteColour
                 .text "TWO SEGMENTS: +1 YOU, -1 IT",0
                 .byte 255
 helpThree       .byte 15,8,whiteColour
-                .text "THE GHOST HUNTS THE RUNNER",0
+                .text "THE GHOST FREEZES WHO IT TOUCHES",0
                 .byte 16,8,lightGreyColour
-                .text "ITS TOUCH FREEZES. LURE IT!",0
+                .text "BLUE: IT HUNTS. GREY: HARMLESS",0
                 .byte 18,8,whiteColour
                 .text "HOLD FIRE TO SPRINT",0
                 .byte 19,8,lightGreyColour
                 .text "BREATH RETURNS WHILE YOU WALK",0
                 .byte 21,8,whiteColour
-                .text "RUN/STOP PAUSES, THEN Q QUITS",0
+                .text "THE CROWN "
+                .byte crownGlyph
+                .text " MARKS THE LEADER",0
                 .byte 22,8,lightGreyColour
-                .text "ON THE LAST LEVEL ALL COUNTS X 2",0
+                .text "RUN/STOP PAUSES OR ENDS A MATCH",0
                 .byte 255

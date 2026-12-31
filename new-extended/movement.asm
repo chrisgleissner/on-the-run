@@ -66,6 +66,7 @@ _advance        lda movementFraction,x
                 lda speedHigh,y
                 adc #0
                 sta stepCount
+                beq _done                     ; A tick without a step keeps the flag of the last one.
                 lda #0
                 sta slideFlag,x
 _step           lda stepCount
