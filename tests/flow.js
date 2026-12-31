@@ -64,7 +64,6 @@ function step(count, afterEach) {
 // The keys share port B with joystick 1: pull the row line of one key low, as a pressed key does.
 // The emulated joystick 1 drives all eight lines, so it must stay idle around key checks.
 const RUN_STOP = 0x80;
-const KEY_Q = 0x40;
 const hold = (key) => {
     poke(0xdc01, 0xff ^ key);
     poke(0xdc03, key);
@@ -75,6 +74,18 @@ const tap = (key) => {
     step(2);
     lift();
     step(2);
+};
+// A halted match goes on with fire and ends with another RUN/STOP.
+const resume = () => {
+    step(2);  // A stick released just now has to be seen first.
+    joy2("fire");
+    step(1);
+    joy2("");
+    step(2);
+};
+const quit = () => {
+    tap(RUN_STOP);
+    tap(RUN_STOP);
 };
 const release = () => {
     joy1("");
@@ -125,7 +136,7 @@ function checkPause() {
     step(60);
     ok("a halted opening build does not advance", !differences(before, snapshot()).length,
         differences(before, snapshot()).join());
-    tap(RUN_STOP);
+    resume();
     step(60);
     ok("the opening build resumes", get("paused") === 0 && get("levelPause") === 0 && get("openingLevel") === 0);
 
@@ -155,11 +166,12 @@ function checkPause() {
         differences(before, snapshot()).join());
     ok("the game loop keeps running while paused", get("state") === 1);
     ok("the hum target is silent while paused", peek(LABELS.padLevel) === 0, peek(LABELS.padLevel));
-    ok("the HUD says PAUSE", hudNotice() === "PAUSE", hudNotice());
+    ok("the lowest row says how to go on and how to quit",
+        screenRow(24).trim() === "PAUSED  FIRE: PLAY ON  RUN/STOP: QUIT", screenRow(24));
     release();
     const x = get("playerX");
-    tap(RUN_STOP);
-    ok("a second press resumes", get("paused") === 0);
+    resume();
+    ok("fire resumes", get("paused") === 0);
     ok("the hum returns", peek(LABELS.padLevel) > 0);
     ok("the HUD shows the level again", levelMarks() === marksOf(2), levelMarks());
     joy2("left");
@@ -181,26 +193,17 @@ function checkBannerPause() {
     step(150);
     ok("a halted banner does not count down", get("paused") === 1 && get("levelPause") === pause &&
         pause > 0 && !differences(before, snapshot()).length, differences(before, snapshot()).join());
-    tap(RUN_STOP);
+    resume();
     ok("the banner resumes", get("paused") === 0 && get("levelPause") < pause);
     step(CONST.bonusPauseFrames);
     ok("play follows the banner", get("levelPause") === 0 && get("levelIndex") === 3, get("levelIndex"));
 }
 
 function checkQuit() {
-    hold(KEY_Q);
-    step(4);
-    ok("Q does nothing while the match runs", get("state") === 1 && get("paused") === 0);
-    // Q held from before the pause is not a new press.
-    tap_stop_while_holding_q();
-    ok("a Q held into the pause does not quit", get("state") === 1 && get("paused") === 1);
-    lift();
-    step(2);
-    hold(KEY_Q);
-    step(2);
-    lift();
-    step(2);
-    ok("Q quits a paused match to the title", get("state") === 0 && get("paused") === 0 &&
+    tap(RUN_STOP);
+    ok("the first RUN/STOP only halts", get("state") === 1 && get("paused") === 1);
+    tap(RUN_STOP);
+    ok("the second one quits to the title", get("state") === 0 && get("paused") === 0 &&
         peek(0xd017) === 0 && peek(0xd01d) === 0, [get("state"), get("paused"), peek(0xd017)]);
     startByFire();
     step(60);
@@ -209,8 +212,7 @@ function checkQuit() {
     step(10);
     release();
     ok("the next match starts unpaused", get("state") === 1 && get("paused") === 0 && get("playerX") > x);
-    tap(RUN_STOP);
-    tap(KEY_Q);
+    quit();
     ok("a second match can be quit too", get("state") === 0);
 }
 
@@ -243,15 +245,14 @@ function checkCatch() {
         [paused, peek(LABELS.catchTime)]);
     ok("the letters stay up while paused", peek(0xd017) === 0xf0 && (peek(0xd015) & 0xf0) === 0xf0,
         [peek(0xd015), peek(0xd017)]);
-    tap(RUN_STOP);
+    resume();
     ok("it resumes", get("paused") === 0 && peek(LABELS.catchTime) < paused);
     step(CONST.catchTicks);
     ok("and ends", peek(LABELS.catchTime) === 0 && peek(0xd017) === 0);
     touchHeads();
     set("chaser", 1);
-    tap(RUN_STOP);
-    tap(KEY_Q);
-    ok("Q quits during a celebration", get("state") === 0, get("state"));
+    quit();
+    ok("RUN/STOP quits during a celebration", get("state") === 0, get("state"));
     step(3);
     ok("the title has single-size sprites and a dark border", peek(0xd017) === 0 && peek(0xd01d) === 0 &&
         (peek(0xd020) & 15) === 0, [peek(0xd017), peek(0xd01d), peek(0xd020) & 15]);
@@ -259,18 +260,8 @@ function checkCatch() {
     step(60);
     ok("the next match has no celebration left over", peek(LABELS.catchTime) === 0 && peek(0xd017) === 0 &&
         get("state") === 1, peek(LABELS.catchTime));
-    tap(RUN_STOP);
-    tap(KEY_Q);
+    quit();
     set("choice", 0);
-}
-
-// Press RUN/STOP while Q stays down.
-function tap_stop_while_holding_q() {
-    poke(0xdc01, 0xff ^ (KEY_Q | RUN_STOP));
-    poke(0xdc03, KEY_Q | RUN_STOP);
-    step(2);
-    hold(KEY_Q);
-    step(2);
 }
 
 // Wait on the title until the demonstration starts. Returns the ticks waited, 0 if none came.

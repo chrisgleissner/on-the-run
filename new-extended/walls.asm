@@ -278,8 +278,8 @@ _tile           stx rectangleIndex
                 ldx rectangleRow
                 lda wallMap,x
                 beq _skip
-        .for offset := 0, offset < 16, offset += 1
-                lda wallPattern+offset
+        .for offset := 0, offset < 16, offset += 1 ; The left cell, then the right one.
+                lda wallPattern+(offset & 7)*2+(offset >> 3)
                 sta (bitmapPointer),y
                 iny
         .endfor
@@ -309,6 +309,10 @@ fieldRowHigh .for characterRow := 0, characterRow < 25, characterRow += 1
 mapRow  .for tileRow := 0, tileRow <= mapHeight, tileRow += 1
         .byte tileRow*mapWidth
         .endfor
-; Dark and light shade of the walls per level.
-wallColour      .byte 11,12, 6,14, 9,8, 11,15, 2,10
+; The five arenas of the current match, chosen by loadArenas.
+levelCount      = 5
+layoutRows      .fill levelCount*2*mapHeight,0 ; Mirrored rows.
+wallPatterns    .fill levelCount*32,0         ; Four cells per arena.
+wallColour      .fill levelCount*2,0          ; Dark and light shade.
+layoutNames     .fill levelCount*8,0
 

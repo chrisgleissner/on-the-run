@@ -1,6 +1,8 @@
 // Measure how long each tick of two computers takes, and that no video frame is ever lost.
 // The title starts the demonstration by itself. The test only skips the pages before it and
-// chooses the layout: LEVEL 0 to 4.
+// chooses the level: LEVEL 0 to 4. ARENA 0 to 19 puts any arena on that level.
+//
+//   node tools/bridge.mjs --set ARENA=0..19 tests/timing.js
 const rounds = 1;
 const histogram = [];
 const slow = [];
@@ -14,6 +16,17 @@ for (let round = 0; round < rounds; round++) {
     poke(LABELS.page, 4);
     poke(LABELS.touring, 1);
     poke(LABELS.idleTime, 195);
+    if (typeof ARENA !== "undefined") {
+        const record = bytes(LABELS.allLayouts + 64 * ARENA, 64);
+        const level = peek(LABELS.demoLevel);
+        at(LABELS.buildWallMap, () => {
+            poke(LABELS.layoutRows + 22 * level, record.slice(0, 22));
+            poke(LABELS.wallPatterns + 32 * level, record.slice(22, 54));
+            poke(LABELS.wallColour + 2 * level, record.slice(54, 56));
+            poke(LABELS.layoutNames + 8 * level, record.slice(56));
+            return false;
+        });
+    }
     run(100, () => peek(ZP.demo) === 1);
     if (!peek(ZP.demo)) throw new Error("no demonstration started");
     const height = peek(ZP.videoStandard) ? 312 : 263;

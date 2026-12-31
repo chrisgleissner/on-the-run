@@ -15,9 +15,12 @@ from pathlib import Path
 WIDTH, HEIGHT = 160, 104                      # Multicolour pixels, 13 character rows.
 BLACK, WHITE, RED, CYAN, PURPLE, GREEN, BLUE, YELLOW = range(8)
 ORANGE, BROWN, PINK, DARK, GREY, LIME, SKY, LIGHT = range(8, 16)
+# BLACK is the background, which the game recolours line by line. SOLID stays black there and costs a cell
+# one of its three colours.
+SOLID = 16
 PALETTE = [(0, 0, 0), (255, 255, 255), (129, 51, 56), (117, 206, 200), (142, 60, 151), (86, 172, 77),
            (46, 44, 155), (237, 241, 113), (142, 80, 41), (85, 56, 0), (196, 108, 113), (74, 74, 74),
-           (123, 123, 123), (169, 255, 159), (112, 109, 235), (178, 178, 178)]
+           (123, 123, 123), (169, 255, 159), (112, 109, 235), (178, 178, 178), (0, 0, 0)]
 
 LETTER_TOP, LETTER_HEIGHT, SLANT = 27, 58, 0.21
 STROKE = 19
@@ -68,11 +71,11 @@ WORD = [(letter_r, 0), (letter_u, 71), (letter_n, 142)]
 WORD_LEFT = 59
 
 
-def word(x, y):
-    """Distance to the slanted main word."""
+def word(x, y, letters=(0, 1, 2)):
+    """Distance to the slanted main word, or to some of its letters."""
     y -= LETTER_TOP
     x -= WORD_LEFT + (LETTER_HEIGHT - y) * SLANT
-    return min(letter(x - left, y) for letter, left in WORD)
+    return min(WORD[index][0](x - WORD[index][1], y) for index in letters)
 
 
 def blend(ramp, position, row):
@@ -112,7 +115,7 @@ class Picture:
     def reflection(self):
         """The water mirrors the whole scene, darker and squashed. The game makes it ripple."""
         dark = {WHITE: SKY, CYAN: SKY, SKY: BLUE, BLUE: BLUE, YELLOW: ORANGE, ORANGE: BROWN, BROWN: BROWN,
-                LIME: GREEN, GREEN: DARK, DARK: DARK, PINK: PURPLE, PURPLE: BLUE, RED: BLACK}
+                LIME: GREEN, GREEN: DARK, DARK: DARK, PINK: PURPLE, PURPLE: BLUE}
         for row in range(WATER, HEIGHT):
             source = WATER - 1 - round((row - WATER) * 2.3)
             for column in range(WIDTH):
@@ -140,47 +143,32 @@ class Picture:
                 if step < 20:
                     self.pixels[top + 6][start + side * step] = BLUE
 
-    def body(self, curve, start, end, radius, ramp, visible=lambda x: True):
-        """Draw a tapering, round body along a curve, lit from above."""
-        points = []
+    def body(self, curve, start, end, radius, ramp, under=()):
+        """Draw a tapering, round body along a curve, lit from above. The letters in under cover it."""
+        shadow, middle, light, shine = ramp
         count = 700
-        for index in range(count + 1):
-            x, y = curve(start + (end - start) * index / count)
-            points.append((x, y))
-        travelled, lengths = 0.0, [0.0]
+        points = [curve(start + (end - start) * index / count) for index in range(count + 1)]
+        lengths = [0.0]
         for (x0, y0), (x1, y1) in zip(points, points[1:]):
-            travelled += math.hypot(x1 - x0, y1 - y0)
-            lengths.append(travelled)
+            lengths.append(lengths[-1] + math.hypot(x1 - x0, y1 - y0))
         for row in range(HEIGHT):
             for column in range(WIDTH):
                 x, y = 2 * column + 1, row + 0.5
-                if not visible(x):
+                gap = word(x, y, under) if under else 99
+                if gap <= 0.5:
                     continue
-                best, index = min(((px - x) ** 2 + (py - y) ** 2, i) for i, (px, py) in enumerate(points[::4]))
-                index *= 4
-                size = radius(lengths[index] / travelled)
-                distance = math.sqrt(best)
-                if distance > size + 2:
-                    continue
+                best, index = min(((px - x) ** 2 + (py - y) ** 2, i) for i, (px, py) in enumerate(points))
+                size, distance = radius(lengths[index] / lengths[-1]), math.sqrt(best)
                 if distance > size:
-                    self.pixels[row][column] = BLACK
+                    # A black rim, but only on top of a letter: elsewhere it would cut the background.
+                    if distance <= size + 1.8 and word(x, y) <= 0.5:
+                        self.pixels[row][column] = SOLID
                     continue
                 x0, y0 = points[max(0, index - 1)]
                 x1, y1 = points[min(count, index + 1)]
                 across = ((x1 - x0) * (y - points[index][1]) - (y1 - y0) * (x - points[index][0])) / math.hypot(x1 - x0, y1 - y0) / size
-                self.pixels[row][column] = self.skin(across, lengths[index], ramp)
-
-    @staticmethod
-    def skin(across, along, ramp):
-        """Shadow, body, light and a crisp highlight, with a row of darker saddles on the back."""
-        shadow, middle, light, shine = ramp
-        if across > 0.5:
-            return shadow if across > 0.72 or int(along / 3.2) % 2 else middle   # Belly plates.
-        if -0.62 < across < -0.3:
-            return shine
-        if across < 0.12:
-            return light
-        return middle
+                colour = shadow if across > 0.5 else shine if -0.68 < across < -0.25 and size > 3 else light if across < 0.12 else middle
+                self.pixels[row][column] = colour
 
     def head(self, x, y, size, ramp, tilt=0.0):
         """Draw a slim head that looks to the right, with a narrow eye. The game adds the tongue."""
@@ -205,15 +193,13 @@ class Picture:
                     level = v / size
                     colour = shine if -0.78 < level < -0.52 and u < size * 0.9 else light if level < 0.12 else middle if level < 0.55 else shadow
                     if abs(v - size * (0.42 - 0.05 * u / size)) < 0.55 and u > size * 0.35:
-                        colour = BLACK                  # The mouth.
+                        colour = SOLID                  # The mouth.
                     ex, ey = (u - size * 0.62) / (size * 0.42), (v + size * 0.2 - u * 0.0) / (size * 0.27)
                     if ex * ex + ey * ey < 1.9:
-                        colour = BLACK
+                        colour = SOLID
                     if ex * ex + ey * ey < 1.0 and v > -size * 0.46 + (size - u) * -0.05:
-                        colour = BLACK if abs(ex - 0.1) < 0.28 else YELLOW
+                        colour = SOLID if abs(ex - 0.1) < 0.28 else YELLOW
                     self.pixels[row][column] = colour
-                elif distance < 2:
-                    self.pixels[row][column] = BLACK
 
     def encode(self):
         """Return bitmap, screen and colour bytes, and update the picture to what the VIC can show."""
@@ -221,11 +207,16 @@ class Picture:
             """Weigh a wrong colour as the eye does, brightness first."""
             (r, g, b0), (s, h, c) = PALETTE[a], PALETTE[b]
             luma = 0.3 * (r - s) + 0.59 * (g - h) + 0.11 * (b0 - c)
-            return 3 * luma * luma + (r - s) ** 2 + (g - h) ** 2 + (b0 - c) ** 2
+            mixed = {a, b} & {DARK, GREEN, LIME} and {a, b} & {YELLOW, ORANGE, BROWN, WHITE, CYAN, SKY}
+            return (3 * luma * luma + (r - s) ** 2 + (g - h) ** 2 + (b0 - c) ** 2) * (3 if mixed else 1)
 
         bitmap, screen, colours = bytearray(), bytearray(), bytearray()
         for top in range(0, HEIGHT, 8):
             for left in range(0, WIDTH, 4):
+                for y in range(top, top + 8):          # Off the glow the background is as good as black.
+                    if not GLOW_TOP <= y < GLOW_TOP + len(GLOW):
+                        self.pixels[y][left:left + 4] = [
+                            BLACK if colour == SOLID else colour for colour in self.pixels[y][left:left + 4]]
                 cell = [self.pixels[top + y][left + x] for y in range(8) for x in range(4)]
                 present = sorted(set(cell) - {BLACK})
                 counts = {c: cell.count(c) for c in set(cell)}
@@ -244,8 +235,8 @@ class Picture:
                         self.pixels[top + y][left + x] = colour
                         byte = byte << 2 | codes[colour]
                     bitmap.append(byte)
-                screen.append(chosen[0] << 4 | chosen[1])
-                colours.append(chosen[2])
+                screen.append((chosen[0] & 15) << 4 | chosen[1] & 15)
+                colours.append(chosen[2] & 15)
         return bytes(bitmap + screen + colours)
 
 
@@ -267,10 +258,10 @@ def paint():
         return 1.2 + 4.9 * min(1, part * 2.4) ** 0.75
 
     picture.lettering()
-    # The body passes behind the R, over the U and behind the N, then leaves the word.
-    picture.body(runner, 38, 286, slim, green, lambda x: x < 71 or 124 < x < 203 or x > 266)
+    # The body passes behind the R, over the U and behind the N.
+    picture.body(runner, 36, 291, slim, green, under=(0, 2))
     picture.head(*runner(291), 9.5, green, -0.12)
-    picture.body(hunter, -20, 26, lambda part: 7.4, purple)
+    picture.body(hunter, -20, 27, lambda part: 7.4, purple)
     picture.head(*hunter(27), 9.5, purple, 0.1)
     for column, row, colour in ((12, 9, SKY), (5, 31, WHITE), (21, 22, BLUE), (14, 40, BLUE), (27, 34, SKY), (146, 28, SKY),
                                 (151, 12, WHITE), (156, 36, BLUE), (139, 19, BLUE), (3, 18, BLUE), (145, 40, WHITE)):

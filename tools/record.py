@@ -237,7 +237,6 @@ def capture_frames(monitor, labels, video_path, title_frames, game_frames, scene
     for frame in range(title_frames + game_frames):
         monitor.resume_until_stop()
         if "rival" in labels and frame == title_frames - DEMO_START_LEAD:
-            monitor.poke_byte(labels["unlocked"], SHOWCASE_RIVAL)
             monitor.poke_byte(labels["rival"], SHOWCASE_RIVAL)
         # Press fire on port 2 to start the match, then let go.
         if frame == title_frames:

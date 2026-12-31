@@ -294,7 +294,7 @@ function extendedRules() {
     const setMatch = (rival) => {
         poke(ZP.choice, rival === null ? 1 : 0);
         poke(ZP.rival, rival ?? 0);
-        poke(LABELS.unlocked, 7);
+        poke(LABELS.wins, [0, 0]);  // The fixtures belong to the first set of arenas.
         poke(LABELS.page, 0);
     };
     const press = (keys) => {
@@ -343,7 +343,7 @@ function extendedRules() {
     const wallByte = (x, y, line) => {
         const charRow = y >> 2;
         const pattern = ((get("levelIndex") << 1) | (charRow & 1)) ^ 1;
-        return peek(LABELS.wallPatterns + 16 * pattern + 8 * ((x >> 2) & 1) + 2 * (y & 3) + line);
+        return peek(LABELS.wallPatterns + 16 * pattern + 2 * (2 * (y & 3) + line) + ((x >> 2) & 1));
     };
     // Read the padded wall tile map.
     const wallMap = () => bytes(wallBase, 240);
@@ -796,7 +796,7 @@ function extendedRules() {
             run(10);
             ok("a lead protects from the touch", !peek(LABELS.ghostFreeze + runner) &&
                 get("sprintEnergy", runner) === CONST.maxSprintEnergy);
-            // Dark while resting, its own colour far off, flashing white when close.
+            // Dark while resting, its own colour while it hunts.
             const colours = (at_, ghostAt, rest) => {
                 haunt(runner, 2, ghostAt, at_, rest);
                 const seen = new Set();
@@ -810,10 +810,8 @@ function extendedRules() {
             const calm = colours([40, 40], [120, 70], 0);
             ok("a hunting ghost far away keeps one colour", !calm.includes(",") && calm !== "11" && calm !== "1", calm);
             ok("a resting ghost is dark grey", colours([40, 40], [60, 40], 100) === "11", colours([40, 40], [60, 40], 100));
-            const close = colours([40, 40], [40 + CONST.ghostNear - 1, 40], 0);
-            ok("it flashes within ghostNear of the runner", close.split(",").includes("1") && close.includes(","), close);
-            const edge = colours([40, 40], [40 + CONST.ghostNear, 40], 0);
-            ok("and not at ghostNear", edge === calm, edge);
+            const close = colours([40, 40], [60, 40], 0);
+            ok("and so does one close by: it only has two looks", close === calm, close);
         }
         // Every layout starts with the ghost waiting in the middle.
         start();

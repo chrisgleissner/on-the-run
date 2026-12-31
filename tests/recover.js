@@ -5,7 +5,7 @@
 const check = (condition, message) => { if (!condition) throw new Error("FAIL " + message); };
 run(700);
 check(peek(ZP.state) === 0, "the title must appear");
-const unlocked = peek(LABELS.unlocked);
+const lastRival = peek(LABELS.lastRival);
 const stars = [0, 1, 2, 3].map((rival) => peek(LABELS.careerStars + rival)).join();
-check(unlocked === 3 && stars === "3,2,1,0", "the unfinished save was not recovered: " + unlocked + " / " + stars);
+check(lastRival === 3 && stars === "3,2,1,0", "the unfinished save was not recovered: " + lastRival + " / " + stars);
 log("ALL OK: the career of the unfinished save is back");

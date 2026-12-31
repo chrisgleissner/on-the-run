@@ -6,7 +6,6 @@
 ghostSpeed      .byte 0,0,72,92,112           ; Per axis, in 1/256 unit per tick, for each level.
 ghostRestTicks  = 200
 ghostStartTicks = 100
-ghostNear       = 28                          ; From here on it flashes as a warning.
 
 resetGhost      lda #0
                 sta ghostFraction

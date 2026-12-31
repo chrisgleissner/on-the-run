@@ -1,4 +1,4 @@
-; Show how a match ended: points by source, the rating against this rival, stars and new rivals.
+; Show how a match ended: the points of both sides, the rating against this rival, stars and the next rival.
 ; A rating makes matches against weak and strong rivals comparable:
 ;   ahead:  strength of the rival + 2 * (mine - theirs), at most 800 more
 ;   behind: strength of the rival * 2 * mine / (mine + theirs)
@@ -89,14 +89,11 @@ _known          stx winner
                 lda #5
                 ldy #greyColour
                 jsr drawFrame
-                lda #<tableTexts
-                ldy #>tableTexts
-                jsr printList
                 ldx #0
 _player         stx tablePlayer
                 txa                           ; Rows with a gap between them.
                 asl
-                adc #tableTop+3
+                adc #tableTop+2
                 tax
                 lda #3
                 ldy tablePlayer
@@ -125,21 +122,8 @@ _opponent       lda mode
                 beq _sources
 +               lda rival
                 jsr putRival
-_sources        lda #13
+_sources        lda #33
                 sta screenColumn
-                lda tablePlayer               ; Pairs of run, gold, bite and tail points.
-                sta tableIndex
-_source         ldx tableIndex
-                lda earnedHigh,x
-                ldy earnedLow,x
-                jsr putPoints
-                inc screenColumn
-                inc screenColumn
-                inc tableIndex
-                inc tableIndex
-                lda tableIndex
-                cmp #8
-                bcc _source
                 ldx tablePlayer
                 lda scoreHundreds,x
                 ldy score,x
@@ -156,7 +140,6 @@ _source         ldx tableIndex
                 jsr rateMatch
                 jsr drawRating
                 jsr awardStars
-                jsr drawTip
                 jmp enterHall
 
 ; Count and show the matches between two people. In: winner. Clobbers: A, X, Y.
@@ -184,63 +167,6 @@ drawTally       ldx winner
                 sta textColour
                 lda wins+1
                 jmp putDecimal
-
-; After a defeat, name the skill in which the rival was furthest ahead.
-; In: winner, points by source. Clobbers: A, X, Y, decimal flag cleared.
-drawTip         lda winner
-                beq _done
-                lda #0
-                sta deltaLow                  ; The largest shortfall so far.
-                sta deltaHigh
-                sta counter                   ; Its tip, one-based.
-                ldx #0
-_source         ldy #1                        ; Being behind means less income, or more losses.
-                cpx #lostAward
-                bcc +
-                ldy #0
-+               sty tablePlayer
-                txa
-                ora tablePlayer
-                tay
-                eor #1
-                sta tableIndex
-                sed
-                sec
-                lda earnedLow,y
-                sty screenColumn
-                ldy tableIndex
-                sbc earnedLow,y
-                sta valueLow
-                ldy screenColumn
-                lda earnedHigh,y
-                ldy tableIndex
-                sbc earnedHigh,y
-                cld
-                bcc _next
-                sta valueHigh
-                lda deltaLow
-                cmp valueLow
-                lda deltaHigh
-                sbc valueHigh
-                bcs _next
-                lda valueLow
-                sta deltaLow
-                lda valueHigh
-                sta deltaHigh
-                txa
-                lsr
-                adc #1
-                sta counter
-_next           inx
-                inx
-                cpx #lostAward+2
-                bne _source
-                ldx counter
-                beq _done
-                lda tipLow-1,x
-                ldy tipHigh-1,x
-                jmp printList
-_done           rts
 
 ; Compute the rating. In: scores, rival. Out: rating in packed decimal.
 ; Clobbers: A, X, Y, decimal flag cleared.
@@ -523,18 +449,19 @@ _stars          stx earnedStars
                 beq _unlock
                 sta careerStars,x
                 inc unsaved
-_unlock         cpx unlocked
-                bne _done
-                cpx #rivalCount-1
+_unlock         cpx #rivalCount-1
                 beq _champion
-                inc unlocked
-                inc rival                     ; The next match meets the new rival.
-                lda #<unlockTexts
-                ldy #>unlockTexts
+                inc rival                     ; The next match meets a stronger rival.
+                lda rival
+                cmp lastRival
+                beq +
+                sta lastRival
+                inc unsaved
++               lda #<nextTexts
+                ldy #>nextTexts
                 jsr printList
                 lda rival
-                jsr putRival
-_done           rts
+                jmp putRival
 _champion       lda #<championTexts
                 ldy #>championTexts
                 jmp printList
@@ -623,12 +550,43 @@ resultInput     pha
                 beq +
                 dec waitTicks
                 rts
-+               tay
-                bne +
-                rts
 +               sta pressed
-                lda entering
+                jsr readKey
+                ldx entering
+                beq _leave
+                cmp #0
+                bne _typed
+                lda pressed
                 bne _enter
+                rts
+_typed          cmp #deleteKey
+                beq _back
+                cmp #returnKey
+                bcc _letter
+                bne _none                     ; RUN/STOP does nothing here.
+                jmp _confirm
+_letter         pha                           ; A letter goes in and the mark moves on.
+                lda entryOffset
+                clc
+                adc entryLetter
+                tax
+                pla
+                sta hall,x
+                lda entryLetter
+                cmp #2
+                beq _show
+                inc entryLetter
+_show           jmp drawInitials
+_back           lda entryLetter
+                beq _show
+                dec entryLetter
+                bpl _show
+_leave          cmp #stopCode
+                beq _menu
+                lda pressed
+                bne +
+_none           rts
++
                 lda pressed
                 and #stickFire
                 beq _menu
@@ -677,8 +635,10 @@ _enter          lda entryOffset
                 lda pressed
                 and #stickFire
                 beq _draw
-                dec entering                  ; Fire on the last letter confirms.
-                inc entryLetter
+_confirm        lda #0                        ; Fire on the last letter confirms, or RETURN.
+                sta entering
+                lda #3
+                sta entryLetter
                 ldx entryOffset
                 ldy #0
 -               lda hall,x
@@ -691,6 +651,68 @@ _enter          lda entryOffset
                 ldy #>continueTexts
                 jsr printList
 _draw           jmp drawInitials
+
+; Find a newly pressed key. A joystick in port 1 pulls the same lines, so it goes first.
+; In: pressed. Out: A character code, deleteKey, returnKey, stopCode or 0. Clobbers: X, Y.
+readKey         lda ciaJoystickOne
+                and #stickAll
+                cmp #stickAll
+                bne _none
+                lda ciaJoystickOne            ; A device that pulls all lines is not a key.
+                and #%11100000
+                beq _none
+                lda #$ff
+                sta ciaPortADirection
+                lda #%01111111
+                sta keyColumn
+                ldy #63
+_column         lda keyColumn
+                sta ciaJoystickTwo
+                lda ciaJoystickOne
+                ldx #7
+_row            asl
+                bcs +
+                pha
+                lda keyCodes,y
+                bne _found                    ; Keys without a meaning do not hide others.
+                pla
++               dey
+                dex
+                bpl _row
+                sec
+                ror keyColumn
+                bcs _column
+_none           lda #0
+                beq _known
+_found          tax
+                pla
+                txa
+_known          tax
+                lda #$ff
+                sta ciaJoystickTwo
+                lda #0
+                sta ciaPortADirection
+                txa
+                cmp lastKey
+                beq +
+                sta lastKey
+                rts
++               lda #0
+                rts
+deleteKey       = $80
+returnKey       = $81
+stopCode        = $82
+keyColumn       .byte 0
+lastKey         .byte 0
+; Eight rows for every column of the matrix, from column 0 on.
+keyCodes        .byte deleteKey,returnKey,0,0,0,0,0,0
+                .text 0,"WA",0,"ZSE",0
+                .text 0,"RD",0,"CFTX"
+                .text 0,"YG",0,"BHUV"
+                .text 0,"IJ",0,"MKON"
+                .text 0,"PL",0,".",0,0,0
+                .byte 0,0,0,0,0,0,0,0
+                .text 0,0,0,0,0,0,"Q",stopCode
 
 ; Let a glint run over the big word. In: shine, winner. Clobbers: A, X, Y.
 shineResult     inc shine
@@ -746,7 +768,6 @@ deltaLow        .byte 0
 deltaHigh       .byte 0
 earnedStars     .byte 0
 tablePlayer     .byte 0
-tableIndex      .byte 0
 waitTicks       .byte 0
 entering        .byte 0
 entryOffset     .byte 0
@@ -766,39 +787,22 @@ ratingText      .text "RATING "
 ; Lowest rating of each title in packed decimal hundreds.
 titleRating     .byte $24,$20,$17,$14,$11,$08,$05,$00
 titleNames      .text "LEGEND  ","MASTER  ","CHAMPION","HUNTER  ","SPRINTER","CRAWLER ","ROOKIE  ","EGG     "
-tableTexts      .byte tableTop+1,12,lightGreyColour
-                .text " RUN GOLD HUNT LOST  SUM",0
-                .byte 255
 tallyTexts      .byte ratingRow,14,lightGreyColour
                 .text "MATCHES WON",0
                 .byte ratingRow+2,19,greyColour
                 .text "-",0
                 .byte 255
-continueTexts   .byte lastRow,6,greyColour
-                .text "FIRE: PLAY    UP/DOWN: MENU",0
+continueTexts   .byte lastRow,1,greyColour
+                .text "     FIRE: PLAY    UP/DOWN: MENU      ",0
                 .byte 255
-tipLow          .byte <runTip,<goldTip,<huntTip,<lostTip
-tipHigh         .byte >runTip,>goldTip,>huntTip,>lostTip
-runTip          .byte newsRow,3,lightGreyColour
-                .text "TIP: RUN CLOSE BY FOR X2 AND X4",0
+nextTexts       .byte newsRow,7,whiteColour
+                .text "NEXT, STRONGER RIVAL: ",0
                 .byte 255
-goldTip         .byte newsRow,3,lightGreyColour
-                .text "TIP: TAKE GOLD ON YOUR WAY PAST",0
-                .byte 255
-huntTip         .byte newsRow,3,lightGreyColour
-                .text "TIP: SPRINT ONLY WHEN YOU ARE NEAR",0
-                .byte 255
-lostTip         .byte newsRow,3,lightGreyColour
-                .text "TIP: SAVE BREATH FOR YOUR ESCAPE",0
-                .byte 255
-unlockTexts     .byte newsRow,8,whiteColour
-                .text "NEW RIVAL AWAITS: ",0
-                .byte 255
-championTexts   .byte newsRow,7,yellowColour
-                .text "ALL RIVALS BEATEN. BRAVO!",0
+championTexts   .byte newsRow,4,yellowColour
+                .text "THE STRONGEST IS BEATEN. BRAVO!",0
                 .byte 255
 entryTexts      .byte entryRow,8,yellowColour
                 .text "HALL OF FAME! INITIALS",0
-                .byte lastRow,6,greyColour
-                .text "UP/DOWN: LETTER  FIRE: NEXT",0
+                .byte lastRow,1,greyColour
+                .text "TYPE AND RETURN, OR JOYSTICK AND FIRE",0
                 .byte 255

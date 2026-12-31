@@ -109,9 +109,10 @@ hallRival       = 5
 hallMine        = 6
 hallTheirs      = 8
 careerSize      = 94
+pausedText      = $039e                       ; Forty characters behind the career.
         .virtual $0340
 career                  .fill 4   ; Mark and version of the file.
-unlocked                .byte ?   ; Highest rival open for a challenge, index 0..7.
+lastRival               .byte ?   ; The rival of the next match, index 0..7.
 careerStars             .fill 8   ; Best result per rival, 0..3 stars.
 hall                    .fill hallEntries*hallEntrySize ; Initials, rating, rival and both scores.
 careerSum               .byte ?

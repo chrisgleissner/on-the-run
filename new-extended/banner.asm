@@ -189,4 +189,3 @@ bonusText       .byte 11,18
                 .text "EVERY TAIL PAYS UP"
 finalText       .byte 7,26
                 .text "LAST LEVEL: ALL POINTS X 2"
-layoutNames     .text "BRACKETS"," GATES  "," ROOMS  ","COLUMNS ","  MAZE  "
