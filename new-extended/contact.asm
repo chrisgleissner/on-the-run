@@ -150,7 +150,8 @@ _selectBitmapByte
                 jmp _colour
 _readBitmapByte
                 lda (bitmapPointer),y
-        ; A wall has both bits of a pair set, so ink counts only where the other bit is clear.
+        ; Ink counts only where the other bit is clear. The patterns of some walls pass this test as well.
+        ; That only costs a walk along the ring in findBite, which finds no segment there.
 _colour         sta scratchByte
                 ldx runnerInk
                 bmi _upper
