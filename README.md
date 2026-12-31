@@ -12,7 +12,7 @@ Videos with sound: [Original 2K](media/original-2k.mp4), [New 2K](media/new-2k.m
 |---|---:|---|---|
 | [Original 2K](original-2k) | 2,048 bytes | Two players alternate roles between rounds across five stages. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-original-2k.prg) |
 | [New 2K](new-2k) | 2,042 bytes | One or two players, three layouts, one piece of gold at a time. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-2k.prg) |
-| [New extended](new-extended) | 17,836 bytes | A climb through ever harder rounds against eight computer rivals, or ten rounds for two players. Forty arenas, gold, stars, growing tails, sprinting, a ghost that hunts the RUNNER, and two halls of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) · [D64](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.d64) |
+| [New extended](new-extended) | 17,828 bytes | A climb through ever harder rounds against eight computer rivals, or ten rounds for two players. Forty arenas, gold, stars, growing tails, sprinting, a ghost that hunts the RUNNER, and two halls of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) · [D64](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.d64) |
 
 ZX02 compresses the New 2K file to fit 2,048 bytes. The 1991 original is uncompressed. The extended build also uses ZX02 and fits its 24,576-byte limit.
 
@@ -48,7 +48,7 @@ Each stage gives both players a 30-second turn as CHASER. The RUNNER uses port 1
 | Points | 100 × round for a turn, 50 for a star, 10 for gold |
 | Game | 3 lives against the computer, 10 rounds for two players |
 | Hall of fame | 8 places for one player and 8 for two, saved to disk |
-| Size | 17,836 bytes packed, 28 KiB unpacked |
+| Size | 17,828 bytes packed, 28 KiB unpacked |
 | Video standards | PAL and NTSC, both at 50 game steps per second |
 
 All forty arenas, in the order of the rounds:
@@ -70,10 +70,10 @@ How far does one get? The simulator below played 160 games from round 1, half of
 
 | Simulated player | Median last round | Best round | Mean score | Mean length |
 |---|---:|---:|---:|---:|
-| Beginner | 3 | 5 | 780 | 1:54 |
-| Average | 6 | 10 | 3,270 | 3:28 |
-| Good | 9 | 15 | 7,280 | 4:33 |
-| Expert | 14 | 20 | 17,030 | 6:27 |
+| Beginner | 3 | 8 | 990 | 2:08 |
+| Average | 7 | 11 | 3,730 | 3:33 |
+| Good | 8 | 15 | 6,400 | 4:17 |
+| Expert | 14 | 21 | 18,250 | 6:46 |
 
 ## Playing the new versions
 

@@ -114,7 +114,8 @@ _bitmap         lda #$14                      ; Both banks show the character RO
 _banner         lda #bannerVicMemory
                 sta vicMemory
                 bne _done
-_bottom         lda #fieldTop
+_bottom         inc framesPassed
+                lda #fieldTop
                 sta vicRaster
 _text           lda #vicBlackControlY         ; An invalid mode stays black during the change.
                 sta vicControlY
@@ -572,31 +573,4 @@ clearPageTable
         .endfor
         .fill (-( *-clearPageTable)) & 3,$fe
 clearPageEnd
-
-; Never edit a stamp while the VIC is fetching any of its three row pairs.
-; A draw can encounter several bad lines, so allow 24 lines before its top.
-
-; Wait if the raster can fetch a stamp while it is being changed.
-; In: target Y and raster position. Out: safe drawing window.
-; Clobbers: A.
-safeStampTime
-                lda levelPause
-                bne _safe
-                lda vicControlY
-                bmi _safe
-                lda targetY
-                asl
-                clc
-                adc #stampRasterOrigin
-                sta drawTop
-                sec
-                sbc #stampLeadRasterLines
-                cmp vicRaster
-                bcs _safe
-                lda drawTop
-                clc
-                adc #stampHeightRasterLines
--               cmp vicRaster
-                bcs -
-_safe           rts
 

@@ -151,7 +151,6 @@ stampSegment
                 sta coverageDelta
                 stx stampPlayer
                 sty stampIndex
-                jsr safeStampTime
                 lda targetY
                 sec
                 sbc #1

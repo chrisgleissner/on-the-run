@@ -69,9 +69,6 @@ computerWorkDeadlineNtsc = 62
 statusRefreshDeadline = 122
 ; Level construction paints at most this many character rows per tick.
 wallRowsPerTick = 1
-; Minimum lead time and height of one stamp in physical raster lines.
-stampLeadRasterLines = 24
-stampHeightRasterLines = 6
 ; Cooldown for a stationary target to override an indirect chase plan.
 stationaryTargetFrames = 10
 
@@ -189,7 +186,6 @@ spriteImageCount = 20
 spriteBankSplit = 16               ; Images below this lie at $8000, the others at $8800.
 spriteOriginX = 12
 spriteOriginY = 41
-stampRasterOrigin = 49
 fieldSpriteMulticolourMask = $1b
 fieldLastRow = 23
 clearPagesPerTick = 4

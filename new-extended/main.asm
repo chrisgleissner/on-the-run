@@ -72,12 +72,20 @@ main            lda #frameRaster
                 jsr updateSprites
                 lda videoStandard
                 bne gameFrame
+                ldx #0
+                ldy framesPassed
+                stx framesPassed
+                cpy #2                        ; A tick that took two frames has used up the spare one.
+                bne +
                 inc videoPhase
++               inc videoPhase
                 lda videoPhase
                 cmp #ntscPhaseCount
                 bcc gameFrame
-                lda #0
+                sbc #ntscPhaseCount
                 sta videoPhase
+                cpy #2
+                beq gameFrame
                 lda state
                 cmp #matchState
                 bne +

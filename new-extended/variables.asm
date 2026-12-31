@@ -58,7 +58,7 @@ popupText               .fill 3
 imageBase               .fill 1
 spriteX                 .fill spriteCount+1
 spriteY                 .fill spriteCount+1
-drawTop                 .fill 1
+framesPassed            .fill 1   ; Fields shown since the last tick, counted during a match.
         ; banner.asm
 shine                   .fill 1
         ; scoring.asm
