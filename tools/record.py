@@ -191,7 +191,7 @@ def start_video_encoder(path, width, height):
 
 def set_sound_scene(monitor, labels, scene, tick):
     """Hold two player-controlled heads in place and trigger an actual pickup or tag."""
-    extended = "levelIndex" in labels
+    extended = "roundIndex" in labels
     y = 20 if extended else 68
 
     def write(name, *values):
@@ -213,6 +213,10 @@ def set_sound_scene(monitor, labels, scene, tick):
             write("goldY", y + 20)
     if tick >= 0 and scene == "touching" and extended:
         write("headStart", 100)  # The lead silences the bonus ticks of a close chase, so only the hum sounds.
+    if tick >= 0 and extended:
+        # No star and no ghost: their sounds would drown the hum in the recording.
+        write("starTime", 255)
+        write("ghostRest", 255)
     if tick == 300 and scene == "gold":
         if extended:
             write("goldPositionX", 22)
