@@ -16,6 +16,9 @@ catchFrame      dec catchTime
                 lda catchTime
                 cmp #celebrationTicks
                 beq drawCatch
+                pha
+                jsr eraseCut
+                pla
                 sec
                 sbc #celebrationTicks-shakeTicks
                 bcc _still

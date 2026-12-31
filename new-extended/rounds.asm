@@ -107,6 +107,38 @@ fleePace        .byte 165,172,179,186,194,201,208,215,219,224,228,232
 huntPace        .byte 130,136,142,149,155,162,168,175,181,188,194,200
                 .byte 206,212,219,225,230,235,240,245,248,250,252,255
 
+; Let the body of a caught serpent fall to pieces from its tail on. It starts the next turn short.
+; In: X serpent. Out: detached segments queued. Clobbers: A, Y; X preserved.
+burstSerpent    lda visibleLength,x
+                sec
+                sbc #minimumLength
+                beq _done
+                bcc _done
+                sta scratchByte
+                lda cutCount                  ; A bite of a moment ago may still be falling off.
+                beq _start
+                cpx cutPlayer
+                bne _done
+                clc
+                adc scratchByte
+                bne _count
+_start          stx cutPlayer
+                lda trailTail,x
+                sta cutTail
+                lda scratchByte
+_count          sta cutCount
+                lda trailTail,x
+                clc
+                adc scratchByte
+                and #trailMask
+                ora trailOwner,x
+                sta trailTail,x
+                lda #minimumLength
+                sta visibleLength,x
+                lda #initialLength
+                sta serpentLength,x
+_done           rts
+
 ; Decide a turn. In: X winner. Out: roles swapped, points and lives booked, celebration started.
 ; Clobbers: A, X, Y.
 endTurn         stx turnWinner
@@ -114,7 +146,14 @@ endTurn         stx turnWinner
                 sta turnChaser
                 eor #1
                 sta chaser
-                lda #0
+                txa
+                cmp turnChaser
+                bne +
+                eor #1                        ; Caught: the body bursts.
+                tax
+                jsr burstSerpent
+                ldx turnWinner
++               lda #0
                 sta tagArmed
                 sta headStart
                 lda #celebrationTicks+1
