@@ -119,7 +119,6 @@ readMenuStick
 ; In: selected mode, demo flag. Out: first level banner and initialized match.
 ; Clobbers: A, X, Y.
 startMatch      jsr darkenScreen
-                jsr loadArenas
                 jsr initialiseSound
                 jsr clearTextScreens
                 ldx #purpleColour             ; Every rival has a colour of its own.
@@ -129,7 +128,6 @@ startMatch      jsr darkenScreen
                 ldx rivalColour,y
 +               stx playerColours+1
                 stx figureColour+1
-                jsr initialiseField
                 lda #fieldSpriteMulticolourMask
                 sta vicSpriteMulticolour
                 ldx #spriteCount              ; The interface used the same sprites.
@@ -240,6 +238,11 @@ _checkLevelTransition
                 beq +
                 jsr levelFrame
                 jmp _completeTick
++               lda revealColumn
+                cmp #screenColumns/2
+                bcs +
+                jsr revealArena
+                jmp _completeTick
 +               lda nextLevel
                 cmp levelIndex
                 beq _moveSerpents
@@ -267,6 +270,7 @@ _collectGold    jsr advanceGhost
                 jsr updateStar
                 jsr collectGold
                 jsr updateComputers
+                jsr gleamWalls
 _completeTick
 
 ; Publish the completed match tick to the test harness.

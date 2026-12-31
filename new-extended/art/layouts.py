@@ -1,10 +1,10 @@
-"""Check the field layouts and write layouts.asm: rows, wall pattern, colours and name of each.
+"""Check the field layouts and write layouts.asm: rows, theme, colours and name of each.
 
 Every layout is mirrored, so only the left ten tiles are stored. The checks use the head's real
 extent: every place a head can stand must be connected and offer at least two ways out.
 """
 
-from textures import TILES, cells
+from themes import THEMES
 
 LAYOUTS = {
     "brackets": """
@@ -248,6 +248,29 @@ LAYOUTS = {
         ..#......##......#..
         ....................""",
 }
+# Theme, then the dark, middle and light colour of the walls and the colour of the floor.
+LOOKS = {
+    "brackets": ("stone", (11, 12, 15, 11)),
+    "gates": ("brick", (6, 14, 3, 6)),
+    "rooms": ("wood", (9, 8, 7, 9)),
+    "columns": ("scales", (11, 15, 1, 11)),
+    "maze": ("circuit", (2, 10, 7, 2)),
+    "islands": ("bubble", (6, 14, 1, 6)),
+    "castle": ("brick", (9, 8, 7, 11)),
+    "tunnels": ("pipe", (9, 10, 1, 9)),
+    "skull": ("neon", (4, 14, 3, 6)),
+    "arrows": ("lava", (2, 8, 7, 2)),
+    "city": ("city", (6, 11, 7, 11)),
+    "diamond": ("crystal", (6, 14, 1, 11)),
+    "zigzag": ("water", (6, 14, 3, 6)),
+    "temple": ("stone", (9, 8, 15, 9)),
+    "pillars": ("bubble", (2, 10, 1, 2)),
+    "cross": ("neon", (2, 8, 7, 9)),
+    "lanes": ("hedge", (9, 8, 7, 11)),
+    "sands": ("scales", (9, 8, 7, 9)),
+    "vault": ("mesh", (11, 12, 3, 11)),
+    "wings": ("crystal", (2, 10, 15, 2)),
+}
 SPAWNS = ((39, 12), (116, 12))
 LANDMARKS = (0, 9, 19, 23, 36, 100, 119, 200, 210, 219, 107, 112, 84, 95, 65, 74, 145, 154)
 
@@ -282,22 +305,21 @@ def check(name, rows):
 
 
 def main():
-    """Check all layouts, then print one record of 64 bytes per layout."""
+    """Check all layouts, then print one record of 33 bytes per layout."""
     print("; Printed by art/layouts.py, which also checks every layout. A record holds eleven rows (bit 0 is the")
-    print("; left edge), the wall pattern of four cells, the dark and the light shade, and the name.")
-    print("allLayouts")
-    for (name, art), (label, shades, tile) in zip(LAYOUTS.items(), TILES, strict=True):
-        assert label.split(":")[0] == name and len(name) <= 8
+    print("; left edge), the theme, dark and middle colour, light and floor colour, and the name.")
+    print("arenaSize       = 33\nallArenas")
+    for name, art in LAYOUTS.items():
+        assert len(name) <= 8
+        theme, (dark, middle, bright, floor) = LOOKS[name]
         rows = art.split()
         free, landmarks = check(name, rows)
         packed = [sum((cell == "#") << column for column, cell in enumerate(row[:10])) for row in rows]
-        print(f"        ; {label}, {free} open tiles, {len(landmarks)} landmarks")
+        print(f"        ; {name}: {free} open tiles, {len(landmarks)} landmarks")
         print("        .word " + ",".join(f"${row:03x}" for row in packed))
-        for cell in cells(tile):
-            print("        .byte " + ",".join(f"${value:02x}" for value in cell))
-        print(f"        .byte {shades[0]},{shades[1]}")
+        print(f"        .byte {list(THEMES).index(theme)},${dark * 16 + middle:02x},${bright * 16 + floor:02x}")
         print(f'        .text "{name.upper().center(8)}"')
-    print(f"layoutCount     = {len(LAYOUTS)}")
+    print(f"arenaCount      = {len(LAYOUTS)}")
 
 
 if __name__ == "__main__":

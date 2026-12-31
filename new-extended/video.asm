@@ -494,35 +494,6 @@ frozenColour    .byte 0,3
 figureColour .byte 5,4,10,7,7,3,1,1
 starColour      .byte 1,7,1,15
 
-; Keep bitmap colours uniform so both identities can share a cell.
-
-; Set every bitmap cell to the same pair of trail colours.
-; In: field screen address. Out: colour nibbles for both players.
-; Clobbers: A, X.
-initialiseField
-                lda playerColours
-                asl
-                asl
-                asl
-                asl
-                ora playerColours+1
-                ldx #0
-_initializeScreenPages
-                sta fieldScreen,x
-                sta fieldScreen+$100,x
-                sta fieldScreen+$200,x
-                sta fieldScreen+$300,x
-                inx
-                cpx #248
-                bne _initializeScreenPages
-                ldx #7
--               sta fieldScreen+248,x
-                sta fieldScreen+$100+248,x
-                sta fieldScreen+$200+248,x
-                dex
-                bpl -
-                rts
-
 ; Clear four pages at a time while the transition hides the old field.
 ; Run-time memory includes the loader's old copy of the compressed program.
 
@@ -556,9 +527,7 @@ _fourth         sta clearPagePlaceholder,y
 
 ; Keep the vector page outside the clear.
 clearPageTable
-        .for clearPage := $a0, clearPage < $c0, clearPage += 1
-        .byte clearPage
-        .endfor
+        .byte $a0,$a1,$bc,$bd,$be,$bf         ; Rows of the bitmap that no arena covers.
         .for region := 0, region < len(coverageBlocks), region += 1
         .for clearPage := coverageBlocks[region] >> 8, clearPage < coverageLimits[region] >> 8, clearPage += 1
         .byte clearPage

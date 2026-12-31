@@ -1,4 +1,4 @@
-/* Check after every tick that the bitmap shows exactly the live stamps, with a stick that often turns to and fro.
+/* Check after every tick that the bitmap shows exactly the live stamps and the untouched floor, with a stick that often turns to and fro.
    trails PRG SYM SEED TICKS SHUTTLE [ntsc] */
 #define main unused
 #include "play.c"
@@ -6,7 +6,7 @@
 int main(int n, char **a) {
     const char *s = a[2]; FILE *f = fopen(a[1], "rb"); u8 h[2]; fread(h, 1, 2, f);
     static u8 want[100][160]; A(state); A(rival); A(updateMatch); A(startMatch); A(titleInput); A(trailX); A(trailY); A(trailHead); A(trailTail); A(visibleLength); A(cutCount); A(cutPlayer); A(cutTail); A(levelPause); A(serpentLength); A(randomSeed); A(levelIndex);
-    u16 entry = sym(s, "main"), field = sym(s, "fieldBitmap"); int ntsc = n > 6;
+    A(wallMap); A(floorCells); u16 entry = sym(s, "main"), field = sym(s, "fieldBitmap"); int ntsc = n > 6;
     fread(c.m + 0x801, 1, 40000, f); c.lines = ntsc ? 263 : 312; c.perLine = ntsc ? 65 : 63; c.m[1] = 0x37; c.m[0x2a6] = !ntsc; c.s = 0xff;
     for (int i = 0x806; c.m[i] >= '0' && c.m[i] <= '9'; i++) c.pc = c.pc * 10 + c.m[i] - '0';
     while (c.pc != titleInput) step(&c);
@@ -26,8 +26,15 @@ int main(int n, char **a) {
                         for (; left > 0; left--, i = ((i + 1) & 127) | p << 7) for (int k = 0; k < 3; k++) for (int w = k == 1 ? -2 : -1, z = -w; w < z; w++) {
                             int y = c.m[trailY + i] - 1 + k, x = c.m[trailX + i] + w; want[y][x] |= 1 << p; if (++deep[y][x] > deepest) deepest = deep[y][x]; } } }
                 checked++; int wrong = 0;
-                for (int y = 8; y < 92; y++) for (int x = 0; x < 160; x++) { u16 at = field + (y / 4) * 320 + (y % 4) * 2 + (x / 4) * 8; int have = c.m[at] >> (6 - 2 * (x & 3)) & 3, w = want[y][x];
-                    if (w ? (w == 3 ? have != 1 && have != 2 : have != w) : (have == 1 || have == 2)) wrong++; }
+                for (int y = 8; y < 92; y++) for (int x = 0; x < 160; x++) {
+                    if (c.m[wallMap + (y - 4) / 8 * 20 + x / 8]) continue;
+                    int w = want[y][x], shift = 6 - 2 * (x & 3), line = (2 * y - 8) & 15;
+                    for (int k = 0; k < 2; k++) {
+                        int have = c.m[field + (y / 4) * 320 + (y % 4) * 2 + k + (x / 4) * 8] >> shift & 3;
+                        int ground = c.m[floorCells + (line & 8) * 2 + (x & 4) * 2 + (line & 7) + k] >> shift & 3;
+                        if (w ? (w == 3 ? have != 1 && have != 2 : have != w) : have != ground) wrong++;
+                    }
+                }
                 if (wrong && !bad++) printf("tick %ld level %d: %d wrong pixels, cut %d\n", t, c.m[levelIndex], wrong, c.m[cutCount]);
             }
         }

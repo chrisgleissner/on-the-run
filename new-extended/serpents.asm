@@ -163,6 +163,17 @@ _row            ldy stampRow
                 sta bitmapPointer
                 lda bitmapHigh,y
                 sta bitmapPointer+1
+                tya                           ; The same row in the pattern of the floor.
+                asl
+                eor #8                        ; Tiles start one character below the top.
+                pha
+                and #7
+                sta floorRow
+                pla
+                and #8
+                asl
+                ora floorRow
+                sta floorRow
                 lda coverageLow,y
                 sta pixelPointer
                 lda coverageHigh,y
@@ -189,8 +200,8 @@ _pixel          ldy stampColumn
                 adc coverageUnit,x
                 sta (pixelPointer),y
                 plp
-                bne _next
                 beq _paint
+                jmp _next
 _full           bit coverageDelta
                 bpl _next
                 jsr recount
@@ -227,10 +238,9 @@ _opposite
                 tax
                 bpl _ink
 _own            lda stampPresent
-                beq _blank
+                bne _ink
+                jmp _blank
 _ink            inx
-                bne _colour
-_blank          ldx #0
 _colour         tya
                 and #3
                 ora inkOffset,x
@@ -251,7 +261,10 @@ _colour         tya
                 and pairClear,x
                 ora stampInk
                 sta (bitmapPointer),y
-                iny
+                iny                           ; The floor may differ in the second line.
+                lda (bitmapPointer),y
+                and pairClear,x
+                ora stampInk
                 sta (bitmapPointer),y
                 plp
                 bcc _next
@@ -268,6 +281,46 @@ _next           inc stampColumn
 _done           ldx stampPlayer
                 ldy stampIndex
                 rts
+_blank          tya                           ; Put the floor back.
+                and #4
+                asl
+                ora floorRow
+                sta scratchByte
+                tya
+                and #3
+                tax
+                tya
+                and #$fc
+                asl
+                tay
+                bcc +
+                inc bitmapPointer+1
++               php
+                lda pairClear,x
+                eor #255
+                sta stampInk
+                lda pairClear,x
+                ldx scratchByte
+                sta scratchByte
+                lda floorCells,x
+                and stampInk
+                sta secondScratchByte
+                lda (bitmapPointer),y
+                and scratchByte
+                ora secondScratchByte
+                sta (bitmapPointer),y
+                iny
+                lda floorCells+1,x
+                and stampInk
+                sta secondScratchByte
+                lda (bitmapPointer),y
+                and scratchByte
+                ora secondScratchByte
+                sta (bitmapPointer),y
+                plp
+                bcc +
+                dec bitmapPointer+1
++               jmp _next
 
 ; Count the stamps on a pixel whose counter is at its limit. The stamp that goes is still in the ring.
 ; Rare: a serpent has to turn to and fro on the spot for this.

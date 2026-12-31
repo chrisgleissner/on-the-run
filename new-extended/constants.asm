@@ -84,7 +84,7 @@ computerWorkDeadline = 86
 computerWorkDeadlineNtsc = 62
 statusRefreshDeadline = 122
 ; Level construction paints at most this many character rows per tick.
-wallRowsPerTick = 3
+wallRowsPerTick = 1
 ; Minimum lead time and height of one stamp in physical raster lines.
 stampLeadRasterLines = 24
 stampHeightRasterLines = 6

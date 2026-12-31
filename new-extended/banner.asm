@@ -18,13 +18,9 @@ levelBanner     jsr clearBanner
                 ldy #>levelWord
                 ldx #6
                 jsr drawBigText
-                lda levelIndex                ; The layout's name in eight centred characters.
-                asl
-                asl
-                asl
-                tay
+                ldy #0                        ; The arena's name in eight centred characters.
                 ldx #0
--               lda layoutNames,y
+-               lda arenaName,y
                 sta bannerScreen+12*screenColumns+16,x
                 iny
                 inx

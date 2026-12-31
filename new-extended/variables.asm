@@ -82,8 +82,6 @@ earnedHigh              .fill 8
         ; walls.asm
 layoutBits              .fill 2
 layoutIndex             .fill 1
-wallShade               .fill 1
-wallPattern             .fill 16
 savedPlayer             .fill 1
 wallLeft                .fill 1
 wallRight               .fill 1
@@ -158,4 +156,21 @@ stampInk                .fill 1
         .virtual $0800
 stampCount              .fill 1
 recountCut              .fill 1
+        ; paint.asm
+arena                   .fill 1   ; Index of the current arena.
+arenaRecord
+arenaRows               .fill 22  ; Mirrored rows.
+arenaTheme              .fill 1
+arenaWall               .fill 1   ; Dark and middle colour.
+arenaLight              .fill 1   ; Light colour and the floor's.
+arenaName               .fill 8
+        .cerror * - arenaRecord != arenaSize, "the record differs from layouts.asm"
+floorCells              .fill 32
+revealColumn            .fill 1
+shineColumn             .fill 1
+wallPair                .fill 1
+wallInk                 .fill 1
+floorPair               .fill 1
+floorInk                .fill 1
+floorRow                .fill 1
         .endvirtual
