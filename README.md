@@ -12,7 +12,7 @@ A Commodore 64 game of tag entered in **64'er magazine’s 2K competition in 199
 |---|---:|---|---|
 | [Original 2K](original-2k) | 2,048 bytes | Two players alternate roles between rounds across five stages. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-original-2k.prg) |
 | [New 2K](new-2k) | 2,042 bytes | One or two players, three layouts, one piece of gold at a time. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-2k.prg) |
-| [New extended](new-extended) | 6,303 bytes | Three computer difficulties or two players. Five layouts, two pieces of gold at a time, growing tails and sprinting. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) |
+| [New extended](new-extended) | 15,368 bytes | A ladder of eight rivals or two players. Five layouts, gold, stars, growing tails, sprinting, a ghost that hunts the RUNNER, and a hall of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) |
 
 ZX02 compresses the New 2K file to fit 2,048 bytes. The 1991 original is uncompressed. The extended build also uses ZX02 and fits its 16,384-byte limit.
 
@@ -34,37 +34,63 @@ Each stage gives both players a 30-second turn as CHASER. The RUNNER uses port 1
 
 | Title | Match | Result |
 |---|---|---|
-| ![New extended title and menu](media/new-extended-1.png) | ![New extended match with the cyan ghost](media/new-extended-2.png) | ![New extended result](media/new-extended-3.png) |
+| ![New extended title and menu](media/new-extended-1.png) | ![New extended match with a rival](media/new-extended-2.png) | ![New extended result](media/new-extended-3.png) |
 
 ## Playing the new versions
 
-- Player 1 uses port 2 and Player 2 uses port 1. In New 2K, fire on port 2 starts a solo match and fire on port 1 starts two-player play. In New extended, up/down selects the mode and fire starts.
-- Matches last 4 minutes 30 seconds. The clock counts down each level, 90 seconds in New 2K and 54 seconds in New extended. The result stays visible for at least 3.5 seconds, even with fire held.
-- Head contact triggers a TAG, swaps roles and gives the new RUNNER a 3.5-second lead. A TAG itself earns no points. The RUNNER earns one point per accumulated second, and either player earns five per gold.
-- New extended’s computer reacts faster at higher difficulties. Medium and hard pursue without deliberate pauses, favour head pursuits and intercepts, and sprint and evade sooner. Easy still leaves occasional openings.
-- New 2K has two barriers per layout, with a passage between them and a route around either end. New extended adds more obstacles as the match advances.
-- New extended adds four tail segments per gold. The CHASER can take segments from the RUNNER’s tail for one point each, capped at eight per bite. Hold fire to sprint. Longer tails tire sooner. The RUNNER can cross the CHASER’s tail freely. Only the CHASER can bite.
-- From level 3 in New extended, a cyan ghost flies through walls in a figure eight. It speeds up each level and pauses during head starts. On contact, either serpent freezes for one second and loses up to three of its six sprint bars. It can move and recover sprint energy again when the freeze ends.
-- Both new versions are silent while the heads are far apart. As the chaser closes in, a low hum of two slightly detuned voices fades in and grows. Its pitch shows which player is chasing. Gold and TAG have their own short notes. The hum fades smoothly through pulse width while the SID’s master volume stays fixed, avoiding a thump after a pickup.
+In both versions head contact swaps the roles and gives the new RUNNER a 3.5-second lead. A match lasts 4 minutes 30 seconds of play. Player 1 uses port 2 and Player 2 uses port 1. In New extended a single player can use either port.
+
+### New 2K
+
+- Fire on port 2 starts a solo match, and fire on port 1 starts two-player play.
+- The RUNNER earns one point per accumulated second, and either player earns five per gold.
+- Each of the three layouts lasts 90 seconds and has two barriers with a passage between them.
+- The result stays visible for at least 3.5 seconds, even with fire held.
+
+### New extended
+
+- Left and right choose a rival, fire starts. Beating a rival opens the next one. Down reaches two-player play, the hall of fame and three pages of help.
+- The RUNNER earns one point per second, two near the CHASER and four very near. Gold pays the RUNNER 5 and the CHASER 2 and grows the tail, a star pays 10 and refills the breath for sprinting. Tails pay at the end of each level.
+- A catch pays 15 points and costs the caught serpent 10. Bitten tail segments move points from the victim to the biter. The last level counts twice.
+- From level 3 a ghost hunts the RUNNER through the walls. Its touch freezes either serpent for a second.
+- Points against weak and strong rivals are not comparable, so the hall of fame ranks a rating that includes the strength of the rival. The game saves the ladder and the hall of fame on its disk.
+
+[`new-extended/README.md`](new-extended/README.md) lists all rules, the rating formula and the memory map. The build also writes a disk image with the game, `build/ontherun-new-extended.d64`, which has room for the saved file.
+
+### Sound
+
+Both new versions hum louder as the heads come closer, and the pitch shows who is chasing. The hum fades through its pulse width while the SID's master volume stays fixed, which avoids a thump after a pickup.
 
 ## Build and tests
 
-Run `./build.sh` with Python 3, 64tass and ZX02. The script writes the three PRGs to `build/`, checks their byte limits and verifies the original against its checksum. Load a PRG and enter `RUN`. The workflow publishes the programs in its `on-the-run` artifact.
+Run `./build.sh` with Python 3, 64tass and ZX02. The script writes the three PRGs and the disk image to `build/`, checks their byte limits and verifies the original against its checksum. Load a PRG and enter `RUN`. The workflow publishes them in its `on-the-run` artifact.
 
-The JavaScript suites use C64 Bridge with VICE. [`tests/prepare.py`](tests/prepare.py) supplies each build’s labels. Run the suites on both PAL and NTSC.
+The JavaScript suites run in VICE through C64 Bridge. [`tools/bridge.mjs`](tools/bridge.mjs) finds the labels next to the PRG, starts a private emulator and prints the log and the paths of the screenshots:
+
+```
+node tools/bridge.mjs --both tests/flow.js
+node tools/bridge.mjs --set SEED=1..6 --set 'FIRST=["clever","good"]' --set SECOND=3 tests/arena.js
+node tools/bridge.mjs --both --disk '{"files":[]}' tests/career.js
+```
+
+`--both` runs PAL and NTSC, `--prg` selects another build, and `--set` passes a value to the script.
 
 | Script | Coverage |
 |---|---|
-| [`rules.js`](tests/rules.js) | Scoring, contact, roles, walls, levels, the hum's loudness by distance and results. Also covers ghost contact, sprinting, tail bites and raster timing in New extended. |
+| [`rules.js`](tests/rules.js) | Scoring, contact, roles, walls, levels, ghost, bites and timing. `--set 'RULE_GROUP="core"'` runs one group. |
+| [`flow.js`](tests/flow.js) | Pause, quit, demo and the end of a match in New extended. |
+| [`front.js`](tests/front.js) | Title, menu, help, results, initials and the hall of fame. |
+| [`career.js`](tests/career.js) | Saving and loading on a disk, a missing drive and a write-protected disk. |
+| [`recover.js`](tests/recover.js) | Recovery of a save that stopped before its last step. |
+| [`timing.js`](tests/timing.js) | Lost frames and the slowest tick per level layout. |
+| [`arena.js`](tests/arena.js) | Matches played through the joystick ports by simulated players of different plans and skills. It unlocks the rivals to choose one and writes nothing else to the game's memory, except with `PART` or `TUNE`. [`arena-report.py`](tools/arena-report.py) summarises the results. |
 | [`soak.js`](tests/soak.js) | Repeated matches with randomized steering and checks for progress and field bounds. |
 | [`play.js`](tests/play.js) | Full matches with simulated players. New 2K also measures intervals between TAGs in computer-only matches. |
-| [`sound.py`](tests/sound.py) | PAL WAV checks for distance levels, gold and TAG peak margins, and the coin-ending thump on either SID model. |
+| [`difficulty.js`](tests/difficulty.js) | The differences between the rivals of New extended. |
 | [`sid.js`](tests/sid.js) | Stable SID master volume and hum gates through effects, with smooth distance fades in both new versions. |
-| [`difficulty.js`](tests/difficulty.js) | Extended computer pursuit, earlier sprinting and difficulty-specific pauses. |
+| [`sound.py`](tests/sound.py) | PAL WAV checks for distance levels, gold and TAG peak margins, and the coin-ending thump on either SID model. |
 
-The screenshots and showcase use [`tools/record.py`](tools/record.py).
-
-Prepare a JavaScript check with `python3 tests/prepare.py build/ontherun-new-extended.lbl tests/sid.js build/check.js`, then run it with C64 Bridge's `c64_program run_js`, using the matching PRG as `path` and `build/check.js` as `code`. Repeat with the New 2K labels and PRG for shared sound checks. The extended rules can run separately by prefixing the prepared script with `const RULE_GROUP = "core";` (or `"layouts"`, `"timing"`, `"computer"`, `"ghost"`) to stay within the bridge's request timeout. For a separate 6581 coin capture, use `tools/record.py --sid-model 0 --scene gold` and check the WAV with `python3 tests/sound.py --coin-ending <file.wav>`.
+The showcase and the WAV files come from [`tools/record.py`](tools/record.py).
 
 ## Licence
 

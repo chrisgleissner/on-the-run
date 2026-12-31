@@ -75,11 +75,11 @@ def head(facing_x, facing_y):
     return pixel_pair
 
 
-def tag_figure(radius, face=False):
+def tag_figure(radius):
     """Return the pixel function for a round extended head or figure."""
 
     def pixel_pair(column, row):
-        """Use black for the rim, white for eyes and individual ink for the body."""
+        """Use black for the rim and individual ink for the body."""
         offset_x = (column - TAG_CENTRE_COLUMN) * 2
         offset_y = row - 10
         distance = math.hypot(offset_x, offset_y)
@@ -87,30 +87,111 @@ def tag_figure(radius, face=False):
             return 0
         if distance > radius - 1.8:
             return 1
-        if face and offset_x in (-2, 2) and offset_y in (-2, -1, 0):
-            return 3
         return 2
 
     return pixel_pair
 
 
-def gold(column, row):
-    """Draw the gold diamond around its collection coordinate."""
-    offset_x = abs(2 * (column - TAG_CENTRE_COLUMN) - 1)
-    offset_y = abs(row - 10)
-    return 2 if offset_x + offset_y <= 7 else 0
+def eyes(shift_x, shift_y, look):
+    """Return the pixel function for a head whose eyes look one way.
+
+    The eyes are normal, wide (close to the chaser) or closed (frozen or waiting).
+    """
+    body = tag_figure(7.1)
+
+    def pixel_pair(column, row):
+        """Put two eyes on the round body, moved toward the direction of travel."""
+        offset_x = column - TAG_CENTRE_COLUMN - shift_x
+        offset_y = row - 10 - shift_y
+        rows = {"normal": (-2, -1, 0), "wide": (-3, -2, -1, 0, 1), "closed": (0,)}[look]
+        ink = body(column, row)
+        return 3 if ink == 2 and offset_x in (-1, 1) and offset_y in rows else ink
+
+    return pixel_pair
 
 
-def halo():
-    """Pack the chaser's ring as a one-bit-per-pixel sprite."""
+def gold(glint):
+    """Return the pixel function for the gold diamond with a travelling glint."""
+
+    def pixel_pair(column, row):
+        """Draw the diamond around its collection coordinate."""
+        offset_x = 2 * (column - TAG_CENTRE_COLUMN) - 1
+        offset_y = row - 10
+        if abs(offset_x) + abs(offset_y) > 7:
+            return 0
+        return 3 if offset_x + offset_y in (glint, glint + 1) and abs(offset_x) + abs(offset_y) < 6 else 2
+
+    return pixel_pair
+
+
+def pack_hires(pixel):
+    """Pack a one-bit-per-pixel sprite and pad it to one sprite slot."""
     sprite = bytearray()
     for row in range(SPRITE_HEIGHT):
         packed_row = 0
         for column in range(SPRITE_WIDTH):
-            distance = math.hypot(column - 12.5, row - 10)
-            packed_row = (packed_row << 1) | (8.2 <= distance <= 10.1)
+            packed_row = (packed_row << 1) | bool(pixel(column, row))
         sprite.extend(packed_row.to_bytes(BYTES_PER_ROW, "big"))
-    return sprite + b"\0"
+    return bytes(sprite) + b"\0"
+
+
+def halo(dashed):
+    """Return the chaser's ring. A dashed ring marks a chaser who has to wait."""
+
+    def pixel(column, row):
+        """Keep the ring between two radii and cut it into eight dashes on request."""
+        offset_x, offset_y = column - 12.5, row - 10
+        if not 8.2 <= math.hypot(offset_x, offset_y) <= 10.1:
+            return False
+        return not dashed or (math.degrees(math.atan2(offset_y, offset_x)) + 11.25) % 45 < 24
+
+    return pixel
+
+
+def star(turn):
+    """Return a five-pointed star, turned by the given angle in degrees."""
+
+    def pixel(column, row):
+        """Compare the distance from the centre with the outline at this angle."""
+        offset_x, offset_y = column - 11.5, row - 10
+        angle = (math.degrees(math.atan2(offset_y, offset_x)) + 90 + turn) % 72
+        angle = math.radians(abs(angle - 36))
+        # The outline runs from an inner corner (36 degrees off a tip) to the tip.
+        inner, outer = 3.9, 9.0
+        tip = (outer * math.cos(math.radians(36)), outer * math.sin(math.radians(36)))
+        slope_x, slope_y = tip[0] - inner, tip[1]
+        limit = inner * slope_y / (math.cos(angle) * slope_y - math.sin(angle) * slope_x)
+        return math.hypot(offset_x, offset_y) <= limit
+
+    return pixel
+
+
+GHOST = """
+    ....XXXX....
+    ..XXXXXXXX..
+    .XXXXXXXXXX.
+    XXXXXXXXXXXX
+    XXX..XX..XXX
+    XXX..XX..XXX
+    XXXXXXXXXXXX
+    XXXXXXXXXXXX
+    XXXXX..XXXXX
+    XXXXX..XXXXX
+    XXXXXXXXXXXX
+    XXXXXXXXXXXX
+""".split()
+
+
+def ghost(frame):
+    """Return the ghost with one of two hems, so that it seems to float."""
+    hem = (["XX.XXXXXX.XX", "X...XXXX...X"], ["XXXX.XX.XXXX", ".XX......XX."])[frame]
+    art = GHOST + hem
+
+    def pixel(column, row):
+        """Centre the drawing on the origin that the heads use."""
+        return 0 <= row - 3 < len(art) and 6 <= column < 18 and art[row - 3][column - 6] == "X"
+
+    return pixel
 
 
 def collision_outline(figure):
@@ -129,9 +210,19 @@ def collision_outline(figure):
 
 
 def extended_sprites():
-    """Build the extended head, gold, ring and silhouette, in load order."""
-    face = tag_figure(7.1, face=True)
-    return pack_multicolour(face) + pack_multicolour(gold) + halo() + collision_outline(face)
+    """Build the 20 images in the order that video.asm names, then the collision outline."""
+    directions = ((0, 0), (0, -2), (0, 2), (-1, 0), (1, 0))
+    heads = [eyes(x, y, look) for look in ("normal", "wide") for x, y in directions]
+    heads.append(eyes(0, 0, "closed"))
+    images = [pack_multicolour(figure) for figure in heads]
+    images.append(pack_multicolour(eyes(0, 2, "closed")))
+    images += [pack_hires(halo(dashed)) for dashed in (False, True)]
+    images += [pack_multicolour(gold(glint)) for glint in (-3, 2)]
+    images += [pack_hires(star(turn)) for turn in (0, 36)]
+    images += [pack_hires(ghost(frame)) for frame in (0, 1)]
+    outlines = {bytes(collision_outline(figure)) for figure in heads}
+    assert len(outlines) == 1, "every head must share one silhouette"
+    return b"".join(images) + outlines.pop()
 
 
 def compact_sprites():

@@ -1,9 +1,9 @@
-// prepare.py supplies each build's labels. Run this with C64 Bridge run_js.
+// node tools/bridge.mjs [--prg build/ontherun-new-2k.prg] tests/sid.js
 // Observe actual master-volume stores, including those in the old player, since
 // SID write-only registers cannot be tested by reading $d418 back.
-run(150);
+// Stop at the first pass of the game loop: the extended title appears after a disk attempt.
 at(MAIN, () => true);
-run(1);
+run(1500);
 const get = (name) => peek(LABELS[name]);
 const set = (name, value) => poke(LABELS[name], value);
 let volumeWrites = 0;
@@ -24,7 +24,8 @@ const step = (distance) => {
 set("padPhase", 0);
 set("effectHold", 0);
 for (let tick = 0; tick < 110; tick++) step(0);
-check(get("padPhase") === 100, "near hum must reach its target");
+const loudest = typeof CONST.approachRange === "number" ? CONST.approachRange : 100;
+check(get("padPhase") === loudest, "near hum must reach its target");
 for (let tick = 0; tick < 110; tick++) step(255);
 check(get("padPhase") === 0, "far hum must fade to zero width");
 for (const distance of [255, 60, 0]) {

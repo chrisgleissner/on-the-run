@@ -1,10 +1,8 @@
 ; Store trail samples in two circular buffers and draw them on the shared bitmap.
 ; Per-player coverage counts preserve pixels when stamp shapes overlap.
 
-trailX = $c000
-trailY = $8000
 spawnX .byte 39,116
-spawnY .byte 18,18
+spawnY .byte 12,12
 spawnDirection .byte 253,3
 trailOwner .byte 0,128
 
@@ -265,15 +263,6 @@ stampWidth .byte 0,2,4,2
 pairClear .byte $3f,$cf,$f3,$fc
 inkOffset .byte 0,4,8
 pairInk .byte 0,0,0,0,$40,$10,$04,$01,$80,$20,$08,$02
-coverageDelta .byte 0
-stampPlayer .byte 0
-stampIndex .byte 0
-stampRow .byte 0
-stampRows .byte 0
-stampColumn .byte 0
-stampPixels .byte 0
-stampInk .byte 0
-stampPresent .byte 0
 
 ; Pack logical rows into the spare RAM on either side of the VIC bank.
 firstCoverageRow = fieldMinY-1

@@ -18,10 +18,11 @@ from pathlib import Path
 
 PAL_FRAMES_PER_SECOND = 985248 / (312 * 63)
 DEFAULT_FRAME_COUNTS = (150, 4700)
-HARD_DIFFICULTY = 2
+SHOWCASE_RIVAL = 5
 DEMO_START_LEAD = 25
-CIA_PORT_A = 0xDC00
-CIA_DIRECTION_A = 0xDC02
+JOY_PORT = 1  # Control port 2, counted from zero.
+VICE_LINE_SIMULATION = "37"  # The only device the monitor can drive. Its lines are active low.
+MONITOR_SET_JOYSTICK = 0xA2
 JOY_FIRE = 16
 ENABLE_SECOND_COMPUTER_DELAY = 3
 
@@ -112,6 +113,8 @@ def launch_vice(program, wave_path, port, sid_model):
         "-binarymonitor",
         "-binarymonitoraddress",
         f"ip4://127.0.0.1:{port}",
+        "-controlport2device",
+        VICE_LINE_SIMULATION,
         "-sidmodel",
         str(sid_model),
         "-sounddev",
@@ -207,6 +210,8 @@ def set_sound_scene(monitor, labels, scene, tick):
         else:
             write("goldX", 148)
             write("goldY", y + 20)
+    if tick >= 0 and scene == "touching" and extended:
+        write("headStart", 100)  # The lead silences the bonus ticks of a close chase, so only the hum sounds.
     if tick == 300 and scene == "gold":
         if extended:
             write("goldPositionX", 22)
@@ -227,18 +232,18 @@ def capture_frames(monitor, labels, video_path, title_frames, game_frames, scene
     monitor.ask(MONITOR_SET_CHECKPOINT, checkpoint)
     tables = colour_tables(monitor) if video_path else None
     encoder = None
+    monitor.ask(MONITOR_SET_JOYSTICK, struct.pack("<HH", JOY_PORT, 0xFF))
     started = time.time()
     for frame in range(title_frames + game_frames):
         monitor.resume_until_stop()
-        if "mode" in labels and frame == title_frames - DEMO_START_LEAD:
-            monitor.poke_byte(labels["mode"], HARD_DIFFICULTY)
+        if "rival" in labels and frame == title_frames - DEMO_START_LEAD:
+            monitor.poke_byte(labels["unlocked"], SHOWCASE_RIVAL)
+            monitor.poke_byte(labels["rival"], SHOWCASE_RIVAL)
         # Press fire on port 2 to start the match, then let go.
         if frame == title_frames:
-            monitor.poke_byte(CIA_DIRECTION_A, 0xFF)
-            monitor.poke_byte(CIA_PORT_A, 0xFF ^ JOY_FIRE)
+            monitor.ask(MONITOR_SET_JOYSTICK, struct.pack("<HH", JOY_PORT, 0xFF ^ JOY_FIRE))
         if frame == title_frames + ENABLE_SECOND_COMPUTER_DELAY:
-            monitor.poke_byte(CIA_PORT_A, 0xFF)
-            monitor.poke_byte(CIA_DIRECTION_A, 0)
+            monitor.ask(MONITOR_SET_JOYSTICK, struct.pack("<HH", JOY_PORT, 0xFF))
             monitor.poke_byte(labels["computerControlled"], 1)
         if scene:
             set_sound_scene(monitor, labels, scene, frame - title_frames - 100)

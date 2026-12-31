@@ -1,10 +1,6 @@
 ; Build lookup tables for the fixed wall-map grid.
 ; Each node stores its centre coordinates and its available directions.
 
-nodeX = $8100
-nodeY = $8200
-nodeExitMask = $8300
-
 ; Cache map centre coordinates and legal edge directions.
 ; In: map dimensions. Out: three lookup tables.
 ; Clobbers: A, X, Y.
@@ -52,5 +48,3 @@ _col            lda nodeCentreX
                 bne _row
                 rts
 
-nodeCentreX .byte 0
-nodeCentreY .byte 0

@@ -11,8 +11,10 @@ fieldMinY    = 9
 fieldMaxY    = 90
 ; Maximum sprint energy before breath costs.
 maxSprintEnergy = 48
-; Frames spent building and announcing each level.
+; Frames spent building and announcing the first level.
 pauseFrames    = 50
+; Later levels also show what each tail paid.
+bonusPauseFrames = 110
 ; Low seven bits select a slot within one trail ring.
 trailMask = 127
 ; Starting target length in stamps.
@@ -23,21 +25,44 @@ minimumLength = 2
 maximumLength = 64
 ; Stamps gained for collecting one piece of gold.
 goldGrowth = 4
-; Maximum points awarded for one bite.
-bitePointLimit = 8
+; Packed decimal points for a catch, and what it costs the caught serpent.
+catchPoints = $15
+caughtPoints = $10
+; How long a loss stays beside the score.
+lossTicks = 75
 ; Fixed logical game ticks per second, including on NTSC.
 gameFramesPerSecond = 50
 levelSeconds = 54
 lastLevel = 4
-resultDelay = 175
 ; Runner-only movement at the start of a match, in ticks.
 openingHeadStart = gameFramesPerSecond
 tagHeadStart = 175
-; Sprint advances on overflow of the eight-bit movement accumulator.
-sprintSpeed = 104 + 104
+; Speeds in 1/256 unit per tick and axis. Diagonals are the straight speed over the root of two.
+walkSpeed = 192
+walkDiagonalSpeed = 136
+sprintSpeed = 304
+sprintDiagonalSpeed = 215
+; Breath returns when the tick counter is zero under these masks.
+idleRechargeMask = 3
+movingRechargeMask = 7
 breathDebtUnit = maximumLength - initialLength
 ; Score paid per gold piece in packed decimal.
 goldPoints = 5
+chaserGoldPoints = 2
+; The star pays more, refills the sprint bar and leaves after a while.
+starPoints = $10
+starSlot = 2
+starLifetime = 225                 ; Units of two ticks.
+starWarning = 60                   ; Blinks for the last units.
+starFirstSecond = 14               ; Level seconds at which the search for a fair tile starts.
+starSecondSecond = 34
+starSearchTries = 48
+; The runner earns two and four points a second while a free chaser is this close.
+dareRange = 56
+dareNearRange = 32
+; Segments beyond the starting length pay one point per pair at the end of a level.
+tailSegmentsPerPoint = 2
+warningSeconds = 5
 ; Distance travelled before appending a new stamp, in half-step units.
 trailSampleDistance = 6
 ; Number of queued route nodes expanded per game tick.
@@ -48,12 +73,16 @@ goldContactRadius = 3
 ; Minimum Manhattan distances from a head and from the other piece.
 goldHeadClearance = 29
 goldPieceClearance = 58
-; Odd stride cycles through every candidate in the 32-site table.
-goldCandidateStride = 13
+; A stride without a common factor visits every tile of the map.
+tileCount = 220
+tileStride = 87
+goldRelaxTries = 24                ; Then the other piece may be close.
+goldDesperateTries = 60            ; Then any open tile will do.
 
 ; Budget deadlines are raster lines before the next video tick.
-computerWorkDeadline = 96
-statusRefreshDeadline = 135
+computerWorkDeadline = 86
+computerWorkDeadlineNtsc = 62
+statusRefreshDeadline = 122
 ; Level construction paints at most this many character rows per tick.
 wallRowsPerTick = 3
 ; Minimum lead time and height of one stamp in physical raster lines.
@@ -91,7 +120,7 @@ headBiteFirstPairRow = 4           ; Pair rows above the centre in the bite outl
 headBitePairRows = 8
 biteSearchRadiusY = 5              ; Body stamp and head overlap radius in pair rows.
 headWallRadiusX = 3                ; Horizontal wall clearance in two-pixel units.
-headWallTop = 4                    ; Head extent above its centre in two-pixel units.
+headWallTop = 3                    ; Head extent above its centre in two-pixel units.
 headWallBottom = 3                 ; Head extent below its centre in two-pixel units.
 wallMapTop = 4                     ; First wall-map row starts below the status line.
 
@@ -99,7 +128,7 @@ wallMapTop = 4                     ; First wall-map row starts below the status 
 titleState = 0
 matchState = 1
 resultState = 2
-twoPlayerMode = 3
+demoTicks = 1600                   ; Length of the title's demonstration match.
 stickUp = 1
 stickDown = 2
 stickLeft = 4
@@ -115,7 +144,20 @@ screenColumns = 40
 screenRows = 25
 noticeRow = 24
 spaceGlyph = 32
-sprintBarGlyph = $1c
+starFullGlyph = 64
+starEmptyGlyph = 65
+lockGlyph = 66
+crownGlyph = 67
+arrowRightGlyph = 70
+dotGlyph = 71
+lineGlyph = 72
+frameTopLeftGlyph = 73
+frameBottomLeftGlyph = 75
+frameLeftGlyph = 77
+frameRightGlyph = 78
+clockGlyph = 79
+barGlyph = 112
+quadrantGlyph = 96
 whiteColour = 1
 purpleColour = 4
 greenColour = 5
@@ -128,6 +170,8 @@ frameRaster = 249
 ntscPhaseCount = 6
 vicTextControlY = $1b
 vicTextControlX = $08
+vicBlackControlY = $7b
+vicBlackTextControlY = $5b
 vicBitmapControlY = $3b
 vicBitmapControlX = $18
 vicBankBits = $03
@@ -135,11 +179,9 @@ vicTextBank = $03
 vicFieldBank = $01
 vicRasterInterrupt = $01
 fieldVicMemory = $18
-spriteCount = 6
+spriteCount = 7
 figureMask = (1 << spriteCount) - 1
 cpuMemoryPort = $01
-characterRom = $d000
-characterRomMapping = $33
 gameRamMapping = $35
 ciaDisableInterrupts = $7f
 
@@ -150,28 +192,22 @@ colourRam  = $d800
 sidRegisters = $d400
 statusVicMemory = (statusScreen >> 6) | (characterRam >> 10)
 bannerVicMemory = (bannerScreen >> 6) | (characterRam >> 10)
-solidGlyph    = $a0
 ; The bitmap and trail rings have their own VIC-bank ranges. The coverage
 ; planes use the remaining RAM, leaving the loader and interrupt vectors intact.
-coverageBlocks = [$0800,$1000,$6100,$8900,$c800,$e000]
-coverageLimits = [$0c00,$2000,$8000,$a000,$d000,$ff00]
-.weak
-benchmark = 0
-.endweak
+coverageBlocks = [$0800,$1000,$6100,$8a00,$c800,$e000]
+coverageLimits = [$0c00,$2000,$8000,$a000,$cb00,$ff00]
 .cerror maximumLength > trailMask + 1, "trail must fit its ring"
 
 ; Packed sprite art and screen coordinates.
 spriteBytes = 64
 spriteHeight = 21
-fieldSpriteImageCount = 3
+spriteImageCount = 20
+spriteBankSplit = 16               ; Images below this lie at $8000, the others at $8800.
 spriteOriginX = 12
 spriteOriginY = 41
 stampRasterOrigin = 49
-fieldColourNibbles = (greenColour << 4) | purpleColour
 fieldSpriteMulticolourMask = $1b
 fieldLastRow = 23
-levelDigitColumn = 29
-levelDigitWidth = 3
 clearPagesPerTick = 4
 clearPagePlaceholder = $ff00
 noRouteNode = 255
@@ -211,9 +247,18 @@ ciaPortBDirection = $dc03
 ciaInterruptControl = $dc0d
 ciaVicBank = $dd00
 ciaVicBankDirection = $dd02
+ciaTimerA = $dd04
+ciaTimerB = $dd06
 ciaNmiControl = $dd0d
+ciaTimerAControl = $dd0e
+ciaTimerBControl = $dd0f
+lastDevice = $ba
 hardwareIrqLow = $fffe
 hardwareIrqHigh = $ffff
 kernalIrqLow = $0314
 kernalIrqHigh = $0315
 kernalVideoStandard = $02a6
+kernalNmiLow = $0318
+kernalNmiHigh = $0319
+nmiLow = $fffa
+nmiHigh = $fffb

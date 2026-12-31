@@ -1,23 +1,29 @@
-; Float through walls on the same figure eight every round. One horizontal
-; sweep takes two vertical sweeps. A full lap takes 16, 10.24 or 8 seconds.
-ghostX = spriteX+5
-ghostY = spriteY+5
-ghostSpeed      .byte 0,0,82,128,164
-ghostPhase      .byte 0
-ghostFraction   .byte 0
-ghostTouch      .byte 0,0
-ghostFreeze     .byte 0,0
+; The ghost joins the hunt from the third level on. It drifts straight through walls towards the
+; runner, so no corner stays safe, but it is slower than a walking serpent. Whoever it touches
+; freezes for a second and loses half a full breath. That can be the runner in front of the chaser,
+; or a chaser the runner has led into it. Then the ghost fades and withdraws for a while.
+
+ghostSpeed      .byte 0,0,72,92,112           ; Per axis, in 1/256 unit per tick, for each level.
+ghostRestTicks  = 200
+ghostStartTicks = 100
+ghostNear       = 28                          ; From here on it flashes as a warning.
 
 resetGhost      lda #0
-                sta ghostPhase
                 sta ghostFraction
-                sta ghostTouch
-                sta ghostTouch+1
                 sta ghostFreeze
                 sta ghostFreeze+1
-                jmp positionGhost
+                lda #ghostStartTicks
+                sta ghostRest
+                lda #80                       ; It waits in the middle of the field.
+                sta ghostX
+                sta ghostHomeX
+                lda #50
+                sta ghostY
+                sta ghostHomeY
+                rts
 
 ; Count down after movement so a new hit blocks the next 50 game ticks.
+; In: level, roles, positions. Out: ghost position, freeze timers, breath. Clobbers: A, X, Y.
 advanceGhost    ldx #1
 _thaw           lda ghostFreeze,x
                 beq +
@@ -26,34 +32,48 @@ _thaw           lda ghostFreeze,x
                 bpl _thaw
                 ldx levelIndex
                 cpx #2
-                bcc _done
+                bcc _rest
                 lda headStart
-                bne _done                     ; never penalise a frozen chaser
-                lda ghostFraction
+                bne _rest                     ; Never penalise a chaser that has to wait.
+                lda ghostHomeX
+                sta targetX
+                lda ghostHomeY
+                sta targetY
+                lda ghostRest
+                beq _hunt
+                dec ghostRest
+                jmp _move
+_rest           rts
+_hunt           lda chaser
+                eor #1
+                tay
+                lda playerX,y
+                sta targetX
+                lda playerY,y
+                sta targetY
+_move           lda ghostFraction
                 clc
                 adc ghostSpeed,x
                 sta ghostFraction
+                bcc _touch
+                ldx #1
+_axis           lda ghostX,x
+                cmp targetX,x
+                beq +
+                inc ghostX,x
                 bcc +
-                inc ghostPhase
-                jsr positionGhost
-+               ldx #1
-_player         lda playerX,x
-                sec
-                sbc ghostX
-                clc
-                adc #5
-                cmp #11
-                bcs _clear
-                lda playerY,x
-                sec
-                sbc ghostY
-                clc
-                adc #5
-                cmp #11
-                bcs _clear
-                lda ghostTouch,x
-                bne _next
-                inc ghostTouch,x
+                dec ghostX,x
+                dec ghostX,x
++               dex
+                bpl _axis
+_touch          lda ghostRest
+                bne _done
+                ldx #1
+_player         jsr ghostGap
+                cmp #7
+                bcs _next
+                lda #freezeEffect
+                jsr startEffect
                 lda #gameFramesPerSecond
                 sta ghostFreeze,x
                 lda sprintEnergy,x
@@ -62,46 +82,64 @@ _player         lda playerX,x
                 bcs +
                 lda #0
 +               sta sprintEnergy,x
-                jmp _next
-_clear          lda #0
-                sta ghostTouch,x
+                lda #ghostRestTicks
+                sta ghostRest
+                lda #160                      ; Withdraw to the other side of the field.
+                sec
+                sbc playerX,x
+                sta ghostHomeX
+                lda #108
+                sec
+                sbc playerY,x
+                sta ghostHomeY
 _next           dex
                 bpl _player
 _done           rts
 
-; Fold the phase into two triangle waves, a quarter vertical cycle apart.
-positionGhost   lda ghostPhase
-                bpl +
-                eor #$ff
-+               clc
-                adc #16
-                sta ghostX
-                lda ghostPhase
+; In: X player. Out: A distance to the ghost along both axes. Clobbers: distanceScratch.
+ghostGap        lda ghostY
+                sec
+                sbc playerY,x
+                jsr absoluteDifference
+                sta distanceScratch
+                lda ghostX
+                sec
+                sbc playerX,x
+                jsr absoluteDifference
                 clc
-                adc #32
-                and #127
-                cmp #64
-                bcc +
-                eor #127
-+               clc
-                adc #18
-                sta ghostY
+                adc distanceScratch
                 rts
 
-; Single-colour sprite centred on the same origin as the heads.
-ghostImage      .fill 9,0
-                .byte $00,$f0,$00
-                .byte $03,$fc,$00
-                .byte $07,$fe,$00
-                .byte $0f,$ff,$00
-                .byte $0e,$67,$00
-                .byte $0e,$67,$00
-                .byte $0f,$ff,$00
-                .byte $0f,$ff,$00
-                .byte $0f,$9f,$00
-                .byte $0f,$9f,$00
-                .byte $0f,$ff,$00
-                .byte $0f,$ff,$00
-                .byte $0d,$fb,$00
-                .byte $08,$61,$00
-                .fill 64-(*-ghostImage),0
+; Let a running rival flee from the ghost while that is the nearer danger. Weak rivals ignore it.
+; In: X rival, separation from the chaser. Out: threat position, node and separation.
+; Clobbers: A, Y.
+watchGhost      ldy opposingPlayer
+                lda playerX,y
+                sta threatX
+                lda playerY,y
+                sta threatY
+                cpx chaser
+                beq _done
+                lda levelIndex
+                cmp #2
+                bcc _done
+                lda ghostRest
+                bne _done
+                jsr ghostGap
+                cmp separation
+                bcs _done
+                ldy rival
+                cmp rivalFear,y
+                bcs _done
+                sta separation
+                lda ghostX
+                sta targetX
+                sta threatX
+                lda ghostY
+                sta targetY
+                sta threatY
+                jsr positionToNode
+                sta opponentNode
+_done           rts
+
+rivalFear       .byte 0,0,16,24,24,28,36,40
