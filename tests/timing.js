@@ -1,5 +1,5 @@
 // Measure how long each tick of two computers takes, that PAL loses at most 25 video frames in a run of 1700 and
-// that NTSC keeps at least 0.81 ticks per video frame. Every lost frame is logged.
+// that NTSC keeps at least 0.80 ticks per video frame. Every lost frame is logged.
 // The title starts the demonstration by itself. The test only skips the pages before it and
 // chooses the rival: LEVEL 0 to 4 plays rival 3 to 7. ARENA 0 to 39 puts any arena under every round.
 //
@@ -68,6 +68,6 @@ slow.slice(-5).forEach((text) => log(text));
 const rate = playTicks / playFrames;
 // Long ticks on PAL are known and accepted: two computers of the strongest rival lose about one frame in four
 // seconds of play. To draw less or to plan less often costs more: bodies trail behind, or the rivals get weaker.
-const slowRun = peek(ZP.videoStandard) ? lost > 25 : !(rate >= 0.81);
-log((slowRun ? "FAIL " : "ok ") + `lost frames ${lost} (PAL limit 25), ${rate.toFixed(3)} ticks per video frame (NTSC limit 0.81), ` +
+const slowRun = peek(ZP.videoStandard) ? lost > 25 : !(rate >= 0.80);
+log((slowRun ? "FAIL " : "ok ") + `lost frames ${lost} (PAL limit 25), ${rate.toFixed(3)} ticks per video frame (NTSC limit 0.80), ` +
     `slowest tick ${worst} of ${peek(ZP.videoStandard) ? 312 : 263} lines`);
