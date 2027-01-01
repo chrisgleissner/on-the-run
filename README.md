@@ -12,9 +12,9 @@ Videos with sound: [Original 2K](media/original-2k.mp4), [New 2K](media/new-2k.m
 |---|---:|---|---|
 | [Original 2K](original-2k) | 2,048 bytes | Two players alternate roles between rounds across five stages. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-original-2k.prg) |
 | [New 2K](new-2k) | 2,042 bytes | One or two players, three layouts, one piece of gold at a time. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-2k.prg) |
-| [New extended](new-extended) | 17,829 bytes | A climb through ever harder rounds against eight computer rivals, or ten rounds for two players. Forty arenas, gold, stars, growing tails, sprinting, a ghost that hunts the RUNNER, and two halls of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) · [D64](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.d64) |
+| [New extended](new-extended) | 17,829 bytes | A climb through ever harder rounds against eight computer rivals, or ten rounds for two players. Forty arenas, gold, stars, growing tails, sprinting, a ghost that hunts the RUNNER, eight songs, and two halls of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) · [D64](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.d64) |
 
-ZX02 compresses the New 2K file to fit 2,048 bytes. The 1991 original is uncompressed. The extended build also uses ZX02 and fits its 24,576-byte limit.
+ZX02 compresses the New 2K file to fit 2,048 bytes. The 1991 original is uncompressed. The extended build uses ZX02 twice. The whole program is packed, and inside it the songs, the arenas, the title picture and the code of the title are packed again and unpacked when they are needed. It runs on a C64 with 64 KiB and needs no memory expansion.
 
 ### Original 2K
 
@@ -94,17 +94,34 @@ In both versions the CHASER must touch the RUNNER's head. Player 1 uses port 2 a
 - Against the computer every lost turn costs one of three lives, and the game goes on until none is left. Two players play ten rounds, and the higher score wins.
 - The rounds get harder: stronger rivals, less time to catch them, more time to survive, and from round 5 a ghost that hunts the RUNNER through the walls. Its touch freezes either serpent for a second. Blue means it hunts, grey means it is harmless.
 - The card on the title starts the game against the computer. Left and right choose the first rival, and a stronger one starts at a later round. Down reaches two-player play, the hall of fame and three pages of help.
+- The screen before a round stays for five seconds. Fire skips it.
+- M turns the music on and off at any time, except while a name is typed. The title menu has the same switch.
 - RUN/STOP pauses. Fire then plays on, RUN/STOP again leaves the match.
 
 [`new-extended/README.md`](new-extended/README.md) lists all rules and the memory map. Use the D64 image to keep results: the game saves to the disk it was loaded from.
 
 ### Sound
 
-Both new versions hum louder as the heads come closer, and the pitch shows who is chasing. The hum fades through its pulse width while the SID's master volume stays fixed, which avoids a thump after a pickup.
+New extended has eight songs of about two minutes each: one for the title, one for the scores and six that alternate between the rounds. All of them vary one motif, the playground taunt that opens the title song.
+
+| Song | Where | Key and tempo |
+|---|---|---|
+| On the Run | Title | E minor, 150 BPM |
+| Catch Me If You Can | Rounds | A minor, 125 BPM |
+| Street Party | Rounds | G major, 150 BPM |
+| Hide and Seek | Rounds | C minor, 143 BPM, three steps to a beat |
+| Rooftops | Rounds | E minor, 125 BPM |
+| Seven Steps | Rounds | D Phrygian, 107 BPM |
+| Last Breath | Rounds | B minor, 150 BPM |
+| Home Before Dark | Scores | C major, 94 BPM |
+
+The scores are [SIDSource](new-extended/music) files in YAML. The build converts them for the player of the game, so they are the only source of the music. Effects take the voice of the lead for a moment and use the key of the song, while bass, drums and chords play on. With a second SID at another address the game gives the effects a chip of their own. It finds the second chip at the start and plays on one SID when there is none.
+
+With the music off, New extended hums like New 2K: louder as the heads come closer, and the pitch shows who is chasing. The hum fades through its pulse width while the SID's master volume stays fixed, which avoids a thump after a pickup.
 
 ## Build and tests
 
-Run `./build.sh` with Python 3, 64tass and ZX02. The script writes the three PRGs and the disk image to `build/`, checks their byte limits and verifies the original against its checksum. Load a PRG and enter `RUN`. The workflow publishes them in its `on-the-run` artifact.
+Run `./build.sh` with Python 3, PyYAML, 64tass and ZX02. The script writes the three PRGs and the disk image to `build/`, checks their byte limits and verifies the original against its checksum. Load a PRG and enter `RUN`. The workflow publishes them in its `on-the-run` artifact.
 
 The JavaScript suites run in VICE through C64 Bridge. [`tools/bridge.mjs`](tools/bridge.mjs) finds the labels next to the PRG, starts a private emulator and prints the log and the paths of the screenshots:
 
@@ -126,6 +143,7 @@ node tools/bridge.mjs --both --disk '{"files":[]}' tests/career.js
 | [`flicker.js`](tests/flicker.js) | The colours behind the title: every line of every frame, and the start of the timer that places them. |
 | [`soak.js`](tests/soak.js) | Repeated matches with randomized steering and checks for progress and field bounds. |
 | [`play.js`](tests/play.js) | Full matches with simulated players. New 2K also measures intervals between TAGs in computer-only matches. |
+| [`songs.js`](tests/songs.js) | Every song unpacks to its place, plays and leaves the instruments alone. |
 | [`sid.js`](tests/sid.js) | Stable SID master volume and hum gates through effects, with smooth distance fades in both new versions. |
 | [`sound.py`](tests/sound.py) | PAL WAV checks for distance levels, gold and TAG peak margins, and the coin-ending thump on either SID model. |
 

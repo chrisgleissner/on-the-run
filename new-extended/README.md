@@ -1,6 +1,6 @@
 # New extended (2026)
 
-A game of tag in at most 24,576 bytes. One serpent hunts, the other runs, and after every turn they swap.
+A game of tag for a C64 with 64 KiB, without a memory expansion. One serpent hunts, the other runs, and after every turn they swap.
 One player climbs through ever harder rounds against eight rivals, two players play ten rounds against each
 other. The game saves the best scores of both on the disk it was loaded from.
 
@@ -26,6 +26,7 @@ other. The game saves the best scores of both on the disk it was loaded from.
   It is blue while it hunts and grey while it rests. A grey ghost is harmless.
 - The crown stands beside the score of the leading player, or of a single player who has passed the best score.
 
+The screen before a round stays for five seconds, and fire skips it. M turns the music on and off.
 RUN/STOP pauses a match. Fire then plays on, and RUN/STOP again returns to the menu.
 
 ## The climb
@@ -56,21 +57,41 @@ failed save keeps the old file. If a save stops just before the renaming, the ne
 drive, results last until the computer is switched off. A program that an emulator starts directly,
 without a drive number, uses drive 8 if one answers.
 
+## Music and effects
+
+`music/` holds the eight songs as SIDSource scores in YAML. `art/music.py` checks them and turns them into the
+compact form that `player.asm` plays. It accepts only songs whose rows all last equally long.
+
+- Voice 1 has bass and drums, voice 2 chords, hats and a second melody, voice 3 the lead.
+- All voices that start a note on the same row start it in the same tick.
+- In a match the raster interrupt plays the sound, so the beat does not depend on how much the game has to do.
+  On NTSC the player runs in five of six frames, which keeps the tempo of PAL.
+- An effect takes the third voice and uses the key of the song. The lead returns with its next note.
+- At the start the game looks for a second SID between `$d420` and `$d7e0`. If it finds one, the effects play there on
+  three voices and the lead is never interrupted. It does not look above `$de00`, where cartridges have their registers.
+- With the music off, a match has the proximity hum and the effects.
+
 ## Memory
 
 | Range | Use |
 |---|---|
-| `$0200–$0258`, `$02a7–$02ff`, `$0800–$0bff` | Working variables |
+| `$0200–$0258`, `$02a7–$02ff`, `$0800–$0b3f` | Working variables and the instruments of the songs |
 | `$0340–$03a6` | Hall of fame |
 | `$0400` | Text screen with the two status rows |
-| `$0c00` | Text screen for the round banner |
-| `$1000–$1fff` | Title and menu |
-| `$2000–$37ff`, `$4000–$7fff` | Program, sprites, arenas and the packed title picture |
+| `$0b40–$15bf` | The song that plays now, unpacked |
+| `$15c0–$1fff` | Store, part 1 |
+| `$2000–$37ff`, `$4000–$7fff` | Program, sprites and store, part 2 |
 | `$3800–$3bff` | Character set |
 | `$3c00–$3fff`, `$c000–$c7ff` | Map, trail and route tables |
 | `$8000–$89ff` | Field colours and sprites |
-| `$8a00–$9fff`, `$e000–$feff` | Counts of overlapping trail stamps, one byte per pixel |
+| `$8a00–$9fff` | Hall of fame code and store, part 3 |
 | `$a000–$bfff` | Field or title bitmap |
+| `$c800–$dfff` | Store, part 4, half of it below the I/O registers |
+| `$e000–$faff` | In a match the counts of overlapping trail stamps, otherwise the code of title and result |
+| `$fb00–$ffbf` | Pitches and counts for pixels below the stamps |
+
+The store holds what is not needed all the time, packed with ZX02: the title picture, the arenas with their
+styles, the code of title and result, and the songs. `tools/store.py` divides it among the four gaps.
 
 ## Files
 
@@ -80,6 +101,7 @@ without a drive number, uses drive 8 if one answers.
 | `main.asm`, `rounds.asm`, `clock.asm`, `scoring.asm` | frame loop, rounds, turns, lives, points |
 | `movement.asm`, `serpents.asm`, `contact.asm`, `catch.asm`, `gold.asm`, `ghost.asm` | rules on the field |
 | `computer.asm`, `strategy.asm`, `rivals.asm` | routes and goals of the computer, and what sets the rivals apart |
+| `bursts.asm` | small explosions and the flight of the star |
 | `walls.asm`, `banner.asm` | wall map and the announcement of a round |
 | `layouts.asm`, `themes.asm`, `paint.asm` | the forty arenas, the fourteen styles and their painting |
 | `video.asm`, `screen.asm` | raster split, sprites, status rows |
@@ -87,9 +109,10 @@ without a drive number, uses drive 8 if one answers.
 | `front/scene.asm` | the living title: glow, rippling water, tongues and eyelids. A timer locked to the raster beam times the colour changes |
 | `tables.asm` | the first hall of fame |
 | `unpack.asm`, `front/` | the title picture and everything outside a match |
-| `sound.asm`, `../shared/pad.asm`, `music.asm` | proximity hum, effects, tune |
-| `music.sidwave.yaml` | the tune as a SIDWave score, the model for `music.asm` |
-| `art/` | Python scripts that draw the font, the title picture, the arenas and the styles |
+| `sound.asm`, `effects.asm`, `../shared/pad.asm` | when sound plays and on which chip, effects, proximity hum |
+| `player.asm`, `music/` | the player of the songs and their scores |
+| `setup.asm` | what runs once at the start, with the search for a second SID |
+| `art/` | Python scripts that draw the font, the title picture, the arenas and the styles, and convert the songs |
 
 `art/layouts.py` checks the arenas and prints `layouts.asm`, `art/themes.py` prints `themes.asm`. The build runs
 the other two scripts itself.
