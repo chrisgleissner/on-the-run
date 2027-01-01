@@ -932,13 +932,16 @@ _drawn          tya
                 beq _next
                 jsr nextTrailIndex
                 jmp _stamp
-_next           lda windowRight,x
+_next           dex
+                bpl _serpent
+                ldx #windowCount-1            ; All of them, before the field turns black again.
+_window         lda windowRight,x
                 beq +
                 stx stampPlayer
                 jsr paintWindow
                 ldx stampPlayer
 +               dex
-                bpl _serpent
+                bpl _window
                 rts
 
 ; The right corners share a cell with the left ones if X is two above a multiple of four, and the lower
