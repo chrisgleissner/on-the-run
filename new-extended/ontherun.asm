@@ -17,6 +17,7 @@ imageStart
         .cerror * > $0b40, "the instruments overlap the song"
         * = $0b40
 songHeader                                    ; The song of the round is unpacked here. build.sh names the address.
+                                              ; The longest song sets the size.
                 .fill songBufferSize
 storeOne
         .if PASS == 2

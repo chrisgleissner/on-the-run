@@ -68,10 +68,7 @@ _done           rts
 ; In: level index and previous positions. Out: transition initialized.
 ; Clobbers: A, X, Y.
 prepareLevel
-                lda musicOn
-                beq +
-                jsr holdMusic                 ; No note may hang while the next song is unpacked.
-+               jsr clearBanner               ; The last banner must not show again before the new one is drawn.
+                jsr clearBanner               ; The last banner must not show again before the new one is drawn.
                 jsr resetGhost
                 lda #0
                 sta vicSpriteEnable           ; The banner's bank has other sprite pointers.
@@ -153,6 +150,7 @@ _seed           lda bannerSkipped
                 bcc +
                 lda #skippedFrames            ; Enough ticks for the opening trails.
                 sta levelPause
+                jsr endIntro
 +               lda levelPause
                 cmp #2
                 bcc _ready

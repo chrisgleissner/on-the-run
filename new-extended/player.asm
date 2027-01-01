@@ -16,39 +16,123 @@ drumCutoff      = 250
 firstPitch      = 12                          ; As FIRST_PITCH in art/music.py.
 songPointer     = pixelPointer                ; Free between two ticks.
 
-; A song starts with a header, the addresses of its bars and the three lists of bars.
-songBufferSize  = 2688
+; A song starts with a header, the addresses of its bars and the three lists of bars. Its intro is the
+; jingle that announces a round.
 songTicks       = 0                           ; Ticks of even and odd rows.
 songFilter      = 2
 songVoice       = 3                           ; Instrument of each voice.
 songOrdersLow   = 6
 songOrdersHigh  = 9
-songBars        = songHeader+12
+songBars        = 12                          ; Address of the addresses of the bars.
+activeHeaderSize = 14                         ; The player works on a copy of the header up to here.
+songIntro       = 14                          ; Ticks of the intro, or zero.
+songEntry       = 15                          ; Places in the three lists in front of the song proper.
 
-; Start a song. In: songData filled. Out: first notes read. Clobbers: A, X, Y.
-startSong       ldx #playerStateEnd-playerState-1
+; Empty the player and its chip. The volume stays, because a jump would click. Out: A zero. Clobbers: X.
+clearPlayer     ldx #playerStateEnd-playerState-1
                 lda #0
 -               sta playerState,x
                 dex
                 bpl -
-                ldx #24
+                ldx #22
 -               sta sidRegisters,x
                 dex
                 bpl -
+                rts
+
+; Let resumeSong start behind the intro. Clobbers: A, X.
+skipToEntry     ldx #2
+-               lda songHeader+songEntry,x
+                sta resumeStep,x
+                lda #0
+                sta resumeKey,x
+                dex
+                bpl -
+                rts
+
+; Start the song behind its intro. In: an unpacked song. Out: first notes read. Clobbers: A, X, Y.
+startSong       jsr skipToEntry
+
+; Go on with the song at the beginning of a bar. In: resumeStep, resumeKey. Clobbers: A, X, Y.
+resumeSong      jsr clearPlayer
                 ldx #2
-_voice          lda songHeader+songVoice,x
-                sta voiceInstrument,x
-                lda #1
-                sta rowsLeft,x
-                lda #$ff
+-               lda resumeStep,x
                 sta orderStep,x
+                lda resumeKey,x
+                sta voiceKey,x
+                dex
+                bpl -
+_song           ldx #<songHeader
+                ldy #>songHeader
+                lda #0
+                beq beginPlaying
+
+; Start the song with its intro, which sounds even if the music is off. Clobbers: A, X, Y.
+startIntro      jsr skipToEntry
+                sta jinglePlays
+                lda songHeader+songIntro
+                sta jingleTime
+                jsr clearPlayer
+                ldx #2
+-               dec orderStep,x
+                dex
+                bpl -
+                bmi resumeSong._song
+
+; Interrupt the song for a jingle and remember the bar it has reached.
+; In: X jingle. Clobbers: A, X, Y.
+startJingle     stx scratchByte
+                lda activeHeader+songBars+1
+                cmp #>songHeader
+                bne _start                    ; Another jingle sounds: the place is known already.
+_finish         lda rowTick                   ; All voices must have read into the same bar.
+                cmp #3
+                bcc _keep
+                cmp #5
+                bcs _keep
+                dec rowTick
+                jsr readAhead
+                jmp _finish
+_keep           ldx #2
+-               ldy orderStep,x
+                dey
+                tya
+                sta resumeStep,x
+                lda voiceKey,x
+                sta resumeKey,x
+                dex
+                bpl -
+_start          jsr clearPlayer
+                ldx scratchByte
+                lda jinglePlaces0,x
+                sta orderStep
+                lda jinglePlaces1,x
+                sta orderStep+1
+                lda jinglePlaces2,x
+                sta orderStep+2
+                ldx #<jingleHeader
+                ldy #>jingleHeader
+                lda effectKey                 ; The jingles are written in A minor, as the effects are.
+
+; Read the first notes. In: X and Y address of a header, A transposition, orderStep. Clobbers: A, X, Y.
+beginPlaying    sta songShift
+                stx songPointer
+                sty songPointer+1
+                ldy #activeHeaderSize-1
+-               lda (songPointer),y
+                sta activeHeader,y
+                dey
+                bpl -
+                ldx #2
+_voice          lda #1
+                sta rowsLeft,x
                 jsr readOrder
                 jsr readEvent
                 dex
                 bpl _voice
                 lda #1
                 sta rowTick
-                lda songHeader+songFilter
+                lda activeHeader+songFilter
                 sta sidRegisters+23
                 lda #lowPass|15
                 sta sidRegisters+24
@@ -57,17 +141,8 @@ _voice          lda songHeader+songVoice,x
 ; Advance the song by one tick. Clobbers: A, X, Y.
 playSong        dec rowTick
                 beq _row
-                ldx rowTick                   ; One voice per tick reads what begins with the next row.
-                cpx #5
-                bcs _tables
-                lda readVoice-1,x
-                bmi +
-                tax
-                lda rowsLeft,x
-                cmp #1
-                bne +
-                jsr readEvent
-+               ldx rowTick                   ; Two ticks empty every envelope. With one the attack would
+                jsr readAhead
+                ldx rowTick                   ; Two ticks empty every envelope. With one the attack would
                 cpx #restartTicks             ; come late by up to 13 ms, and by another time for each note.
                 bne _tables
                 ldx #2
@@ -79,7 +154,7 @@ _row            lda rowHalf
                 eor #1
                 sta rowHalf
                 tax
-                lda songHeader+songTicks,x
+                lda activeHeader+songTicks,x
                 sta rowTick
                 ldx #2
 -               dec rowsLeft,x
@@ -105,6 +180,19 @@ _voice          jsr runVoice
                 lda #$ff
 +               sta sidRegisters+22
                 rts
+
+; One voice per tick reads what begins with the next row. In: rowTick. Clobbers: A, X, Y.
+readAhead       ldx rowTick
+                cpx #5
+                bcs _done
+                lda readVoice-1,x
+                bmi _done
+                tax
+                lda rowsLeft,x
+                cmp #1
+                bne _done
+                jmp readEvent
+_done           rts
 
 ; Close a voice whose next note starts soon. In: X voice. Clobbers: A, Y.
 closeDue        lda rowsLeft,x
@@ -179,9 +267,9 @@ _command        cmp #$a0
                 jmp readEvent
 
 ; Enter the next bar of a voice. In: X voice. Out: bar pointer, transposition. Clobbers: A, Y.
-readOrder       lda songHeader+songOrdersLow,x
+readOrder       lda activeHeader+songOrdersLow,x
                 sta songPointer
-                lda songHeader+songOrdersHigh,x
+                lda activeHeader+songOrdersHigh,x
                 sta songPointer+1
 _order          inc orderStep,x
                 ldy orderStep,x
@@ -191,6 +279,8 @@ _order          inc orderStep,x
                 cmp #$ff
                 beq _loop
                 sbc #$c0-firstPitch-1         ; Carry clear: a new pitch for the bars.
+                clc
+                adc songShift
                 sta voiceKey,x
                 jmp _order
 _loop           iny
@@ -202,9 +292,9 @@ _loop           iny
                 jmp _order
 _bar            asl                           ; Two bytes per bar address, up to 250 bars.
                 tay
-                lda #<songBars
+                lda activeHeader+songBars
                 sta songPointer
-                lda #>songBars
+                lda activeHeader+songBars+1
                 adc #0
                 sta songPointer+1
                 lda (songPointer),y
@@ -214,7 +304,7 @@ _bar            asl                           ; Two bytes per bar address, up to
                 sta barHigh,x
                 lda #0
                 sta barStep,x
-                lda songHeader+songVoice,x
+                lda activeHeader+songVoice,x
                 sta voiceInstrument,x
                 lda #1
                 sta noteRows,x

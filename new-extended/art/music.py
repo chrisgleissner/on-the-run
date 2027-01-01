@@ -3,7 +3,9 @@
 
 Usage: music.py OUTPUT_DIR SCORE...
 Writes instruments.asm, which all songs share, and one song-NAME.bin per score. A song is stored as
-one list of bars per voice; equal bars are stored once. Needs PyYAML.
+one list of bars per voice; equal bars are stored once. A section of the score intros plays once in front of
+the song of the same name. The score jingles becomes jingles.asm: one song whose sections play one at a time.
+Needs PyYAML.
 """
 import re, sys
 from pathlib import Path
@@ -95,8 +97,8 @@ class Bank:
             self.chords.append(name)
         return self.chords.index(name)
 
-    def write(self, path):
-        out = ["; Printed by art/music.py from the scores in music/."]
+    def write(self, path, largest):
+        out = ["; Printed by art/music.py from the scores in music/.", f"songBufferSize          = {largest}"]
         fields = ["Attack", "Sustain", "Waves", "Pulse", "PulseSpeed", "Cutoff", "Fall", "Floor", "Vibrato"]
         line = lambda label, values: out.append(f"{label:<23} .byte " + ",".join(map(str, values)))
         out.append("; " + " ".join(i[0] for i in self.instruments))
@@ -130,13 +132,14 @@ def slurs(text):
     return bars
 
 
-def bar_bytes(tokens, default, score, bank):
+def bar_bytes(tokens, default, score, bank, name=None):
     """Encode one bar from its lowest note on and return that note too. Lengths, instrument and chord stay until they change."""
     low = min([pitch(re.split("[@:]", t.split("&")[-1].lstrip("^/"))[0]) for t in tokens if t not in "-~" and t not in score["kit"]] or [0])
     low = min(low, HIGHEST_LOW)
     kit, out, rows, inst, chord = score["kit"], [], 1, default, None
     chord_out = None
     i = 0
+    plain = name or default
     while i < len(tokens):
         n = 1
         while i + n < len(tokens) and tokens[i + n] == ("-" if tokens[i] == "-" else "~"):
@@ -149,7 +152,7 @@ def bar_bytes(tokens, default, score, bank):
         if token == "~": out.append(HOLD); continue
         if token in kit:
             out.append(FIRST_DRUM + bank.drum(kit[token], score["instruments"][kit[token]])); continue
-        name = default
+        name = plain
         if "@" in token: token, name = token.split("@")
         want = None
         if "&" in token:
@@ -169,18 +172,21 @@ def bar_bytes(tokens, default, score, bank):
     return bytes(out + [END]), low
 
 
-def convert(path, bank):
+def convert(path, bank, intros=None):
     score = yaml.safe_load(open(path))
     ticks = score["tempo"]["frames"]; rows = score.get("rows", 16)
     ticks = (ticks * 2)[:2]
     if ticks[0] != ticks[1] or not 5 <= ticks[0] <= 12: raise SystemExit(f"{path}: every row needs the same length, 5 to 12 frames")
     meter = str(score.get("meter", "4/4")); num, den = map(int, meter.split("/")); rows = num * 16 // den
-    bars, index, orders, loop_bar = [], {}, [[], [], []], 0
+    bars, index, orders, starts, intro = [], {}, [[], [], []], [], 0
     voices = {v["id"]: v for v in score["voices"]}
-    for entry in score["timeline"]:
-        if entry["section"] == score.get("loop_to"): loop_bar = len(orders[0])
+
+    def add(entry, score, own):
+        """Add a section, whose bars count in its own meter."""
+        num, den = map(int, str(entry.get("meter", meter)).split("/")); rows = num * 16 // den
         for v in (1, 2, 3):
-            voice = voices[v]; bank.instrument(voice["instrument"], score["instruments"][voice["instrument"]])
+            voice = {x["id"]: x for x in score["voices"]}[v]; first = voices[v]["instrument"]
+            bank.instrument(first, own["instruments"][first])
             sequence = []
             for part in str(entry["layers"].get(f"v{v}", "-")).split():
                 name, _, count = part.partition("*")
@@ -189,44 +195,88 @@ def convert(path, bank):
             for b in range(entry["bars"]):
                 tokens = sequence[b % len(sequence)]
                 if len(tokens) != rows: raise SystemExit(f"{path} {entry['section']} voice {v} bar {b + 1}: {len(tokens)} rows")
-                data, low = bar_bytes(tokens, voice["instrument"], score, bank)
+                data, low = bar_bytes(tokens, first, score, bank, first if v == 1 else voice["instrument"])
                 if data not in index: index[data] = len(bars); bars.append(data)
                 orders[v - 1].append((index[data], low - 1 + entry.get("transpose", 0) if low else None))
+        return rows * entry["bars"] * ticks[0]
+
+    for entry in intros["timeline"] if intros else []:
+        if path.name.split(".")[0] == entry["section"]:
+            intro = add(entry, dict(intros, instruments={**intros["instruments"], **score["instruments"]}), score)
+            if intro > 255: raise SystemExit(f"{path}: an intro has at most 255 frames")
+    loop_bar = len(orders[0])
+    for entry in score["timeline"]:
+        if entry["section"] == score.get("loop_to"): loop_bar = len(orders[0])
+        starts.append(len(orders[0])); add(entry, score, score)
     if len(bars) > 191: raise SystemExit(f"{path}: {len(bars)} bars, at most 191")
     resonance = score["instruments"][voices[1]["instrument"]]["filtertable"][0]["resonance"]
-    return dict(name=score["title"], ticks=ticks, loop=loop_bar, orders=orders, bars=bars, seconds=len(orders[0]) * rows * sum(ticks) / 2 / 50.12,
+    return dict(name=score["title"], ticks=ticks, loop=loop_bar, starts=starts, intro=intro, orders=orders, bars=bars, seconds=len(orders[0]) * rows * sum(ticks) / 2 / 50.12,
                 voices=[bank.instrument(voices[v]["instrument"], score["instruments"][voices[v]["instrument"]]) for v in (1, 2, 3)],
                 filter=resonance << 4 | sum(1 << (c - 1) for c in score["sids"][0]["filter"]["route"]))
 
 
-def order_list(order, loop):
-    """Return bar numbers, $c0-$fe for a new pitch of the bars, and $ff with the place to go on from."""
-    out, key, back = [], None, 0
+def order_list(order, loop, starts):
+    """Return the bytes of a list and the place of every bar in starts.
+
+    The bytes are bar numbers, $c0-$fe for a new pitch of the bars, and $ff with the place to go on from."""
+    out, key, back, places = [], None, 0, []
     for i, (bar, low) in enumerate(order):
         if i == loop:
             back, key = len(out), None
+        if i in starts:
+            places.append(len(out)); key = None
         if low is not None and low != key:
             if not 0 <= low - FIRST_PITCH < 63: raise SystemExit(f"bar {i + 1} lies too low or high: {low}")
             out.append(0xc0 + low - FIRST_PITCH); key = low
         out.append(bar)
     if len(out) > 253: raise SystemExit("order list too long")
-    return bytes(out + [0xff, back])
+    return bytes(out + [0xff, back]), places
+
+
+HEADER = 18
+LOW_BARS = 96   # Bytes of the jingles that lie below the stack.
 
 
 def pack(song, base):
-    """Lay a song out for the address where it plays: header, bar addresses, order lists, bars."""
-    header, table = 12, 2 * len(song["bars"])
-    lists = header + table; order_at = []
+    """Lay a song out for the address where it plays: header, bar addresses, order lists, bars.
+
+    The header ends with the address of the bar addresses, the length of the intro in frames, and for each
+    voice the place in its order list in front of the song proper."""
+    lists = HEADER + 2 * len(song["bars"]); order_at, entries = [], []
     body = b""
     for o in song["orders"]:
-        order_at.append(base + lists + len(body)); body += order_list(o, song["loop"])
+        order, places = order_list(o, song["loop"], song["starts"][:1])
+        order_at.append(base + lists + len(body)); entries.append(places[0] - 1 & 255); body += order
     at = base + lists + len(body); addresses = b""; data = b""
     for b in song["bars"]:
         addresses += (at + len(data)).to_bytes(2, "little"); data += b
     head = bytes([*song["ticks"], song["filter"], *song["voices"]])
-    head += bytes(a & 255 for a in order_at) + bytes(a >> 8 for a in order_at) 
-    assert len(head) == header
+    head += bytes(a & 255 for a in order_at) + bytes(a >> 8 for a in order_at)
+    head += (base + HEADER).to_bytes(2, "little") + bytes([song["intro"], *entries])
+    assert len(head) == HEADER
     return head + addresses + body + data
+
+
+def write_jingles(song, out_dir):
+    """Write the jingles as one song for the assembler, and where each of them starts in the order lists.
+
+    jingles.asm is part of the program. setup.asm copies jingle-tables.asm and jingle-bars.asm to free memory."""
+    def write(name, rows):
+        lines = [f"{label:<15} {kind} {','.join(map(str, values))}" for label, kind, values in rows]
+        (out_dir / name).write_text("\n".join(["; Printed by art/music.py from music/jingles.sidsource.yaml.", *lines]) + "\n")
+
+    lists = [order_list(o, 0, song["starts"]) for o in song["orders"]]
+    write("jingle-tables.asm", [("jingleBars", ".word", [f"jingleBar{i}" for i in range(len(song["bars"]))])]
+          + [(f"jingleList{v}", ".byte", order) for v, (order, _) in enumerate(lists)])
+    low, rest, left = [], [], LOW_BARS
+    for i, b in enumerate(song["bars"]):
+        fits = len(b) <= left
+        left -= len(b) * fits
+        (low if fits else rest).append((f"jingleBar{i}", ".byte", b))
+    write("jingle-bars.asm", low)
+    write("jingles.asm", [("jingleHeader", ".byte", [*song["ticks"], song["filter"], *song["voices"]]),
+                          ("", ".byte", [f"{half}jingleList{v}" for half in "<>" for v in range(3)]), ("", ".word", ["jingleBars"]),
+                          *[(f"jinglePlaces{v}", ".byte", [p - 1 & 255 for p in places]) for v, (_, places) in enumerate(lists)], *rest])
 
 
 if __name__ == "__main__":
@@ -234,9 +284,14 @@ if __name__ == "__main__":
     bank = Bank()
     base = int(scores[0].split("=")[1], 0) if scores[0].startswith("base=") else 0x1000
     scores = [s for s in scores if not s.startswith("base=")]
-    for s in scores:
-        song = convert(s, bank); data = pack(song, base)
-        (out / f"song-{Path(s).name.split('.')[0]}.bin").write_bytes(data)
+    special = {Path(s).name.split(".")[0]: Path(s) for s in scores}
+    intros = yaml.safe_load(special.pop("intros").read_text()) if "intros" in special else None
+    largest = 0
+    for name, path in special.items():
+        song = convert(path, bank, intros)
+        if name == "jingles": write_jingles(song, out); continue
+        data = pack(song, base); largest = max(largest, len(data))
+        (out / f"song-{name}.bin").write_bytes(data)
         print(f"{song['name']}: {len(song['orders'][0])} bars, {song['seconds']:.0f} s, {len(song['bars'])} different bars, {len(data)} bytes", file=sys.stderr)
-    bank.write(out / "instruments.asm")
+    bank.write(out / "instruments.asm", largest)
     print(len(bank.instruments), "instruments", len(bank.drums), "drums", len(bank.chords), "chords", len(bank.waves), "wave steps", file=sys.stderr)

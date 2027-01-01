@@ -119,7 +119,9 @@ New extended has eight songs of about two minutes each: one for the title, one f
 
 The scores are [SIDSource](new-extended/music) files in YAML. The build converts them for the player of the game, so they are the only source of the music. Effects take the voice of the lead for a moment and use the key of the song, while bass, drums and chords play on. With a second SID at another address the game gives the effects a chip of their own. It finds the second chip at the start and plays on one SID when there is none.
 
-With the music off, New extended hums like New 2K: louder as the heads come closer, and the pitch shows who is chasing. The hum fades through its pulse width while the SID's master volume stays fixed, which avoids a thump after a pickup.
+Every round opens with an intro of two to three seconds, in the key and tempo of its song. Every turn ends with a jingle in the same key: one for a catch by player 1, one for a catch by player 2, one for a runner who got away and one for a rival who got away.
+
+With the music off, New extended still plays the intros and jingles. Otherwise it hums like New 2K: louder as the heads come closer, and the pitch shows who is chasing. The hum fades through its pulse width while the SID's master volume stays fixed, which avoids a thump after a pickup.
 
 ## Build and tests
 
@@ -146,6 +148,7 @@ node tools/bridge.mjs --both --disk '{"files":[]}' tests/career.js
 | [`soak.js`](tests/soak.js) | Repeated matches with randomized steering and checks for progress and field bounds. |
 | [`play.js`](tests/play.js) | Full matches with simulated players. New 2K also measures intervals between TAGs in computer-only matches. |
 | [`songs.js`](tests/songs.js) | Every song unpacks to its place, plays and leaves the instruments alone. |
+| [`jingles.js`](tests/jingles.js) | The intros and jingles start at once, use three voices on a steady grid and end cleanly, and the song starts or returns on the beat. Also with fire, a pause, the music off and a demonstration. |
 | [`sid.js`](tests/sid.js) | Stable SID master volume and hum gates through effects, with smooth distance fades in both new versions. |
 | [`sound.py`](tests/sound.py) | PAL WAV checks for distance levels, gold and TAG peak margins, and the coin-ending thump on either SID model. |
 

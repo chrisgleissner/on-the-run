@@ -132,8 +132,6 @@ _initializePlayers
                 bpl _initializePlayers
                 jsr prepareLevel
                 jsr levelBanner
-                lda #levelEffect
-                jsr startEffect
                 jmp showText
 
 ; Advance one match tick, respecting the tag lead and level transitions.

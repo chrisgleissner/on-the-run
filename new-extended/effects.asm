@@ -3,13 +3,11 @@ dareEffect      = 0
 dareNearEffect  = 1
 clockEffect     = 2
 starAppearsEffect = 3
-levelEffect     = 4
-goldEffect      = 5
-biteEffect      = 6
-starEffect      = 7
-freezeEffect    = 8
-tagEffect       = 9
-triumphEffect   = 10
+goldEffect      = 4
+biteEffect      = 5
+starEffect      = 6
+freezeEffect    = 7
+tagEffect       = 8
 
 ; Each step holds its length in ticks, the control byte, the note, the slide per tick, attack and decay,
 ; sustain and release. Notes are written for A minor and follow the key of the song. From 128 on the
@@ -28,9 +26,6 @@ clockNotes      .char 1,noise-256,raw+60-256,0,$01,0
                 .byte 0
 appearNotes     .char 2,pulse,69,0,$05,0, 2,pulse,72,0,$05,0, 2,pulse,76,0,$05,0, 12,pulse,81,0,$09,0
                 .byte 0
-levelNotes      .char 12,noise-256,raw+3-256,100,$88,0
-                .char 4,pulse,45,0,$07,0, 4,pulse,52,0,$07,0, 4,pulse,57,0,$07,0, 16,pulse,64,0,$0a,0
-                .byte 0
 goldNotes       .char 1,noise-256,raw+100-256,0,$01,0
                 .char 3,pulse,67,0,$06,0, 16,pulse,72,0,$0a,0
                 .byte 0
@@ -44,23 +39,22 @@ starNotes       .char 2,pulse,57,0,$07,0, 2,pulse,60,0,$07,0, 2,pulse,64,0,$07,0
                 .byte 0
 freezeNotes     .char 6,saw,57,-3,$08,0, 6,saw,55,-3,$08,0, 6,saw,52,-3,$08,0, 6,saw,48,-3,$08,0, 20,saw,45,-5,$0b,0
                 .byte 0
-        ; The blow, the teasing chant of every playground, the chant again higher and faster, a raspberry.
+        ; The blow of a catch. The jingle sings after it.
 tagNotes        .char 3,noise-256,raw+110-256,-120,$07,0
-                .char 8,saw,69,-100,$09,0
-                .char 7,pulse,67,0,$08,0, 7,pulse,67,0,$08,0, 7,pulse,64,0,$08,0, 7,pulse,69,0,$08,0
-                .char 7,pulse,67,0,$08,0, 9,pulse,64,0,$09,0
-                .char 4,pulse,72,0,$07,0, 4,pulse,72,0,$07,0, 4,pulse,69,0,$07,0, 4,pulse,74,0,$07,0
-                .char 4,pulse,72,0,$07,0, 7,pulse,69,0,$08,0
-                .char 3,noise-256,raw+5-256,0,$06,0, 3,saw,21,0,$06,0
-                .char 3,noise-256,raw+4-256,0,$06,0, 9,saw,19,-4,$09,0
+                .char 6,saw,69,-120,$08,0
                 .byte 0
-triumphNotes    .char 2,noise-256,raw+60-256,0,$05,0
-                .char 5,pulse,60,0,$08,0, 5,pulse,64,0,$08,0, 5,pulse,67,0,$08,0, 10,pulse,72,0,$09,0
-                .char 5,pulse,67,0,$08,0, 24,pulse,76,0,$0b,0
-                .byte 0
-effectTable     := [dareNotes, dareNearNotes, clockNotes, appearNotes, levelNotes, goldNotes, biteNotes, starNotes, freezeNotes, tagNotes, triumphNotes]
+effectTable     := [dareNotes, dareNearNotes, clockNotes, appearNotes, goldNotes, biteNotes, starNotes, freezeNotes, tagNotes]
 effectLow       .byte <effectTable
 effectHigh      .byte >effectTable
+
+; The jingles at the end of a turn, from music/jingles.sidsource.yaml.
+wonJingle       = 0                           ; Player 1 has caught player 2.
+caughtJingle    = 1                           ; Player 2 has caught player 1.
+passedJingle    = 2                           ; The runner got away.
+slowJingle      = 3                           ; The rival got away.
+jingleBar       = 80                          ; Ticks of the first of the two bars.
+                .include "../build/jingles.asm"
+
 ; What the first and second voice of the second chip add, in semitones.
-effectLayerOne  .char -12,-12,-12,-12,-12,-12,-12,-12,-12,-12,-12
-effectLayerTwo  .char 7,7,0,7,7,7,-5,7,-5,0,-5
+effectLayerOne  .char -12,-12,-12,-12,-12,-12,-12,-12,-12
+effectLayerTwo  .char 7,7,0,7,7,-5,7,-5,0
