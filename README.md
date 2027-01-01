@@ -117,7 +117,7 @@ node tools/bridge.mjs --both --disk '{"files":[]}' tests/career.js
 
 | Script | Coverage |
 |---|---|
-| [`rules.js`](tests/rules.js) | Scoring, contact, roles, walls, levels, ghost, bites and timing. `--set 'RULE_GROUP="core"'` runs one group. |
+| [`rules.js`](tests/rules.js) | Scoring, contact, roles, walls, arenas, ghost, bites and timing. `--set 'RULE_GROUP="core"'` runs one group, which New extended needs because of the time limit of a run. |
 | [`flow.js`](tests/flow.js) | Pause, quit, demo and the end of a match in New extended. |
 | [`front.js`](tests/front.js) | Title, menu, help, results, initials and the hall of fame. |
 | [`career.js`](tests/career.js) | Saving and loading on a disk, a missing drive and a write-protected disk. |

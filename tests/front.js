@@ -3,7 +3,7 @@
 // screen. Joystick and keys drive the game; pokes only shorten matches. Texts are read as screen codes.
 //
 //   node tools/bridge.mjs --both tests/front.js
-//   node tools/bridge.mjs --set 'PART="menu"' tests/front.js    (scene, menu, panel, result, rating, two, attract)
+//   node tools/bridge.mjs --set 'PART="menu"' tests/front.js    (scene, menu, panel, result, hall, two, attract)
 let bad = 0;
 const failures = [];
 const videoRun = run;
@@ -19,7 +19,7 @@ const set = (name, value, player = 0) => poke(ZP[name] + player, value);
 
 // Screen codes to text; graphics of the game's font get a sign of their own.
 const glyphs = {
-    [CONST.starFullGlyph]: "*", [CONST.starEmptyGlyph]: "o", [CONST.lockGlyph]: "&",
+    [CONST.starFullGlyph]: "*", [CONST.starEmptyGlyph]: "o", [CONST.heartGlyph]: "&",
     [CONST.crownGlyph]: "^", [CONST.arrowRightGlyph]: ">", [CONST.lineGlyph]: "_",
 };
 const decode = (code) => glyphs[code] ?? (code < 32 ? String.fromCharCode(code + 64) : code < 64 ? String.fromCharCode(code) : "#");
@@ -29,7 +29,14 @@ const colour = (row, column) => peek(0xd800 + 40 * row + column) & 15;
 const stored = (address, length) => bytes(address, length).map(decode).join("");
 const rivalName = (rival) => stored(LABELS.rivalNames + 8 * rival, 8).trim();
 const bcd = (value) => 10 * (value >> 4) + (value & 15);
-const strength = (rival) => 100 * bcd(peek(LABELS.rivalStrength + rival));
+const packed = (n) => (Math.floor(n / 10) % 10) * 16 + (n % 10);
+// An entry of the hall: table 0 for one player, 1 for two.
+const entry = (table, place) => {
+    const address = LABELS.hall + table * CONST.hallSize + place * CONST.hallEntrySize;
+    const [high, low, round] = bytes(address + CONST.hallScore, 3);
+    return { name: stored(address, 3), points: 10 * (100 * bcd(high) + bcd(low)), round: bcd(round) };
+};
+const table = (index) => Array.from({ length: CONST.hallEntries }, (_, place) => entry(index, place));
 
 // Goes on by game ticks and stops at the start of the game loop. Changes of screen take many frames.
 function step(count, afterEach) {
@@ -75,31 +82,34 @@ const chooseRival = (rival) => {
     moveTo(0);
     while (get("rival") !== rival) press(get("rival") < rival ? "right" : "left");
 };
-const playable = () => step(400, () => get("state") === 1 && !get("openingLevel") && !get("levelPause"));
-// End the running match with these scores and wait for the result screen.
-const finish = (mine, theirs, sources) => {
+const playable = () => step(400, () => get("state") === 1 && !get("openingLevel") && !get("levelPause") &&
+    peek(LABELS.revealColumn) === 20);
+// End the running match with these points in this round and wait for the result screen.
+const finish = (mine, theirs, round = 1) => {
     playable();
     for (const [player, value] of [[0, mine], [1, theirs]]) {
-        set("scoreHundreds", Math.floor(value / 100), player);
-        set("score", (Math.floor(value / 10) % 10) * 16 + (value % 10), player);
-        set("survivalFrames", 0, player);
-        set("serpentLength", 8, player);
-        const packed = (n) => (Math.floor(n / 10) % 10) * 16 + (n % 10);
-        // Unless the case says otherwise, all of it was earned by running.
-        const parts = sources ? sources[player] : [value, 0, 0, 0];
-        parts.forEach((part, index) => {
-            poke(LABELS.earnedHigh + 2 * index + player, packed(Math.floor(part / 100)));
-            poke(LABELS.earnedLow + 2 * index + player, packed(part % 100));
-        });
+        set("scoreHundreds", packed(Math.floor(value / 1000)), player);
+        set("score", packed(Math.floor(value / 10) % 100), player);
     }
-    poke(LABELS.catchTime, 0);
-    set("levelIndex", 4);
-    set("nextLevel", 4);
-    set("levelElapsed", CONST.levelSeconds - 1);
-    set("framesToSecond", 1);
+    poke(LABELS.round, packed(round));
+    // The last turn: of the tenth round for two people, with the last life against the computer.
+    if (get("mode")) {
+        set("roundIndex", CONST.roundsForTwo - 1);
+        set("turn", 1);
+    } else {
+        set("lives", 0);
+    }
+    poke(LABELS.catchTime, 1);
     if (!step(10, () => get("state") === 2)) throw new Error("the match did not end");
 };
 const waitForResult = () => step(CONST.resultWait + 1);
+// Confirm the initials of the person being asked, not those of the next one.
+const enterInitials = () => {
+    const player = peek(LABELS.entryPlayer);
+    for (let letter = 0; letter < 3 && peek(LABELS.entering) && peek(LABELS.entryPlayer) === player; letter++) {
+        press("fire");
+    }
+};
 
 // The four rows of quadrant blocks that the game builds for a big word from its font.
 const bigWord = (word) => Array.from({ length: 4 }, (_, row) =>
@@ -111,10 +121,6 @@ const bigWord = (word) => Array.from({ length: 4 }, (_, row) =>
     }).join());
 const showsBigWord = (word, column) => bigWord(word).every((codes, row) =>
     bytes(0x400 + 40 * (1 + row) + column, 4 * word.length).join() === codes);
-
-// The points in one row of the table.
-const tableRow = (player) => Number(text(7 + 2 * player, 33, 3));
-const rated = () => 100 * bcd(peek(LABELS.rating)) + bcd(peek(LABELS.rating + 1));
 
 // Rows of the menu below the picture.
 const CARD = CONST.panelRow + 1;
@@ -131,15 +137,14 @@ const marked = (choice) => words.every(([column], index) =>
 at(MAIN, () => true);
 videoRun(1500);
 ok("the title appears", cpu().pc === MAIN && onTitle() && panel() === 0, JSON.stringify(cpu()));
-ok("a new player starts with a rival of medium strength", get("rival") === 2, get("rival"));
-chooseRival(0);
+ok("a new player starts with the first rival", get("rival") === 0, get("rival"));
 const part = typeof PART === "undefined" ? "all" : PART;
 const selected = (name) => part === "all" || part === name;
 if (selected("scene")) checkScene();
 if (selected("menu")) checkMenu();
 if (selected("panel")) checkSteadyPanel();
 if (selected("result")) checkResult();
-if (selected("rating")) checkRating();
+if (selected("hall")) checkHall();
 if (selected("two")) checkTwoPlayers();
 if (selected("attract")) checkAttract();
 press("down", joy1);
@@ -154,20 +159,25 @@ function checkCard(rival) {
     ok(name + "arrows", text(CARD, 8, 1) === "<" && text(CARD, 18, 1) === ">", line(CARD));
     ok(name + "name and trait", text(CARD, 10, 8).trim() === rivalName(rival) &&
         text(CARD, 21, 16).trim() === stored(LABELS.rivalTraits + 16 * rival, 16).trim(), line(CARD));
-    ok(name + "strength", text(FACTS, 10, 8) === "STRENGTH" &&
-        text(FACTS, 19, 4).trim() === String(strength(rival)), line(FACTS));
-    const stars = peek(LABELS.careerStars + rival);
-    ok(name + "stars", text(FACTS, 25, 3) === "*".repeat(stars) + "o".repeat(3 - stars), line(FACTS));
+    ok(name + "first round", text(FACTS, 10, 15) === "STARTS AT ROUND" &&
+        text(FACTS, 26, 2).trim() === String(2 * rival + 1), line(FACTS));
     ok(name + "how to choose and start", line(CONST.hintLine) === "FIRE: PLAY  LEFT: EASIER  RIGHT: HARDER",
         line(CONST.hintLine));
+}
+// The best score of a way to play, below the menu.
+function checkBest(index, name) {
+    const best = entry(index, 0);
+    ok("the best score " + name + " stands below", text(CONST.bestLine, 11, 10) === "BEST SCORE" &&
+        text(CONST.bestLine, 22, 5).trim() === String(best.points) && text(CONST.bestLine, 28, 3) === best.name,
+        line(CONST.bestLine));
 }
 function checkMenu() {
     ok("the three words stand side by side", words.every(([column, word]) => text(WORDS, column, word.length) === word),
         line(WORDS));
-    ok("the best rating stands below", text(CONST.bestLine, 11, 9) === "TOP RATED" &&
-        text(CONST.bestLine, 21, 4).trim() === String(100 * bcd(peek(LABELS.hall + CONST.hallRating)) +
-            bcd(peek(LABELS.hall + CONST.hallRating + 1))) &&
-        text(CONST.bestLine, 26, 3) === stored(LABELS.hall, 3), line(CONST.bestLine));
+    checkBest(0, "against the computer");
+    moveTo(1);
+    checkBest(1, "of two people");
+    moveTo(0);
     // Choice wraps in both directions.
     for (const [keys, expected] of [["down", 1], ["down", 2], ["down", 3], ["down", 0], ["up", 3], ["up", 2],
         ["up", 1], ["up", 0]]) {
@@ -216,19 +226,8 @@ function checkMenu() {
     // Hall of fame.
     moveTo(2);
     press("fire");
-    ok("the hall opens", panel() === 1 && onTitle() && line(14) === "NAME   RATING   RIVAL", line(14));
-    let previous = Infinity;
-    for (let place = 0; place < CONST.hallEntries; place++) {
-        const entry = LABELS.hall + place * CONST.hallEntrySize;
-        const value = (offset) => 100 * bcd(peek(entry + offset)) + bcd(peek(entry + offset + 1));
-        const rating = value(CONST.hallRating);
-        const row = 16 + place;
-        ok("hall place " + (place + 1), text(row, 7, 1) === String(place + 1) && text(row, 10, 3) === stored(entry, 3) &&
-            text(row, 18, 4).trim() === String(rating) &&
-            text(row, 26, 8).trim() === rivalName(peek(entry + CONST.hallRival)) &&
-            rating <= previous, line(row));
-        previous = rating;
-    }
+    ok("the hall opens", panel() === 1 && onTitle(), panel());
+    checkHallPage();
     press("fire");
     ok("fire closes the hall and keeps the line", panel() === 0 && onTitle() && get("choice") === 2);
     press("fire");
@@ -237,7 +236,7 @@ function checkMenu() {
     // Help.
     moveTo(3);
     press("fire");
-    const pages = ["THE RUNNER SCORES EVERY SECOND", "GOLD: 5 FOR RUNNER, 2 FOR CHASER", "THE GHOST FREEZES WHO IT TOUCHES"];
+    const pages = ["THE RING MARKS THE CHASER", "GOLD: 10 POINTS", "THE GHOST FREEZES WHO IT TOUCHES"];
     ok("help opens on its first page", panel() === 2 && text(15, 8).startsWith(pages[0]), line(15));
     ok("the help pictures are shown", (peek(0xd015) & 7) === 7, peek(0xd015));
     // A press turns to the next page; the one after the last returns to the menu.
@@ -262,7 +261,7 @@ function checkMenu() {
         const ticks = step(2 * CONST.idleTicks + 4, () => panel() === next);
         changes.push(ticks);
         ok("the idle title shows page " + next, panel() === next && onTitle() &&
-            (next === 1 ? line(14).startsWith("NAME   RATING") : text(15, 8).startsWith(pages[next - 2])), line(15));
+            (next === 1 ? line(14) === "1 PLAYER           2 PLAYERS" : text(15, 8).startsWith(pages[next - 2])), line(15));
     }
     ok("each idle page lasts two ticks per unit", changes.slice(1).every((ticks) => ticks === 2 * CONST.idleTicks),
         changes.join());
@@ -272,12 +271,29 @@ function checkMenu() {
     moveTo(0);
 }
 
+// Both tables side by side, each sorted.
+function checkHallPage() {
+    ok("the hall names both ways to play", line(CONST.panelRow) === "1 PLAYER           2 PLAYERS",
+        line(CONST.panelRow));
+    for (const [index, column] of [[0, 4], [1, 23]]) {
+        const entries = table(index);
+        entries.forEach((item, place) => {
+            const row = CONST.panelRow + 2 + place;
+            ok("table " + (index + 1) + " place " + (place + 1), text(row, column, 1) === String(place + 1) &&
+                text(row, column + 3, 3) === item.name && text(row, column + 8, 5).trim() === String(item.points),
+                line(row));
+        });
+        ok("table " + (index + 1) + " is sorted", entries.every((item, i) => !i || item.points <= entries[i - 1].points),
+            entries.map((item) => item.points).join());
+    }
+}
+
 function checkResult() {
     chooseRival(0);
     // A held fire starts one match and no more.
     joy2("fire");
     step(2);
-    ok("fire on the open rival starts a solo match", get("state") === 1 && get("mode") === 0 && get("rival") === 0);
+    ok("fire on the card starts a solo match", get("state") === 1 && get("mode") === 0 && get("rival") === 0);
     step(60);
     ok("held fire does not restart the match", get("state") === 1);
     release();
@@ -285,38 +301,33 @@ function checkResult() {
     // Held input across the end of the match neither skips the result nor types initials.
     joy2("fire left");
     step(2);
-    finish(300, 100);
+    finish(12300, 300, 7);
     waitForResult();
     step(100);
     ok("held input cannot leave the result", get("state") === 2 && peek(LABELS.entering) === 1 &&
         peek(LABELS.entryLetter) === 0, [get("state"), peek(LABELS.entering), peek(LABELS.entryLetter)]);
     release();
     step(2);
-    ok("a win is announced", showsBigWord("VICTORY", 6) && peek(LABELS.winner) === 0);
-    ok("the table names both sides", text(7, 3, 8) === "PLAYER 1" && text(9, 3, 8).trim() === rivalName(0),
-        line(7) + "|" + line(9));
-    ok("the table shows the points", tableRow(0) === 300 && tableRow(1) === 100, tableRow(0) + "/" + tableRow(1));
-    // Strength of the rival and two for each of the 200 points ahead.
-    ok("the rating follows the formula", Math.abs(rated() - (strength(0) + 400)) <= 2 &&
-        text(13, 8, 6) === "RATING" && text(13, 16, 4).trim() === String(rated()), line(13));
-    ok("three times the points earn three stars", text(15, 18, 3) === "***" && peek(LABELS.careerStars) === 3);
-    ok("the next rival is announced", text(17, 7).startsWith("NEXT, STRONGER RIVAL: " + rivalName(1)) &&
-        peek(LABELS.lastRival) === 1 && get("rival") === 1, line(17));
-    ok("the hall asks for initials", text(20, 8).startsWith("HALL OF FAME! INITIALS") &&
-        text(20, 31, 3) === "YOU" && text(21, 31, 3) === "_  " && text(23, 1).startsWith("TYPE AND RETURN, OR JOYSTICK AND FIRE"),
-        line(20) + "|" + line(21));
+    ok("the end is announced", showsBigWord("GAME OVER", 2) && peek(LABELS.winner) === 3, peek(LABELS.winner));
+    ok("score and round are shown", text(8, 8, 5) === "SCORE" && text(8, 27, 5).trim() === "12300" &&
+        text(10, 8, 5) === "ROUND" && text(10, 30, 2).trim() === "7", line(8) + "|" + line(10));
+    ok("the entry heads the table with its round", entry(0, 0).points === 12300 && entry(0, 0).round === 7 &&
+        entry(0, 1).points === 5000, JSON.stringify(entry(0, 0)));
+    ok("the hall asks for initials", text(18, 8).startsWith("HALL OF FAME! INITIALS") &&
+        text(18, 31, 3) === "YOU" && text(19, 31, 3) === "_  " &&
+        text(23, 1).startsWith("TYPE AND RETURN, OR JOYSTICK AND FIRE"), line(18) + "|" + line(19));
     // Initials: letters wrap through the full stop, the mark moves and fire confirms on the last one.
     for (const [keys, initials, mark] of [["up", "ZOU", "_  "], ["up", ".OU", "_  "], ["up", "AOU", "_  "],
         ["down", ".OU", "_  "], ["down", "ZOU", "_  "], ["right", "ZOU", " _ "], ["down", "ZNU", " _ "],
         ["right", "ZNU", "  _"], ["right", "ZNU", "  _"], ["left", "ZNU", " _ "], ["fire", "ZNU", "  _"]]) {
         press(keys);
-        ok("initials after " + keys, text(20, 31, 3) === initials && text(21, 31, 3) === mark &&
-            peek(LABELS.entering) === 1, text(20, 31, 3) + "|" + text(21, 31, 3));
+        ok("initials after " + keys, text(18, 31, 3) === initials && text(19, 31, 3) === mark &&
+            peek(LABELS.entering) === 1, text(18, 31, 3) + "|" + text(19, 31, 3));
     }
     press("fire");
-    ok("fire on the last letter confirms", peek(LABELS.entering) === 0 && text(21, 31, 3) === "   " &&
-        get("state") === 2 && text(23, 6).startsWith("FIRE: PLAY    UP/DOWN: MENU"), text(21, 31, 3) + line(23));
-    ok("the entry is in the hall", stored(LABELS.hall + peek(LABELS.entryOffset), 3) === "ZNU");
+    ok("fire on the last letter confirms", peek(LABELS.entering) === 0 && text(19, 31, 3) === "   " &&
+        get("state") === 2 && line(23) === "FIRE: PLAY    UP/DOWN: MENU", text(19, 31, 3) + line(23));
+    ok("the entry is in the hall", entry(0, 0).name === "ZNU", entry(0, 0).name);
     // The same with keys. Only the lines above the joystick ones can be pulled here: O, Q and RUN/STOP.
     // The other keys are compared with the matrix of the C64, and take the place of Q for a moment.
     const matrix = [`<>......`, `.WA.ZSE.`, `.RD.CFTX`, `.YG.BHUV`, `.IJ.MKON`, `.PL..,..`, `........`, `......Q!`];
@@ -334,69 +345,80 @@ function checkResult() {
     for (const [code, initials, mark] of [[1, "ANU", " _ "], [2, "ABU", "  _"], [3, "ABC", "  _"],
         [CONST.deleteKey, "ABC", " _ "], [26, "AZC", "  _"], [CONST.stopCode, "AZC", "  _"]]) {
         hitKey(code);
-        ok("initials after key " + code, text(20, 31, 3) === initials && text(21, 31, 3) === mark &&
-            peek(LABELS.entering) === 1 && get("state") === 2, text(20, 31, 3) + "|" + text(21, 31, 3));
+        ok("initials after key " + code, text(18, 31, 3) === initials && text(19, 31, 3) === mark &&
+            peek(LABELS.entering) === 1 && get("state") === 2, text(18, 31, 3) + "|" + text(19, 31, 3));
     }
     hitKey(CONST.returnKey);
-    ok("RETURN confirms", peek(LABELS.entering) === 0 && get("state") === 2 &&
-        stored(LABELS.hall + peek(LABELS.entryOffset), 3) === "AZC" && line(23) === "FIRE: PLAY    UP/DOWN: MENU", line(23));
+    ok("RETURN confirms", peek(LABELS.entering) === 0 && get("state") === 2 && entry(0, 0).name === "AZC" &&
+        line(23) === "FIRE: PLAY    UP/DOWN: MENU", line(23));
     hitKey(1);
     ok("other keys do nothing then", get("state") === 2);
     poke(LABELS.lastInitials, [26, 14, 21]);
-    // Rematch against the newly opened rival.
+    // Another try against the same rival.
     joy2("fire");
     step(3);
-    ok("fire after the entry plays again", get("state") === 1 && get("rival") === 1 && get("mode") === 0,
-        [get("state"), get("rival")]);
+    ok("fire after the entry plays again from the start", get("state") === 1 && get("rival") === 0 &&
+        get("mode") === 0 && get("lives") === 3 && get("roundIndex") === 0 && !get("score") && !get("scoreHundreds"),
+        [get("state"), get("rival"), get("lives"), get("roundIndex")]);
     step(60);
     release();
-    finish(100, 300);
+    // As many points as the last entry stay out.
+    const lowest = entry(0, CONST.hallEntries - 1).points;
+    finish(lowest, 0);
     waitForResult();
-    ok("a defeat is announced", showsBigWord("DEFEAT", 8) && peek(LABELS.winner) === 1);
-    ok("a defeat earns the share of the strength and no stars", Math.abs(rated() - strength(1) / 2) <= 2 &&
-        text(13, 16, 4).trim() === String(rated()) && line(15) === "", line(13) + "|" + line(15));
-    ok("a poor rating stays out of the hall", !peek(LABELS.entering) && !line(20).includes("HALL"), line(20));
+    ok("a score that only equals the last entry stays out", !peek(LABELS.entering) && !line(18).includes("HALL"),
+        line(18));
     // A direction held into the title does not move the menu.
     joy2("down");
     step(3);
     ok("a direction returns to the title", onTitle() && panel() === 0, get("state"));
     step(60);
-    ok("the held direction does not move the menu", menu() === "0,1", menu());
+    ok("the held direction does not move the menu", menu() === "0,0", menu());
     release();
     step(2);
-    ok("the card shows the stars of the first rival", (press("left"), text(FACTS, 25, 3) === "***"), line(FACTS));
-    // The second entry is offered the last initials.
+    checkBest(0, "after a record");
     press("fire");
-    finish(999, 10);
+    finish(0, 0);
     waitForResult();
-    ok("the last initials are offered again", text(20, 31, 3) === "ZNU", text(20, 31, 3));
-    ok("every win leads on to the next rival", line(17).includes("STRONGER RIVAL") && get("rival") === 1 &&
-        peek(LABELS.lastRival) === 1, line(17));
-    press("fire");
-    press("fire");
-    press("fire");
+    ok("nothing is not a score", !peek(LABELS.entering), peek(LABELS.entering));
     press("up");
+    // Equal scores keep the older entry on top, and the last initials are offered again.
     press("fire");
-    finish(200, 200);
+    finish(12300, 10, 9);
     waitForResult();
-    ok("a draw is announced", showsBigWord("DRAW", 12) && peek(LABELS.winner) === 2 && line(15) === "", line(15));
-    for (let letter = 0; letter < 3 && peek(LABELS.entering); letter++) press("fire");
+    ok("the last initials are offered again", text(18, 31, 3) === "ZNU", text(18, 31, 3));
+    ok("an equal score comes below the older one", entry(0, 0).name === "AZC" && entry(0, 1).points === 12300 &&
+        entry(0, 1).round === 9, JSON.stringify([entry(0, 0), entry(0, 1)]));
+    enterInitials();
+    ok("the older entry keeps its initials", entry(0, 0).name === "AZC" && entry(0, 1).name === "ZNU",
+        [entry(0, 0).name, entry(0, 1).name]);
     press("up");
-    ok("back on the title", onTitle() && menu() === "0,1", menu());
+    ok("back on the title", onTitle() && menu() === "0,0", menu());
+    // A later rival is remembered for the next time.
+    chooseRival(3);
+    press("fire");
+    finish(0, 0);
+    waitForResult();
+    ok("the chosen rival is kept", peek(LABELS.lastRival) === 3 && get("rival") === 3,
+        [peek(LABELS.lastRival), get("rival")]);
+    press("up");
+    chooseRival(0);
 }
 
-function checkRating() {
-    chooseRival(0);
-    // Every point ahead counts twice, up to 800.
-    for (const [mine, theirs, ahead] of [[120, 100, 40], [500, 101, 798], [501, 101, 800], [999, 10, 800]]) {
-        press("fire");
-        finish(mine, theirs);
-        waitForResult();
-        ok("rating at " + mine + " to " + theirs, rated() === strength(0) + ahead, [rated(), strength(0) + ahead]);
-        for (let letter = 0; letter < 3 && peek(LABELS.entering); letter++) press("fire");
-        press("up");
-        chooseRival(0);
-    }
+// The hall page shows new entries.
+function checkHall() {
+    press("fire");
+    finish(99990, 0, 99);
+    waitForResult();
+    enterInitials();
+    press("up");
+    ok("the highest score heads the table", entry(0, 0).points === 99990 && entry(0, 0).round === 99,
+        JSON.stringify(entry(0, 0)));
+    moveTo(2);
+    press("fire");
+    checkHallPage();
+    press("fire");
+    moveTo(0);
 }
 
 // The picture's raster effect must not reach the text below it or any other screen.
@@ -455,6 +477,7 @@ function checkTwoPlayers() {
     ok("the second line starts two players", get("state") === 1 && get("mode") === 1 &&
         !get("computerControlled") && !get("computerControlled", 1));
     playable();
+    step(CONST.openingHeadStart);  // Player 1 chases first and has to wait.
     ok("both names are on the status row", text(0, 0, 8) === "PLAYER 1" && text(0, 32, 8) === "PLAYER 2", text(0));
 
     // Pause and quit with the stick held.
@@ -480,14 +503,16 @@ function checkTwoPlayers() {
     release();
     step(2);
 
-    const tallies = () => [text(15, 16, 2), text(15, 21, 2)].join("-");
+    const tallies = () => [text(14, 23, 2), text(14, 28, 2)].join("-");
+    const solo = JSON.stringify(table(0));
     press("fire");
-    finish(120, 80);
+    finish(300, 0, 10);
     waitForResult();
     ok("player 1 wins", showsBigWord("P1 WINS", 6) && peek(LABELS.winner) === 0);
-    ok("two people get a tally instead of a rating", text(13, 14, 11) === "MATCHES WON" && tallies() === "01-00" &&
-        !line(13).includes("RATING") && !line(20).includes("HALL") && text(9, 3, 8) === "PLAYER 2",
-        line(13) + "|" + tallies());
+    ok("two people get a tally and both scores", text(14, 10, 11) === "MATCHES WON" && tallies() === "01-00" &&
+        text(8, 8, 8) === "PLAYER 1" && text(10, 8, 8) === "PLAYER 2" && text(8, 27, 5).trim() === "300" &&
+        text(10, 27, 5).trim() === "0", line(14) + "|" + line(8) + "|" + line(10));
+    ok("a score of nothing and a small one do not ask", !peek(LABELS.entering), peek(LABELS.entering));
     press("fire");
     ok("fire rematches", get("state") === 1 && get("mode") === 1);
     finish(80, 120);
@@ -498,11 +523,38 @@ function checkTwoPlayers() {
     waitForResult();
     ok("a draw leaves the tally", showsBigWord("DRAW", 12) && tallies() === "01-01", tallies());
     press("fire");
-    finish(120, 80);
+    // Both people reach the table of two, the second above the first.
+    finish(20000, 25000, 10);
     waitForResult();
-    ok("the tally counts on", tallies() === "02-01", tallies());
+    ok("the winner is by points", showsBigWord("P2 WINS", 6) && tallies() === "01-02", tallies());
+    ok("player 1 is asked first", peek(LABELS.entering) === 1 && peek(LABELS.entryPlayer) === 0 &&
+        text(16, 16, 8) === "PLAYER 1", [peek(LABELS.entering), line(16)]);
+    press("up");
+    enterInitials();
+    ok("then player 2", peek(LABELS.entering) === 1 && peek(LABELS.entryPlayer) === 1, line(16));
+    ok("player 2 is named and offered the last initials", text(16, 16, 8) === "PLAYER 2" &&
+        text(18, 31, 3) === entry(1, 1).name, line(16) + "|" + line(18));
+    press("down");
+    enterInitials();
+    ok("both entries are kept with their initials", peek(LABELS.entering) === 0 && entry(1, 0).points === 25000 &&
+        entry(1, 1).points === 20000 && entry(1, 0).name !== entry(1, 1).name && entry(1, 0).round === 10,
+        JSON.stringify([entry(1, 0), entry(1, 1)]));
+    ok("the table of one player is untouched", JSON.stringify(table(0)) === solo);
+    press("fire");
+    // Only player 2 qualifies.
+    finish(0, 30000, 10);
+    waitForResult();
+    ok("player 2 alone is asked", peek(LABELS.entering) === 1 && peek(LABELS.entryPlayer) === 1 &&
+        text(16, 16, 8) === "PLAYER 2", [peek(LABELS.entryPlayer), line(16)]);
+    enterInitials();
+    ok("and no one after", !peek(LABELS.entering) && entry(1, 0).points === 30000);
     press("up");
     ok("a direction returns to the title", onTitle() && get("choice") === 1);
+    checkBest(1, "after a record of two");
+    moveTo(2);
+    press("fire");
+    checkHallPage();
+    press("fire");
     moveTo(0);
 }
 

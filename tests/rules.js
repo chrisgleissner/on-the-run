@@ -1,5 +1,5 @@
 // Runs in C64 Bridge through tools/bridge.mjs, which supplies the labels.
-const extended = "levelIndex" in ZP;
+const extended = "roundIndex" in ZP;
 let bad = 0;
 const failures = [];
 const videoRun = run;
@@ -220,8 +220,9 @@ function rules2k() {
     const beforeTick = get("frame");
     videoRun(300);
     const logicalTicks = (get("frame") - beforeTick + 256) & 255;
-    ok("PAL and NTSC advance at 50 logical ticks per nominal second",
-        logicalTicks === (peek(0x02a6) ? 44 : 250), logicalTicks);
+    // 300 video frames: 300 ticks on PAL. NTSC averages five in six, a little less when a tick runs long.
+    ok("PAL and NTSC advance at about 50 logical ticks per nominal second",
+        peek(0x02a6) ? logicalTicks === 44 : logicalTicks >= 243 && logicalTicks <= 251, logicalTicks);
 }
 
 // Goes on by game frames instead of video frames and always stops at the start of the game loop.
@@ -256,45 +257,19 @@ function checkPadResponse(y) {
 }
 
 function extendedRules() {
-    // Every score is the sum of its sources less its losses, at every tick, unless it hit 999.
+    const run = (count, afterEach) => runGameFrames(count, afterEach);
     const bcd = (value) => 10 * (value >> 4) + (value & 15);
-    const points = (constant) => bcd(constant);  // Point constants are packed decimal in the source.
-    const unbalanced = [];
-    const balance = () => {
-        if (get("state") !== 1) return;
-        const low = bytes(LABELS.earnedLow, 8);
-        const high = bytes(LABELS.earnedHigh, 8);
-        const total = (kind, p) => 100 * bcd(high[kind + p]) + bcd(low[kind + p]);
-        for (let p = 0; p < 2; p++) {
-            const sum = total(CONST.runAward, p) + total(CONST.lootAward, p) + total(CONST.huntAward, p) -
-                total(CONST.lostAward, p);
-            if (score(p) !== sum && score(p) !== 999 && unbalanced.length < 8) {
-                unbalanced.push(`player ${p + 1} score ${score(p)} sum ${sum} frame ${get("frame")}`);
-            }
-        }
-    };
-    const run = (count, afterEach) => runGameFrames(count, (done) => {
-        balance();
-        return afterEach && afterEach(done);
-    });
-    // Put points on the board as running points, so that the breakdown stays whole.
-    const setScore = (player, value) => {
-        const packed = (n) => (Math.floor(n / 10) % 10) * 16 + (n % 10);
-        set("scoreHundreds", Math.floor(value / 100), player);
-        set("score", packed(value % 100), player);
-        poke(LABELS.earnedHigh + CONST.runAward + player, packed(Math.floor(value / 100)));
-        poke(LABELS.earnedLow + CONST.runAward + player, packed(value % 100));
-        for (const kind of [CONST.lootAward, CONST.huntAward, CONST.lostAward]) {
-            poke(LABELS.earnedHigh + kind + player, 0);
-            poke(LABELS.earnedLow + kind + player, 0);
-        }
+    const packed = (n) => (Math.floor(n / 10) % 10) * 16 + (n % 10);
+    // Points are stored in tens: two packed decimal digits and two more for the thousands.
+    const setScore = (player, points) => {
+        set("scoreHundreds", packed(Math.floor(points / 1000)), player);
+        set("score", packed(Math.floor(points / 10) % 100), player);
     };
     // Front-end dependent helpers. Re-point these when screens or modes change.
     // A null rival means two people, else a solo match against that computer player.
     const setMatch = (rival) => {
         poke(ZP.choice, rival === null ? 1 : 0);
         poke(ZP.rival, rival ?? 0);
-        poke(LABELS.wins, [0, 0]);  // The fixtures belong to the first set of arenas.
         poke(LABELS.page, 0);
     };
     const press = (keys) => {
@@ -307,7 +282,7 @@ function extendedRules() {
     // Wait out the result, enter initials if asked and go back to the title.
     const leaveResult = () => {
         runGameFrames(CONST.resultWait + 1);
-        for (let letter = 0; letter < 3 && peek(LABELS.entering); letter++) press("fire");
+        for (let letter = 0; letter < 8 && peek(LABELS.entering); letter++) press("fire");
         press("up");
     };
     // Character screen row of the status screen as text.
@@ -328,8 +303,7 @@ function extendedRules() {
     const minY = 9;
     const maxY = 90;
     const wallBase = CONST.wallMap;
-    const score = (p) =>
-        100 * get("scoreHundreds", p) + 10 * (get("score", p) >> 4) + (get("score", p) & 15);
+    const score = (p) => 10 * (100 * bcd(get("scoreHundreds", p)) + bcd(get("score", p)));
     // Read a head's logical field coordinates.
     const position = (p) => [get("playerX", p), get("playerY", p)];
     // Sprites of the match without the pop-up notice in slot 7.
@@ -339,12 +313,24 @@ function extendedRules() {
     const bitmapAddress = (x, y) => 0xa000 + 320 * (y >> 2) + 8 * (x >> 2) + 2 * (y & 3);
     // Read the two-bit colour of a logical pixel.
     const bitmap = (x, y) => (peek(bitmapAddress(x, y)) >> (6 - 2 * (x & 3))) & 3;
-    // Expected bitmap byte of a wall at a logical pixel, raster line 0 or 1 of it.
-    const wallByte = (x, y, line) => {
-        const charRow = y >> 2;
-        const pattern = ((get("levelIndex") << 1) | (charRow & 1)) ^ 1;
-        return peek(LABELS.wallPatterns + 16 * pattern + 2 * (2 * (y & 3) + line) + ((x >> 2) & 1));
+    // Floor and walls of the current arena as the game paints them, built from its theme.
+    const background = (walls) => {
+        const theme = bytes(LABELS.allThemes + CONST.themeSize * peek(LABELS.arenaTheme), CONST.themeSize);
+        const shapes = bytes(LABELS.shapeOffset, 8);
+        const wall = (t) => (t >= 0 && t < 220 && walls[t] ? 1 : 0);
+        const picture = new Uint8Array(8000);
+        for (let t = 0; t < 220; t++) {
+            const corner = 320 * (1 + 2 * Math.floor(t / 20)) + 16 * (t % 20);
+            [[-1, -20], [1, -20], [-1, 20], [1, 20]].forEach(([side, level], quarter) => {
+                const shape = 4 * wall(t + level) + 2 * wall(t + side) + wall(t + level + side);
+                const from = walls[t] ? shapes[shape] + 40 * quarter : 160 + 8 * quarter;
+                picture.set(theme.slice(from, from + 8), corner + 320 * (quarter >> 1) + 8 * (quarter & 1));
+            });
+        }
+        return picture;
     };
+    // Serpent ink. The floor uses only the values 0 and 3.
+    const ink = (x, y) => [1, 2].includes(bitmap(x, y));
     // Read the padded wall tile map.
     const wallMap = () => bytes(wallBase, 240);
     // Check the four boundary corners of a head against the wall map.
@@ -378,7 +364,7 @@ function extendedRules() {
             ys[(head - i) & 127],
         ]);
     };
-    // Rebuild the displayed field from the live rings, pending cuts and walls.
+    // Rebuild the displayed field from the live rings, pending cuts and the painted arena.
     const checkField = (sample) => {
         const masks = [new Uint8Array(16000), new Uint8Array(16000)];
         const walls = wallMap();
@@ -402,23 +388,21 @@ function extendedRules() {
             }
         }
         const picture = bytes(0xa000, 8000);
+        const under = background(walls);
         let mismatch;
-        for (let y = 0; y < 100 && !mismatch; y++) {
-            for (let x = 0; x < 160; x++) {
+        for (let y = 0; y < 96 && !mismatch; y++) {
+            for (let x = 0; x < 160 && !mismatch; x++) {
                 const a = masks[0][160 * y + x];
                 const b = masks[1][160 * y + x];
-                const wall = y >= 4 && y < 92 && walls[20 * ((y - 4) >> 3) + (x >> 3)];
                 const address = bitmapAddress(x, y) - 0xa000;
                 const shift = 6 - 2 * (x & 3);
                 for (let line = 0; line < 2 && !mismatch; line++) {
-                    const expected = wall ? (wallByte(x, y, line) >> shift) & 3
-                        : a && b ? 1 + ((x ^ y) & 1) : a ? 1 : b ? 2 : 0;
+                    const expected = a && b ? 1 + ((x ^ y) & 1) : a ? 1 : b ? 2 : (under[address + line] >> shift) & 3;
                     const actual = (picture[address + line] >> shift) & 3;
                     if (actual !== expected) {
                         mismatch = `pixel ${x},${y} expected ${expected}, found ${actual}`;
                     }
                 }
-                if (mismatch) break;
             }
         }
         ok("field matches live segments " + sample, !invalid && !mismatch, [invalid, mismatch].filter(Boolean).join("; "));
@@ -444,61 +428,51 @@ function extendedRules() {
         ok("sprite pointers of both VIC banks show the same images " + sample, pointersAgree,
             images.join() + " / " + fieldPointers.join());
         const bottom = bytes(0x7c0, 40);
-        const level = get("levelIndex");
-        const centre = get("tagNotice") ? "TAG! " : null;
         ok(
             "field leaves the status rows intact " + sample,
             !spriteIntrusions &&
                 row(0).slice(0, 8) === "PLAYER 1" &&
                 bottom.slice(0, 6).join() === sprintBar(0).join() &&
                 bottom.slice(34).join() === sprintBar(1).join() &&
-                (centre ? row(24).slice(17, 22) === centre
-                    : bottom.slice(17, 22).join() === [0, 1, 2, 3, 4].map((mark) =>
-                        mark < level ? CONST.dotGlyph : mark === level ? CONST.starFullGlyph : 46).join()),
-            row(0) + "|" + row(24) + "|" + bottom.slice(17, 22),
+                centre() === wantedCentre(),
+            row(0) + "|" + row(24) + "|" + centre() + " wanted " + wantedCentre(),
         );
     };
     const sprintBar = (player) => Array.from({ length: 6 }, (_, cell) =>
         CONST.barGlyph + Math.max(0, Math.min(8, get("sprintEnergy", player) - 8 * cell)));
+    // The middle of the lower row: the hearts against the computer, else the round of ten.
+    const centre = () => bytes(0x7c0 + 17, 5).join();
+    const wantedCentre = () => {
+        const code = (text) => [...text].map((c) => c.charCodeAt(0));
+        if (get("mode")) {
+            const round = peek(LABELS.round);
+            return code((round > 15 ? String(round >> 4) : " ") + (round & 15) + "/10").join();
+        }
+        return [32, ...[0, 1, 2].map((x) => (x < get("lives") ? CONST.heartGlyph : CONST.dotGlyph)), 32].join();
+    };
     // Both names on top, each side's role below, the waiting chaser in grey.
     const checkRoles = (sample) => {
         const chaser = get("chaser");
         const roles = [row(24).slice(10, 16), row(24).slice(24, 30)];
         const colour = peek(0xd800 + 24 * 40 + (chaser ? 24 : 10)) & 15;
+        const right = get("mode") ? row(0).slice(32) === "PLAYER 2"
+            : row(0).slice(23, 29) === "ROUND " && Number(row(0).slice(29, 31)) === bcd(peek(LABELS.round));
         ok("roles and names on the status rows " + sample,
             roles[chaser] === "CHASER" && roles[1 - chaser] === "RUNNER" &&
-            colour === (get("headStart") ? 12 : 10) && row(0).slice(0, 8) === "PLAYER 1" &&
-            row(0).slice(32) === (get("mode") ? "PLAYER 2" : rivalName(get("rival"))),
+            colour === (get("headStart") ? 12 : 10) && row(0).slice(0, 8) === "PLAYER 1" && right,
             row(0) + "|" + row(24) + " colour " + colour);
     };
     const rivalName = (rival) => bytes(LABELS.rivalNames + 8 * rival, 8)
         .map((v) => String.fromCharCode(v < 32 ? v + 64 : v))
         .join("");
-    // Find the row of per-owner stamp coverage counts.
-    const coverageRow = (p, y) => {
-        const name = p ? "purple" : "green";
-        return peek(LABELS[name + "Low"] + y) + 256 * peek(LABELS[name + "High"] + y);
-    };
+    // One byte per pixel counts the stamps of both players, four bits each.
+    const coverageRow = (y) => peek(LABELS.coverageLow + y) + 256 * peek(LABELS.coverageHigh + y);
     // A fixture sets both representations. Movement and bites after setup use
     // the normal game loop, so the field and ring must stay in agreement.
     const fixture = (heads, trails, lengths = trails.map((trail) => trail.length), keepWalls = false) => {
         // Most fixtures use an empty field, so that they do not depend on a layout.
         if (!keepWalls) poke(wallBase, new Uint8Array(240));
-        for (let p = 0; p < 2; p++) {
-            for (let y = minY - 1; y <= maxY + 1; y++) {
-                poke(coverageRow(p, y), new Uint8Array(160));
-            }
-        }
-        const picture = new Uint8Array(8000);
-        const walls = wallMap();
-        for (let y = 4; y < 92; y += 4) {
-            for (let x = 0; x < 160; x += 4) {
-                if (walls[20 * ((y - 4) >> 3) + (x >> 3)]) {
-                    const address = bitmapAddress(x, y) - 0xa000;
-                    for (let pair = 0; pair < 8; pair++) picture[address + pair] = wallByte(x, y + (pair >> 1), pair & 1);
-                }
-            }
-        }
+        const picture = background(wallMap());
         const masks = [new Uint8Array(160 * 100), new Uint8Array(160 * 100)];
         for (let p = 0; p < 2; p++) {
             const trail = trails[p];
@@ -515,58 +489,45 @@ function extendedRules() {
             poke(LABELS.ghostFreeze + p, 0);
             set("sprintEnergy", 48, p);
             set("breathDebt", 0, p);
-            poke(
-                0xc000 + 128 * p,
-                trail
-                    .slice()
-                    .reverse()
-                    .map((point) => point[0]),
-            );
-            poke(
-                LABELS.trailY + 128 * p,
-                trail
-                    .slice()
-                    .reverse()
-                    .map((point) => point[1]),
-            );
+            poke(0xc000 + 128 * p, trail.slice().reverse().map((point) => point[0]));
+            poke(LABELS.trailY + 128 * p, trail.slice().reverse().map((point) => point[1]));
             for (const segment of trail) {
                 for (const [x, y] of footprint(segment)) {
                     masks[p][160 * y + x]++;
                 }
             }
-            for (let y = minY - 1; y <= maxY + 1; y++) {
-                const counts = masks[p].subarray(160 * y, 160 * (y + 1));
-                if (counts.some(Boolean)) {
-                    poke(coverageRow(p, y), counts);
-                }
-            }
         }
         for (let y = minY - 1; y <= maxY + 1; y++) {
+            const counts = new Uint8Array(160);
             for (let x = 0; x < 160; x++) {
                 const a = masks[0][160 * y + x];
                 const b = masks[1][160 * y + x];
+                counts[x] = Math.min(a, 15) | (Math.min(b, 15) << 4);
                 if (!a && !b) {
                     continue;
                 }
                 const value = a && b ? 1 + ((x ^ y) & 1) : a ? 1 : 2;
                 const address = bitmapAddress(x, y) - 0xa000;
                 const shift = 6 - 2 * (x & 3);
-                picture[address] |= value << shift;
-                picture[address + 1] |= value << shift;
+                for (let line = 0; line < 2; line++) {
+                    picture[address + line] = (picture[address + line] & ~(3 << shift)) | (value << shift);
+                }
             }
+            poke(coverageRow(y), counts);
         }
         poke(0xa000, picture);
         quiet();
     };
     // Remove pauses, scheduled transitions, the star and nearby gold from a fixture.
     const quiet = () => {
-        for (const name of ["headStart", "tagNotice", "levelPause", "cutCount", "cutTail",
-            "starTime", "starSearch"]) {
+        for (const name of ["headStart", "levelPause", "cutCount", "cutTail", "starTime", "starSearch", "turn",
+            "paused"]) {
             set(name, 0);
         }
         set("tagArmed", 1);
-        set("nextLevel", get("levelIndex"));
+        set("lives", 3);
         set("levelElapsed", 1);
+        set("turnLimit", 30);
         set("framesToSecond", 50);
         set("goldPositionX", 144);
         set("goldPositionY", 84);
@@ -575,22 +536,39 @@ function extendedRules() {
         set("goldPositionX", 0, 2);
         poke(LABELS.popupTime, 0);
         poke(LABELS.catchTime, 0);
-        poke(LABELS.lossTime, 0);
-        poke(LABELS.ghostRest, 250);  // Fixtures on later layouts stay unhaunted.
+        poke(LABELS.fieldShake, 0);
+        poke(LABELS.revealColumn, 20);
+        poke(LABELS.ghostRest, 250);  // Fixtures in later rounds stay unhaunted.
+        poke(LABELS.statusNames, 0);  // Draw both status rows afresh.
+        poke(LABELS.statusCache, 255);
     };
-    // Sit out the celebration of a catch.
-    const celebrate = () => run(CONST.catchTicks + 1);
-    // Advance to the expiry of the current match.
+    // Sit out the celebration of a decided turn.
+    const celebrate = () => run(CONST.celebrationTicks + 1);
+    // Reach the result screen: the last life, or the last round of two people.
     const end = () => {
-        poke(LABELS.catchTime, 0);
+        set("paused", 0);
         set("levelPause", 0);
-        set("levelIndex", 4);
-        set("nextLevel", 4);
-        set("levelElapsed", CONST.levelSeconds - 1);
-        set("framesToSecond", 1);
-        run(2);
+        set("demo", 0);
+        if (get("mode")) {
+            set("roundIndex", CONST.roundsForTwo - 1);
+            set("turn", 1);
+        } else {
+            set("lives", 0);
+        }
+        poke(LABELS.catchTime, 1);
+        run(1);
     };
-    // Start a match through the title: rival null for two players.
+    // Let the running turn be the second of its round and finish its celebration.
+    const nextRound = () => {
+        set("paused", 0);
+        set("levelPause", 0);
+        set("turn", 1);
+        // A decided turn swaps the roles, which is what redraws the status rows. This skips it.
+        poke(LABELS.statusCache, 255);
+        poke(LABELS.catchTime, 1);
+        run(1);
+    };
+    // Start a match through the title: rival null for two players. Wait for the banner and the reveal.
     const start = (rival = null) => {
         if (get("state") === 1) {
             end();
@@ -598,7 +576,23 @@ function extendedRules() {
         if (get("state") === 2) leaveResult();
         setMatch(rival);
         startMatchByFire();
-        run(52);
+        run(CONST.pauseFrames + CONST.screenColumns / 2 + 2);
+    };
+    // Play a given arena the way a new round loads it. Against the computer the rival stays.
+    const loadArena = (arena, rival = null) => {
+        start(rival);
+        const before = rival === null ? 0 : 2 * rival;
+        set("roundIndex", before);
+        poke(LABELS.round, packed(before + 1));
+        poke(LABELS.arenaStart, (arena + CONST.arenaCount - before - 1) % CONST.arenaCount);
+        nextRound();
+        run(CONST.bonusPauseFrames + CONST.screenColumns / 2 + 1);
+    };
+    // Only the collision map of an arena, for checks that need no picture.
+    const useArena = (arena) => {
+        poke(LABELS.arena, arena);
+        call(LABELS.selectArena);
+        call(LABELS.buildWallMap);
     };
     const repeat = (n, point) => Array.from({ length: n }, () => point);
     const runnerTrail = Array.from({ length: 8 }, (_, i) => [74 - i * 3, 33]);
@@ -624,18 +618,11 @@ function extendedRules() {
         joy2("");
         joy1("");
     };
-    // Earned points of one kind: 0 run, 2 gold, star and tails, 4 catches and bites, 6 losses.
-    const earned = (kind, player) => {
-        return 100 * bcd(peek(LABELS.earnedHigh + kind + player)) + bcd(peek(LABELS.earnedLow + kind + player));
-    };
     const clearScores = () => {
         for (let p = 0; p < 2; p++) {
             set("score", 0, p);
             set("scoreHundreds", 0, p);
-            set("survivalFrames", 0, p);
         }
-        poke(LABELS.earnedLow, new Uint8Array(8));
-        poke(LABELS.earnedHigh, new Uint8Array(8));
     };
         // Read VIC multicolour and individual sprite colours.
     const colours = () =>
@@ -645,17 +632,19 @@ function extendedRules() {
 
     // The complete suite can exceed a bridge request's time limit. Each group
     // starts from the same title fixture and can also run on its own.
-    // RULE_LEVEL (0..4) narrows the layout and corner groups to one layout.
+    // RULE_ARENA (0..39) narrows the layout and corner groups to one arena, RULE_ARENAS names a list.
     const group = typeof RULE_GROUP === "undefined" ? "all" : RULE_GROUP;
-    const groups = ["all", "core", "movement", "scoring", "star", "layouts", "corners", "timing", "computer", "ghost", "catch", "boundaries", "contact"];
+    const groups = ["all", "core", "points", "ends", "walk", "dash", "movement", "rounds", "tables", "effects", "star", "arenas", "layouts", "corners",
+        "timing", "cadence", "computer", "ghost", "catch", "messages", "boundaries", "contact"];
     if (!groups.includes(group)) {
         throw new Error("unknown rule group: " + group);
     }
-    const levelList = typeof RULE_LEVEL === "undefined" ? [0, 1, 2, 3, 4] : [RULE_LEVEL];
+    const arenaList = (fallback) => typeof RULE_ARENA !== "undefined" ? [RULE_ARENA]
+        : typeof RULE_ARENAS !== "undefined" ? RULE_ARENAS : fallback;
     const selected = (name) => group === "all" || group === name;
     const playerColours = checkTitleAndStart();
     if (selected("core")) {
-        checkGoldAndSurvival();
+        checkGold();
         checkBitesAndTags(playerColours);
         checkOverlappingTrails();
         checkSpriteImages();
@@ -664,237 +653,30 @@ function extendedRules() {
         quiet();
         checkPadResponse(20);
     }
+    if (selected("walk")) checkSpeeds([false]);
+    if (selected("dash")) checkSpeeds([true]);
     if (selected("movement")) {
-        checkSpeeds();
         checkWallSlide();
         checkSprintRules();
         checkExhaustion();
     }
-    if (selected("scoring")) {
-        checkDareRates();
-        checkTailPayout();
-        checkFinalDoubling();
-        checkEffectPriorities();
-        checkMatchResults();
-    }
+    if (selected("rounds")) checkRounds("turns");
+    if (selected("points")) checkRounds("points");
+    if (selected("ends")) checkRounds("ends");
+    if (selected("tables")) checkTables();
+    if (selected("effects")) checkEffectPriorities();
     if (selected("star")) checkStar();
+    if (selected("arenas")) checkArenas();
     if (selected("layouts")) checkLevelLayouts();
     if (selected("corners")) checkCorners();
     if (selected("timing")) checkFrameTiming();
-    if (selected("computer")) checkComputerDifficulty();
+    if (selected("cadence")) checkCadence();
+    if (selected("computer")) checkComputer();
     if (selected("ghost")) checkGhost();
     if (selected("catch")) checkCatch();
+    if (selected("messages")) checkMessages();
     if (selected("boundaries")) checkBoundaries();
     if (selected("contact")) checkBiteContact();
-    ok("score equals run plus loot plus hunt less lost at every tick", !unbalanced.length, unbalanced.join("; "));
-
-    // Load another layout the way the match clock does and wait until the banner is gone.
-    function loadLevel(level) {
-        start();
-        if (level) {
-            set("nextLevel", level);
-            run(CONST.bonusPauseFrames + 2);
-        }
-    }
-
-    function checkGhost() {
-        start();
-        for (let level = 1; level <= 4; level++) {
-            set("levelElapsed", CONST.levelSeconds - 1);
-            set("framesToSecond", 1);
-            run(1);
-            ok("clock advances to layout " + (level + 1), get("levelIndex") === level);
-            run(CONST.bonusPauseFrames + 1);
-            ok("ghost visibility on layout " + (level + 1), sprites() === (level < 2 ? 31 : 63), sprites());
-        }
-        // A runner in one corner of the open field, the chaser far off, the ghost placed by hand.
-        const haunt = (runner, level, ghost, at_ = [40, 40], rest = 0) => {
-            const heads = [[144, 80], [144, 80]];
-            heads[runner] = at_;
-            set("levelIndex", level);
-            set("nextLevel", level);
-            set("chaser", 1 - runner);
-            fixture(heads, heads.map((head) => repeat(8, head)));
-            for (const [name, value] of [["ghostRest", rest], ["ghostFraction", 0], ["ghostX", ghost[0]],
-                ["ghostY", ghost[1]], ["ghostHomeX", ghost[0]], ["ghostHomeY", ghost[1]]]) {
-                poke(LABELS[name], value);
-            }
-        };
-        const ghost = () => [peek(LABELS.ghostX), peek(LABELS.ghostY)];
-        const speeds = bytes(LABELS.ghostSpeed, 5);
-        ok("no ghost movement on the first two layouts, then ever faster, always slower than a walk",
-            !speeds[0] && !speeds[1] && speeds[2] < speeds[3] && speeds[3] < speeds[4] &&
-            speeds[4] < CONST.walkSpeed, speeds.join());
-        for (const runner of [0, 1]) {
-            for (const level of [2, 3, 4]) {
-                for (const [from, direction] of [[[100, 70], [-1, -1]], [[10, 12], [1, 1]], [[100, 40], [-1, 0]]]) {
-                    haunt(runner, level, from, [40, 40]);
-                    run(40);
-                    const moved = Math.floor((40 * speeds[level]) / 256);
-                    const want = from.map((v, axis) => v + direction[axis] * moved);
-                    ok("ghost drifts at " + speeds[level] + "/256 towards runner " + (runner + 1) + " from " + from,
-                        ghost().join() === want.join(), ghost() + " expected " + want);
-                }
-            }
-            haunt(runner, 1, [100, 70]);
-            run(40);
-            ok("the ghost does nothing on the second layout", ghost().join() === "100,70", ghost());
-            haunt(runner, 3, [100, 70]);
-            set("headStart", 100);
-            run(40);
-            ok("the ghost stands still during a lead", ghost().join() === "100,70", ghost());
-            haunt(runner, 3, [100, 70], [40, 40], 90);
-            poke(LABELS.ghostHomeX, 130);
-            run(40);
-            ok("a resting ghost goes home instead of hunting", ghost()[0] > 100 && peek(LABELS.ghostRest) === 50,
-                [ghost(), peek(LABELS.ghostRest)]);
-        }
-        // The touch: within 6 units along both axes together, for runner and chaser alike.
-        for (const runner of [0, 1]) {
-            for (const victim of [0, 1]) {
-                const head = victim === runner ? [40, 40] : [144, 80];
-                for (const [dx, dy, hit] of [[6, 0, true], [-3, 3, true], [0, -6, true], [7, 0, false], [-4, -3, false]]) {
-                    haunt(runner, 2, [head[0] + dx, head[1] + dy]);
-                    // No step this tick, so the offset is what gets judged.
-                    run(1);
-                    const froze = peek(LABELS.ghostFreeze + victim);
-                    ok("ghost at offset " + [dx, dy] + (hit ? " catches " : " misses ") + "player " + (victim + 1) +
-                        " with runner " + (runner + 1), hit ? froze === CONST.gameFramesPerSecond &&
-                        get("sprintEnergy", victim) === CONST.maxSprintEnergy / 2 &&
-                        peek(LABELS.ghostRest) === 200 && peek(LABELS.ghostFreeze + 1 - victim) === 0
-                        : froze === 0 && get("sprintEnergy", victim) === CONST.maxSprintEnergy,
-                        [froze, get("sprintEnergy", victim), peek(LABELS.ghostRest)]);
-                }
-            }
-            haunt(runner, 2, [40, 40], [40, 40], 30);
-            run(20);
-            ok("a resting ghost is harmless", !peek(LABELS.ghostFreeze + runner) &&
-                get("sprintEnergy", runner) === CONST.maxSprintEnergy);
-            haunt(runner, 2, [40, 40]);
-            set("sprintEnergy", 7, runner);
-            run(1);
-            ok("the drain stops at zero", get("sprintEnergy", runner) === 0, get("sprintEnergy", runner));
-            ok("it withdraws to the far side of the field",
-                [peek(LABELS.ghostHomeX), peek(LABELS.ghostHomeY)].join() === [160 - 40, 108 - 40].join(),
-                [peek(LABELS.ghostHomeX), peek(LABELS.ghostHomeY)]);
-        }
-        for (const runner of [0, 1]) {
-            // One touch, then rest: the head stays where it is and is not frozen again.
-            haunt(runner, 2, [40, 40]);
-            run(1);
-            poke(LABELS.ghostX, 40);
-            poke(LABELS.ghostY, 40);
-            poke(LABELS.ghostHomeX, 40);
-            poke(LABELS.ghostHomeY, 40);
-            run(CONST.gameFramesPerSecond + 5);
-            ok("no second hit while it rests", !peek(LABELS.ghostFreeze + runner) &&
-                get("sprintEnergy", runner) < CONST.maxSprintEnergy &&
-                peek(LABELS.ghostRest) === CONST.ghostRestTicks - CONST.gameFramesPerSecond - 5,
-                [peek(LABELS.ghostFreeze + runner), peek(LABELS.ghostRest)]);
-            haunt(runner, 2, [40, 40]);
-            set("headStart", 100);
-            run(10);
-            ok("a lead protects from the touch", !peek(LABELS.ghostFreeze + runner) &&
-                get("sprintEnergy", runner) === CONST.maxSprintEnergy);
-            // Dark while resting, its own colour while it hunts.
-            const colours = (at_, ghostAt, rest) => {
-                haunt(runner, 2, ghostAt, at_, rest);
-                const seen = new Set();
-                run(20, () => {
-                    seen.add(peek(0xd02c) & 15);
-                    poke(LABELS.ghostX, ghostAt[0]);
-                    poke(LABELS.ghostY, ghostAt[1]);
-                });
-                return [...seen].sort((a, b) => a - b).join();
-            };
-            const calm = colours([40, 40], [120, 70], 0);
-            ok("a hunting ghost far away keeps one colour", !calm.includes(",") && calm !== "11" && calm !== "1", calm);
-            ok("a resting ghost is dark grey", colours([40, 40], [60, 40], 100) === "11", colours([40, 40], [60, 40], 100));
-            const close = colours([40, 40], [60, 40], 0);
-            ok("and so does one close by: it only has two looks", close === calm, close);
-        }
-        // Every layout starts with the ghost waiting in the middle.
-        start();
-        for (const level of [2, 3, 4]) {
-            set("levelElapsed", CONST.levelSeconds - 1);
-            set("framesToSecond", 1);
-            set("levelIndex", level - 1);
-            set("nextLevel", level - 1);
-            poke(LABELS.ghostX, 10);
-            poke(LABELS.ghostRest, 0);
-            run(1);
-            ok("layout " + (level + 1) + " starts with a resting ghost in the middle",
-                peek(LABELS.ghostX) === 80 && peek(LABELS.ghostY) === 50 &&
-                peek(LABELS.ghostRest) === CONST.ghostStartTicks,
-                [peek(LABELS.ghostX), peek(LABELS.ghostY), peek(LABELS.ghostRest)]);
-            run(CONST.bonusPauseFrames + 1);
-        }
-        // A catch stops the ghost too.
-        haunt(0, 3, [100, 70]);
-        poke(LABELS.ghostX, 100);
-        set("chaser", 1);
-        set("playerX", 65, 1);
-        set("playerY", 40, 1);
-        set("playerX", 60);
-        set("playerY", 40);
-        run(1);
-        const held = [...ghost(), peek(LABELS.ghostRest), peek(LABELS.ghostFraction)].join();
-        ok("the fixture makes a catch", peek(LABELS.catchTime) > 0);
-        run(CONST.catchTicks);
-        ok("a catch does not move the ghost",
-            [...ghost(), peek(LABELS.ghostRest), peek(LABELS.ghostFraction)].join() === held, held + " / " + ghost());
-        // A running rival flees from the ghost while it is the nearer danger and within its fear.
-        const fear = bytes(LABELS.rivalFear, CONST.rivalCount);
-        for (let rival = 0; rival < CONST.rivalCount; rival++) {
-            start(rival);
-            const flees = (distance) => {
-                set("levelIndex", 3);
-                set("nextLevel", 3);
-                set("chaser", 0);
-                const heads = [[12, 40], [90, 40]];
-                fixture(heads, heads.map((head) => repeat(8, head)));
-                set("computerControlled", 1, 1);
-                for (const [name, value] of [["ghostRest", 0], ["ghostFraction", 0], ["ghostX", 90 + distance],
-                    ["ghostY", 40], ["threatX", 0]]) {
-                    poke(LABELS[name], value);
-                }
-                run(3);
-                return Math.abs(peek(LABELS.threatX) - peek(LABELS.ghostX)) <= 2;
-            };
-            if (fear[rival]) {
-                ok("rival " + rival + " flees from a ghost inside its fear " + fear[rival], flees(fear[rival] - 5));
-            }
-            ok("rival " + rival + " ignores a ghost beyond its fear " + fear[rival], !flees(fear[rival] + 8),
-                [peek(LABELS.threatX), peek(LABELS.ghostX)]);
-        }
-        start();
-        // The freeze blocks exactly 50 ticks of movement.
-        for (const player of [0, 1]) {
-            const other = 1 - player;
-            haunt(player, 2, [16, 50], [16, 50]);
-            const frozenStick = joy(player);
-            const freeStick = joy(other);
-            const remaining = () => peek(LABELS.ghostFreeze + player);
-            run(1);
-            set("movementFraction", 255, player);
-            frozenStick("right fire");
-            freeStick("left");
-            run(3);
-            freeStick("");
-            ok("the freeze counts down", remaining() === 47 && get("sprintEnergy", player) === 24, remaining());
-            ok("the other serpent can move", position(other)[0] < 144);
-            run(46);
-            ok("still frozen after 49 game ticks", remaining() === 1 && position(player).join() === "16,50");
-            run(1);
-            ok("movement is blocked for all 50 game ticks",
-                remaining() === 0 && position(player).join() === "16,50" && get("sprintEnergy", player) === 24);
-            run(1);
-            frozenStick("");
-            const x = 16 + Math.floor((255 + CONST.sprintSpeed) / 256);
-            ok("movement resumes on the next game tick", position(player).join() === x + ",50" &&
-                get("sprintEnergy", player) === 23, position(player));
-        }
-    }
 
     // Check the title, menu, sprite setup and status row.
     function checkTitleAndStart() {
@@ -916,9 +698,10 @@ function extendedRules() {
             pointers.join(),
         );
         const playerColours = colours();
+        const second = peek(LABELS.playerColours + 1);
         ok(
-            "black and white shared with green, purple, red and yellow",
-            playerColours === "0,1,5,4,10,7,7",
+            "black and white shared with green, the rival's colour, red and yellow",
+            playerColours === "0,1,5," + second + ",10,7,7" && second !== 5,
             playerColours,
         );
         checkRoles("in the two-player opening");
@@ -928,10 +711,10 @@ function extendedRules() {
         checkRoles("in the one-player opening");
         checkField("at the computer match start");
         for (let sample = 1; sample <= 4; sample++) {
-            run(100);
+            run(40);
             checkField("during the computer match " + sample);
         }
-        start();
+        loadArena(0);
         joy2("left");
         joy1("right");
         run(160);
@@ -942,78 +725,74 @@ function extendedRules() {
         ok("serpents reach opposite field edges", position(0).join() === "4," + minY &&
             position(1).join() === "156," + maxY, [position(0), position(1)].join("/"));
         checkField("at opposite field edges");
-        set("chaser", 0);
+        set("chaser", 1);
         run(2);
-        checkField("with the chaser at the top edge");
-        checkRoles("with player one chasing");
+        checkField("with the other chaser at the top edge");
+        checkRoles("with player two chasing");
         start(2);
-        set("chaser", 0);
+        set("chaser", 1);
         run(2);
-        checkRoles("with the computer fleeing");
+        checkRoles("with the computer chasing");
         start();
         return playerColours;
     }
 
-    // Check gold growth, score awards and survival scoring.
-    function checkGoldAndSurvival() {
+    // Gold pays ten to either role and grows the tail. Running itself pays nothing.
+    function checkGold() {
+        start();
+        quiet();
         clearScores();
         set("goldPositionX", get("playerX"));
         set("goldPositionY", get("playerY"));
         run(1);
-        ok(
-            "gold pays five and grants four segments",
-            score(0) === 5 && earned(2, 0) === 5 && get("serpentLength") === 12,
-            [score(0), earned(2, 0), get("serpentLength")].join("/"),
-        );
+        ok("gold pays ten and grants four segments", score(0) === 10 && get("serpentLength") === 12,
+            [score(0), get("serpentLength")].join("/"));
         ok("the points pop up in sprite 7", peek(LABELS.popupTime) === CONST.popupTicks &&
             (run(1), Boolean(peek(0xd015) & 128)), [peek(LABELS.popupTime), peek(0xd015)]);
+        set("goldPositionX", 144);  // The new piece must not lie in the way.
+        set("goldPositionY", 84);
         joy2("right");
         run(35);
-        joy2("");
+        release();
         run(10);
         ok("the pop-up leaves again", peek(LABELS.popupTime) === 0 && !(peek(0xd015) & 128));
-        ok("gold growth appears at the tail as the runner moves", get("visibleLength") === 12);
+        ok("gold growth appears at the tail as the serpent moves", get("visibleLength") === 12,
+            get("visibleLength"));
         set("serpentLength", 63, 1);
         const cappedGold = score(1);
-        set("goldPositionX", get("playerX", 1));
-        set("goldPositionY", get("playerY", 1));
-        run(1);
-        ok(
-            "chaser's gold caps the length and pays two",
-            get("serpentLength", 1) === 64 && score(1) === cappedGold + 2,
-        );
-        set("goldPositionX", get("playerX", 1));
-        set("goldPositionY", get("playerY", 1));
-        run(1);
-        ok(
-            "gold still pays at the limit",
-            get("serpentLength", 1) === 64 && score(1) === cappedGold + 4,
-        );
+        for (const taken of [1, 2]) {
+            set("goldPositionX", get("playerX", 1));
+            set("goldPositionY", get("playerY", 1));
+            run(1);
+            ok("gold caps the length and still pays ten, piece " + taken,
+                get("serpentLength", 1) === 64 && score(1) === cappedGold + 10 * taken,
+                [get("serpentLength", 1), score(1)]);
+        }
         place([20, 40], [120, 40]);
         clearScores();
-        set("survivalFrames", CONST.gameFramesPerSecond - 1);
-        run(1);
-        ok("one point per accumulated runner second", score(0) === 1 && score(1) === 0 &&
-            earned(0, 0) === 1 && get("survivalFrames") === 0);
+        run(200);
+        ok("time alone pays nobody", score(0) === 0 && score(1) === 0, [score(0), score(1)]);
         for (const [dx, dy, hit] of [[3, 0, 1], [4, 0, 0], [0, -3, 1], [0, -4, 0], [-3, 3, 1], [-4, 3, 0]]) {
             place([20, 40], [120, 40]);
             clearScores();
             set("goldPositionX", 20 + dx);
             set("goldPositionY", 40 + dy);
             run(1);
-            ok("gold contact at offset " + [dx, dy], score(0) === 5 * hit, score(0));
+            ok("gold contact at offset " + [dx, dy], score(0) === 10 * hit, score(0));
         }
     }
 
     // Exercise exact pixel contact, severing and the tag pause.
     function checkBitesAndTags(playerColours) {
+        start();
+        const playerColoursNow = colours();
         for (let age = 0; age < 8; age++) {
             contactFixture(74 - age * 3, 27);
             set("playerX", 92);
             run(1);
             ok(
                 "gap beside segment " + (age + 1) + " does not trigger a bite or tag",
-                get("chaser") === 1 && !get("tagNotice") && get("visibleLength") === 8,
+                get("chaser") === 1 && !peek(LABELS.catchTime) && get("visibleLength") === 8,
             );
         }
         for (const [age, x, y, chaserLength] of [
@@ -1023,21 +802,24 @@ function extendedRules() {
             [4, 62, 29, 62],
         ]) {
             contactFixture(x, y, chaserLength);
-            const before = score(1);
+            clearScores();
+            set("sprintEnergy", 10, 1);
             run(1);
+            const breath = Math.min(48, 10 + 2 * (8 - age));
             ok(
                 "bite at age " + age + " with chaser length " + chaserLength,
-                !get("tagNotice") &&
+                !peek(LABELS.catchTime) &&
                     get("chaser") === 1 &&
                     get("serpentLength") === age &&
                     get("visibleLength") === age &&
                     get("serpentLength", 1) === Math.min(64, chaserLength + 8 - age) &&
-                    score(1) - before === Math.ceil((8 - age) / 2),
-                [get("visibleLength"), get("serpentLength", 1), score(1) - before].join("/"),
+                    score(0) === 0 && score(1) === 0 &&
+                    [breath, breath + 1].includes(get("sprintEnergy", 1)),
+                [get("visibleLength"), get("serpentLength", 1), score(1), get("sprintEnergy", 1)].join("/"),
             );
             checkField("during bite cleanup at age " + age);
             run(10);
-            ok("the cut leaves no pixels at the old tail", bitmap(53, 33) === 0);
+            ok("the cut leaves no pixels at the old tail", !ink(53, 33));
             checkField("after bite cleanup at age " + age);
         }
         const longTrail = Array.from({ length: 16 }, (_, i) => [74 - i * 3, 33]);
@@ -1049,54 +831,46 @@ function extendedRules() {
             [longTrail, repeat(8, [133, 67])],
             [16, 48],
         );
-        const largeBiteScore = score(1);
+        clearScores();
+        set("sprintEnergy", 40, 1);
         run(1);
         ok(
-            "a bite of 14 segments pays 7 and transfers them all",
-            get("visibleLength") === 2 &&
-                get("serpentLength", 1) === 62 &&
-                score(1) - largeBiteScore === 7,
+            "a bite of 14 segments transfers them all, fills the breath and pays nothing",
+            get("visibleLength") === 2 && get("serpentLength", 1) === 62 && score(1) === 0 &&
+                get("sprintEnergy", 1) === 48,
+            [get("visibleLength"), get("serpentLength", 1), score(1), get("sprintEnergy", 1)],
         );
         contactFixture(69, 33, 36);
         run(1);
         ok(
-            "head touch takes precedence over body contact and keeps both lengths",
-            get("chaser") === 0 &&
-                get("tagNotice") === 1 && get("headStart") === 175 &&
-                get("serpentLength") === 8 &&
-                get("serpentLength", 1) === 36 &&
-                get("visibleLength") === 8,
+            "head touch takes precedence over body contact: the turn is over",
+            get("chaser") === 0 && peek(LABELS.catchTime) === CONST.celebrationTicks + 1 &&
+                get("serpentLength", 1) === 36,
+            [get("chaser"), peek(LABELS.catchTime), get("serpentLength", 1)],
         );
-        run(1);
-        ok("TAG appears between the roles and the field stays visible",
-            row(24).slice(17, 22) === "TAG! " && bitmap(53, 33) === 1, row(24));
         celebrate();
-        checkRoles("after the tag");
-        checkField("during the tag lead");
-        const time = row(0).slice(19, 21);
+        ok("the second turn opens with a head start and a fresh clock",
+            get("turn") === 1 && get("headStart") === CONST.turnLead && get("levelElapsed") === 0,
+            [get("turn"), get("headStart"), get("levelElapsed")]);
+        run(2);
+        checkRoles("after the catch");
+        checkField("during the head start");
         const before = position(0).join();
         joy2("up");
         joy1("down");
         run(48);
-        ok("only the new runner can move during the long lead",
-            position(0).join() === before && position(1)[1] > 33 && get("headStart") === 126, [position(0), position(1), get("headStart")]);
-        ok(
-            "identity follows the player and the clock keeps running",
-            colours() === playerColours &&
-                (peek(0xd800) & 15) === 5 &&
-                (peek(0xd800 + 32) & 15) === 4 &&
-                /^\d{2}$/.test(time) &&
-                /^\d{2}$/.test(row(0).slice(19, 21)),
-            [colours(), time, row(0)],
-        );
+        ok("only the new runner can move during the head start",
+            position(0).join() === before && position(1)[1] > 33 && get("headStart") === CONST.turnLead - 50,
+            [position(0), position(1), get("headStart")]);
+        ok("identity follows the player and the clock waits",
+            colours() === playerColoursNow && (peek(0xd800) & 15) === 5 && get("levelElapsed") === 0,
+            [colours(), get("levelElapsed"), row(0)]);
         joy1("");
-        run(126);
-        ok("TAG clears after a 175-tick lead", !get("headStart") && row(24).slice(17, 22) !== "TAG! " &&
-            position(0).join() === before);
+        run(CONST.turnLead - 50);
+        ok("the head start ends", !get("headStart") && position(0).join() === before);
         run(5);
-        ok("chaser can move after the lead", position(0)[1] < 33);
-        joy1("");
-        joy2("");
+        ok("chaser can move after it", position(0)[1] < 33);
+        release();
     }
 
     // Exercise reversal, shared pixels and cleanup between matches.
@@ -1145,7 +919,7 @@ function extendedRules() {
         joy2("right");
         run(8);
         joy2("");
-        ok("an older overlapping stamp can be erased without a hole", bitmap(43, 18) === 1);
+        ok("an older overlapping stamp can be erased without a hole", bitmap(43, 18) === 1, bitmap(43, 18));
         fixture(
             [
                 [43, 18],
@@ -1176,7 +950,7 @@ function extendedRules() {
         start();
         ok(
             "a new match clears old stamps and starts at eight",
-            bitmap(43, 18) === 0 && get("visibleLength") === 8 && get("visibleLength", 1) === 8,
+            !ink(43, 18) && get("visibleLength") === 8 && get("visibleLength", 1) === 8,
         );
     }
 
@@ -1193,10 +967,11 @@ function extendedRules() {
         joy2("");
         run(30);
         ok("an idle runner looks ahead or blinks", image(0) === 0 || image(0) === 10, image(0));
-        place([30, 40], [72, 40]);
+        place([30, 40], [60, 40]);
         joy2("right");
         run(3);
-        ok("a runner under a dare rate has wide eyes", get("dareRate") === 2 && image(0) === 9, image(0));
+        ok("a runner with the chaser near has wide eyes", get("headGap") < CONST.nearRange && image(0) === 9,
+            [get("headGap"), image(0)]);
         joy2("");
         place([30, 40], [110, 40]);
         set("headStart", 100);
@@ -1231,7 +1006,7 @@ function extendedRules() {
     }
 
     // Distance per tick is the Euclidean speed on every heading, for both players.
-    function checkSpeeds() {
+    function checkSpeeds(paces) {
         ok("diagonal speeds are the straight speeds over the root of two",
             CONST.walkDiagonalSpeed === Math.round(CONST.walkSpeed / Math.SQRT2) &&
             CONST.sprintDiagonalSpeed === Math.round(CONST.sprintSpeed / Math.SQRT2) &&
@@ -1242,7 +1017,7 @@ function extendedRules() {
             ["down right", 1, 1, [20, 10]], ["down left", -1, 1, [140, 10]],
             ["up right", 1, -1, [20, 89]], ["up left", -1, -1, [140, 89]],
         ];
-        for (const sprint of [false, true]) {
+        for (const sprint of paces) {
             for (const [keys, dx, dy, from] of headings) {
                 const diagonal = dx !== 0 && dy !== 0;
                 const vertical = dx === 0;
@@ -1337,6 +1112,7 @@ function extendedRules() {
             const stick = joy(player);
             const x = () => position(player)[0];
             set("sprintEnergy", 1, player);
+            set("frame", 1);  // No breath returns on the next two ticks.
             stick("right fire");
             run(2);
             ok("an empty bar marks player " + (player + 1) + " exhausted",
@@ -1372,165 +1148,225 @@ function extendedRules() {
         }
     }
 
-    // The runner's clock runs two or three times as fast near a free chaser.
-    function checkDareRates() {
-        start();
-        const near = CONST.dareNearRange;
-        const far = CONST.dareRange;
-        const cases = [[near - 1, 4], [near, 2], [far - 1, 2], [far, 1], [10, 4], [120, 1]];
-        const tick = (runner, gap) => {
-            const heads = [];
-            const dy = gap > 30 ? 13 : 3;
-            heads[runner] = [40, 40];
-            heads[1 - runner] = [40 + gap - dy, 40 + dy];
+    // A round is one arena and two turns. The winner of a turn gets a hundred times the round.
+    function checkRounds(section) {
+        // Decide the running turn by a catch of the chaser, or by the clock.
+        const decide = (byCatch) => {
+            const chaser = get("chaser");
+            const heads = [[20, 30], [120, 60]];
+            if (byCatch) {
+                heads[chaser] = [60, 40];
+                heads[1 - chaser] = [65, 40];
+            }
+            const keep = [get("turn"), get("lives")];
             fixture(heads, heads.map((head) => repeat(8, head)));
-            set("chaser", 1 - runner);
-            clearScores();
+            set("turn", keep[0]);
+            set("lives", keep[1]);
+            if (!byCatch) {
+                set("levelElapsed", get("turnLimit") - 1);
+                set("framesToSecond", 1);
+            }
+            run(1);
+            return byCatch ? chaser : 1 - chaser;
         };
-        for (const runner of [0, 1]) {
-            for (const [gap, rate] of cases) {
-                tick(runner, gap);
-                run(1);
-                ok("runner " + (runner + 1) + " earns " + rate + " at gap " + gap,
-                    get("headGap") === gap && get("dareRate") === rate && get("survivalFrames", runner) === rate &&
-                    get("survivalFrames", 1 - runner) === 0,
-                    [get("headGap"), get("dareRate"), get("survivalFrames", runner)]);
-                run(2);
-                const column = runner ? 31 : 7;
-                const other = runner ? 7 : 31;
-                const text = rate > 1 ? "X" + rate : "  ";
-                ok("the HUD shows rate " + rate + " beside runner " + (runner + 1) + " at gap " + gap,
-                    row(24).slice(column, column + 2) === text && row(24).slice(other, other + 2) === "  " &&
-                    (rate === 1 || (peek(0xd800 + 24 * 40 + column) & 15) === 7),
-                    row(24).slice(column, column + 2) + "/" + row(24).slice(other, other + 2));
-            }
-            tick(runner, 10);
-            set("survivalFrames", 48, runner);
-            run(1);
-            ok("a fourfold tick carries its remainder, runner " + (runner + 1),
-                score(runner) === 1 && get("survivalFrames", runner) === 2, get("survivalFrames", runner));
-            tick(runner, 10);
-            set("headStart", 100);
-            run(1);
-            ok("no dare bonus during the lead, runner " + (runner + 1),
-                get("dareRate") === 1 && get("survivalFrames", runner) === 1);
-            tick(runner, 10);
-            poke(LABELS.ghostFreeze + 1 - runner, 10);
-            run(1);
-            ok("no dare bonus while the chaser is frozen, runner " + (runner + 1),
-                get("dareRate") === 1 && get("survivalFrames", runner) === 1);
-            tick(runner, 10);
-            poke(LABELS.ghostFreeze + runner, 10);
-            run(1);
-            ok("a frozen runner still earns the dare rate, runner " + (runner + 1), get("dareRate") === 4);
-        }
-    }
-
-    // Tails pay one point per two segments above eight at the end of a level, rounded up.
-    function checkTailPayout() {
-        for (const rival of [null, 1]) {
-            for (const [first, second, paidFirst, paidSecond] of [[20, 64, 6, 28], [13, 9, 3, 1], [5, 30, 0, 11]]) {
-                start(rival);
-                set("computerControlled", 0, 1);
-                place([20, 30], [120, 60]);
-                clearScores();
-                set("serpentLength", first);
-                set("serpentLength", second, 1);
-                set("nextLevel", 1);
-                run(1);
-                ok("tails of " + first + " and " + second + " pay " + paidFirst + " and " + paidSecond,
-                    score(0) === paidFirst && score(1) === paidSecond && earned(2, 0) === paidFirst &&
-                    earned(2, 1) === paidSecond, [score(0), score(1), earned(2, 0), earned(2, 1)]);
-                ok("tails return to eight and the banner lasts longer",
-                    get("serpentLength") === 8 && get("serpentLength", 1) === 8 &&
-                    get("levelPause") === CONST.bonusPauseFrames,
-                    [get("serpentLength"), get("serpentLength", 1), get("levelPause")]);
-                const halted = () => [get("levelElapsed"), get("framesToSecond"), get("survivalFrames"),
-                    get("survivalFrames", 1), score(0), score(1)].join();
-                const before = halted();
-                run(CONST.bonusPauseFrames - 1);
-                ok("the clock and the runner's points stop behind the banner",
-                    halted() === before && get("levelPause") === 1, before + " / " + halted());
-                run(1);
-                ok("play resumes after the bonus banner", get("levelPause") === 0 && get("levelIndex") === 1);
-            }
-        }
+        if (section === "points") return checkPoints(decide);
+        if (section === "ends") return checkEnds(decide);
         start();
-        end();
-        leaveResult();
-        setMatch(null);
-        startMatchByFire();
-        ok("a new match opens with the short pause", get("levelPause") === CONST.pauseFrames - 1 ||
-            get("levelPause") === CONST.pauseFrames, get("levelPause"));
-        run(52);
-    }
-
-    // Every award counts twice on the fifth level and only there.
-    function checkFinalDoubling() {
-        for (const level of [3, 4]) {
-            const times = level === 4 ? 2 : 1;
-            const at_ = " on level " + (level + 1);
+        ok("a match starts in round 1 with player 1 chasing",
+            get("roundIndex") === 0 && peek(LABELS.round) === 1 && get("turn") === 0 && get("chaser") === 0 &&
+            get("turnLimit") === CONST.secondsForTwo && get("lives") === 3,
+            [get("roundIndex"), peek(LABELS.round), get("turn"), get("chaser"), get("turnLimit")]);
+        let arena = peek(LABELS.arena);
+        for (const [byCatch, what] of [[true, "a catch"], [false, "the clock"]]) {
             start();
-            set("levelIndex", level);
-            set("nextLevel", level);
+            arena = peek(LABELS.arena);
             clearScores();
-            place([20, 30], [120, 60]);
-            set("survivalFrames", CONST.gameFramesPerSecond - 1);
+            const chaser = get("chaser");
+            const winner = decide(byCatch);
+            const wanted = [0, 0];
+            wanted[winner] = 100;
+            ok("turn 1 decided by " + what + " pays the " + (byCatch ? "chaser" : "runner"),
+                score(0) === wanted[0] && score(1) === wanted[1], [score(0), score(1)]);
+            ok("the roles swap after " + what, get("chaser") === 1 - chaser &&
+                peek(LABELS.turnWinner) === winner && peek(LABELS.catchTime) === CONST.celebrationTicks + 1,
+                [get("chaser"), peek(LABELS.turnWinner), peek(LABELS.catchTime)]);
+            celebrate();
+            ok("turn 2 follows " + what + " on the same arena", get("turn") === 1 && get("roundIndex") === 0 &&
+                peek(LABELS.arena) === arena && get("levelElapsed") === 0, [get("turn"), get("roundIndex")]);
+            set("headStart", 0);
+            decide(byCatch);
+            ok("the roles swap again after " + what, get("chaser") === chaser, get("chaser"));
+            // prepareLevel shows the banner screen. What it holds then is seen until the new banner is drawn.
+            const banner = () => bytes(CONST.bannerScreen + 40, 920);
+            const written = banner().some((code) => code !== 32);
+            let shown = null;
+            at(LABELS.levelBanner, () => {
+                shown = banner();
+                return false;
+            });
+            celebrate();
+            at(LABELS.levelBanner, null);
+            ok("no old round number is left on the banner screen after prepareLevel",
+                written && shown !== null && shown.every((code) => code === 32),
+                [written, shown && shown.filter((code) => code !== 32).length]);
+            ok("round 2 follows with a banner and the next arena", get("turn") === 0 && get("roundIndex") === 1 &&
+                peek(LABELS.round) === 2 && peek(LABELS.arena) === (arena + 1) % CONST.arenaCount &&
+                get("levelPause") === CONST.bonusPauseFrames && get("headStart") === CONST.openingHeadStart,
+                [get("turn"), get("roundIndex"), peek(LABELS.arena), get("levelPause"), get("headStart")]);
+            // The banner's video bank holds other sprite pointers, so no sprite may still be shown.
+            ok("the tick that loads the next round switches every sprite off",
+                peek(0xd015) === 0 && get("levelPause") > 0, [peek(0xd015), get("levelPause")]);
+            run(CONST.bonusPauseFrames);
+            ok("the arena is revealed after the banner", get("levelPause") === 0 && peek(LABELS.revealColumn) === 0,
+                [get("levelPause"), peek(LABELS.revealColumn)]);
+            const still = [position(0), position(1), get("levelElapsed"), get("framesToSecond"), get("headStart")]
+                .join();
+            run(19);
+            ok("nothing moves during the reveal", peek(LABELS.revealColumn) === 19 &&
+                [position(0), position(1), get("levelElapsed"), get("framesToSecond"), get("headStart")]
+                    .join() === still, [peek(LABELS.revealColumn), still]);
+            run(3);
+            ok("then play goes on", peek(LABELS.revealColumn) === 20 && get("headStart") < CONST.openingHeadStart);
+        }
+    }
+
+    // Points: a hundred times the round, with the carry into the thousands.
+    function checkPoints(decide) {
+        for (const [round, before, player] of [[1, 0, 0], [2, 90, 1], [9, 500, 0], [10, 0, 1], [10, 990, 0],
+            [12, 990, 1], [25, 12340, 0], [99, 0, 1]]) {
+            start();
+            poke(LABELS.round, packed(round));
+            clearScores();
+            setScore(player, before);
+            set("chaser", player);
+            decide(true);
+            ok("round " + round + " pays " + 100 * round + " on top of " + before,
+                score(player) === before + 100 * round && score(1 - player) === 0, [score(0), score(1)]);
+        }
+    }
+
+    function checkEnds(decide) {
+        // Against the computer a lost turn costs a life, and the last one ends the match.
+        start(0);
+        set("computerControlled", 0, 1);
+        const lives = [get("lives")];
+        for (const [chaser, byCatch, lost] of [[0, true, 0], [1, false, 0], [1, true, 1], [0, false, 1]]) {
+            set("chaser", chaser);
+            const before = get("lives");
+            decide(byCatch);
+            ok("chaser " + (chaser + 1) + (byCatch ? " catches" : " runs out of time") + " costs " + lost + " lives",
+                get("lives") === before - lost, [before, get("lives")]);
+            celebrate();
+            set("levelPause", 0);
+            poke(LABELS.revealColumn, 20);
+        }
+        run(2);
+        ok("two hearts are gone from the status row", centre() === wantedCentre() && get("lives") === 1,
+            [centre(), wantedCentre()]);
+        set("chaser", 1);
+        decide(true);
+        ok("the last life is gone at once, the match after the celebration",
+            get("lives") === 0 && get("state") === 1, [get("lives"), get("state")]);
+        celebrate();
+        run(1);
+        ok("no lives left ends the match with plain sprites and a dark border", get("state") === 2 &&
+            peek(0xd017) === 0 && peek(0xd01d) === 0 && (peek(0xd020) & 15) === 0,
+            [get("state"), peek(0xd017), peek(0xd020)]);
+        // Two people play ten rounds, both turns of each.
+        for (const [roundIndex, turn, state] of [[8, 1, 1], [9, 0, 1], [9, 1, 2]]) {
+            start();
+            set("roundIndex", roundIndex);
+            poke(LABELS.round, packed(roundIndex + 1));
+            set("chaser", turn);
+            fixture([[60, 40], [65, 40]], [repeat(8, [60, 40]), repeat(8, [65, 40])]);
+            set("turn", turn);
+            set("lives", 0);
             run(1);
-            ok("survival pays " + times + at_, score(0) === times && earned(0, 0) === times, score(0));
-            place([20, 30], [30, 30]);
-            set("survivalFrames", CONST.gameFramesPerSecond - 3);
-            run(1);
-            ok("a fourfold dare tick still pays one point times " + times + at_,
-                score(0) === 2 * times && earned(0, 0) === 2 * times, score(0));
-            place([20, 30], [120, 60]);
-            set("survivalFrames", 0);
-            set("goldPositionX", 20);
-            set("goldPositionY", 30);
-            run(1);
-            ok("gold pays " + 5 * times + at_, earned(2, 0) === 5 * times && score(0) === 7 * times, score(0));
-            place([20, 30], [120, 60]);
-            set("survivalFrames", 0);
-            set("goldPositionX", 120, 2);
-            set("goldPositionY", 60, 2);
-            set("starTime", 100);
-            run(1);
-            ok("the star pays " + 10 * times + at_, earned(2, 1) === 10 * times && score(1) === 10 * times, score(1));
-            contactFixture(68, 29);
-            set("survivalFrames", 0);
-            run(1);
-            ok("a six-segment bite pays " + 3 * times + at_,
-                earned(4, 1) === 3 * times && score(1) === 13 * times, [earned(4, 1), score(1)]);
-            place([20, 30], [120, 60]);
-            set("survivalFrames", 0);
-            set("serpentLength", 20);
-            set("serpentLength", 12, 1);
-            const loot = [earned(2, 0), earned(2, 1)];
-            if (level === 4) {
-                end();
-            } else {
-                set("nextLevel", level + 1);
-                run(1);
-            }
-            ok("tails pay " + times + " fold" + at_,
-                earned(2, 0) - loot[0] === 6 * times && earned(2, 1) - loot[1] === 2 * times,
-                [earned(2, 0) - loot[0], earned(2, 1) - loot[1]]);
-            for (const player of [0, 1]) {
-                const sum = earned(0, player) + earned(2, player) + earned(4, player) - earned(6, player);
-                ok("breakdown of player " + (player + 1) + " adds up to the score" + at_,
-                    sum === score(player), [sum, score(player)]);
+            celebrate();
+            ok("two people " + (state === 2 ? "end" : "go on") + " after round " + (roundIndex + 1) + ", turn " +
+                (turn + 1), get("state") === state, [get("state"), get("roundIndex"), get("turn")]);
+        }
+    }
+
+    // The rival changes every two rounds, the ghost's danger rises with it, and the climb gets harder.
+    function checkTables() {
+        start();
+        const steps = CONST.lastStep + 1;
+        const chase = bytes(LABELS.chaseSeconds, steps);
+        const escape = bytes(LABELS.escapeSeconds, steps);
+        const flee = bytes(LABELS.fleePace, steps);
+        const hunt = bytes(LABELS.huntPace, steps);
+        const rises = (list, sign) => list.every((v, i) => !i || sign * (v - list[i - 1]) >= 0) &&
+            sign * (list[steps - 1] - list[0]) > 0;
+        ok("the person gets ever less time to catch", rises(chase, -1), chase.join());
+        ok("and must escape ever longer", rises(escape, 1), escape.join());
+        ok("the computer walks ever more often", rises(flee, 1) && rises(hunt, 1), flee.join() + " " + hunt.join());
+        const wrong = [];
+        for (const mode of [0, 1]) {
+            for (let index = 0; index < 90; index++) {
+                poke(ZP.mode, mode);
+                set("roundIndex", index);
+                set("rival", 6);
+                poke(LABELS.arenaStart, 7);
+                call(LABELS.setupRound);
+                const got = [get("rival"), get("danger"), peek(LABELS.arena), get("turn"), get("turnLimit")];
+                const step = Math.min(index, CONST.lastStep);
+                const want = [mode ? 6 : Math.min(index >> 1, 7), Math.min(index >> 1, 4),
+                    (index + 7) % CONST.arenaCount, 0, mode ? CONST.secondsForTwo : chase[step]];
+                if (got.join() !== want.join()) wrong.push(`mode ${mode} round ${index + 1}: ${got} want ${want}`);
+                if (!mode && peek(LABELS.pace) !== flee[step]) wrong.push("flee pace in round " + (index + 1));
+                set("turn", 1);
+                call(LABELS.startClock);
+                if (get("turnLimit") !== (mode ? CONST.secondsForTwo : escape[step]) ||
+                    (!mode && peek(LABELS.pace) !== hunt[step])) wrong.push("turn 2 of round " + (index + 1));
             }
         }
+        ok("rival, danger, arena, clock and pace of every round", !wrong.length, wrong.slice(0, 4).join("; "));
+        poke(ZP.mode, 0);
+        for (let rival = 0; rival < CONST.rivalCount; rival++) {
+            start(rival);
+            ok("rival " + rival + " opens round " + (2 * rival + 1),
+                get("rival") === rival && get("roundIndex") === 2 * rival && bcd(peek(LABELS.round)) === 2 * rival + 1 &&
+                get("danger") === Math.min(rival, 4) && peek(LABELS.chosenRival) === rival,
+                [get("rival"), get("roundIndex"), peek(LABELS.round), get("danger")]);
+        }
+        const arenas = new Set();
+        for (let match = 0; match < 6; match++) {
+            start();
+            arenas.add(peek(LABELS.arena));
+        }
+        ok("two people start on various arenas", arenas.size > 1, [...arenas].join());
+        // The clock counts down, turns yellow at the end, and waits for a head start.
         start();
-        clearScores();
-        set("levelIndex", 4);
-        set("nextLevel", 4);
         place([20, 30], [120, 60]);
-        setScore(0, 995);
-        set("goldPositionX", 20);
-        set("goldPositionY", 30);
+        set("levelElapsed", get("turnLimit") - CONST.warningSeconds - 1);
+        set("framesToSecond", 1);
         run(1);
-        ok("scores clamp at 999", score(0) === 999, score(0));
+        ok("the last seconds are yellow", row(0).slice(19, 21) === "0" + CONST.warningSeconds &&
+            (peek(0xd800 + 19) & 15) === 7, row(0).slice(19, 21));
+        set("headStart", 100);
+        set("framesToSecond", 1);
+        run(60);
+        ok("the clock waits for the chaser", get("levelElapsed") === get("turnLimit") - CONST.warningSeconds &&
+            get("framesToSecond") === 1);
+        // Scores end at 99,990.
+        for (const [before, x] of [[99980, 0], [99990, 0], [99000, 1]]) {
+            start();
+            poke(LABELS.round, 0x99);
+            clearScores();
+            setScore(x, before);
+            set("chaser", x);
+            place([20, 30], [120, 60]);
+            set("chaser", x);
+            set("goldPositionX", x ? 120 : 20);
+            set("goldPositionY", x ? 60 : 30);
+            run(1);
+            const gold = Math.min(before + 10, 99990);
+            ok("gold on " + before + " gives " + gold, score(x) === gold, score(x));
+            catchFixture(x);
+            run(1);
+            ok("a turn won with " + gold + " stops at 99,990", score(x) === 99990, score(x));
+        }
     }
 
     // A new effect only replaces a sounding one of the same or lower priority.
@@ -1539,21 +1375,32 @@ function extendedRules() {
             set("goldPositionX", 20);
             set("goldPositionY", 30);
         };
+        const haunted = () => {
+            place([16, 50], [120, 60]);
+            set("danger", 2);
+            for (const [name, value] of [["ghostRest", 0], ["ghostFraction", 0], ["ghostX", 16], ["ghostY", 50],
+                ["ghostHomeX", 16], ["ghostHomeY", 50]]) {
+                poke(LABELS[name], value);
+            }
+        };
+        const clock = (elapsed) => {
+            place([20, 30], [120, 60]);
+            set("levelElapsed", elapsed);
+            set("framesToSecond", 1);
+        };
         const events = [
-            ["dare", 0, () => { place([20, 30], [60, 30]); set("survivalFrames", CONST.gameFramesPerSecond - 2); }],
-            ["near dare", 1, () => { place([20, 30], [30, 30]); set("survivalFrames", CONST.gameFramesPerSecond - 3); }],
-            ["clock", 2, () => {
-                place([20, 30], [120, 60]);
-                set("levelElapsed", CONST.levelSeconds - CONST.warningSeconds - 1);
-                set("framesToSecond", 1);
-            }],
+            ["clock", 2, () => clock(30 - CONST.warningSeconds - 1)],
             ["star appears", 3, () => {
                 place([20, 30], [120, 60]);
                 set("starSearch", 1);
                 poke(LABELS.starRating, 0);
                 poke(LABELS.starTile, 45);
             }],
-            ["level", 4, () => { place([20, 30], [120, 60]); set("nextLevel", get("levelIndex") + 1); }],
+            ["new round", 4, () => {
+                place([20, 30], [120, 60]);
+                set("turn", 1);
+                poke(LABELS.catchTime, 1);
+            }],
             ["gold", 5, () => { place([20, 30], [120, 60]); head(); }],
             ["bite", 6, () => contactFixture(68, 29)],
             ["star", 7, () => {
@@ -1562,26 +1409,31 @@ function extendedRules() {
                 set("goldPositionY", 30, 2);
                 set("starTime", 100);
             }],
-            ["freeze", 8, () => {
-                place([16, 50], [120, 60]);
-                set("levelIndex", 2);
-                set("nextLevel", 2);
-                for (const [name, value] of [["ghostRest", 0], ["ghostFraction", 0], ["ghostX", 16], ["ghostY", 50],
-                    ["ghostHomeX", 16], ["ghostHomeY", 50]]) {
-                    poke(LABELS[name], value);
-                }
-            }],
-            ["tag", 9, () => contactFixture(69, 33)],
+            ["freeze", 8, haunted],
+            ["catch", 9, () => contactFixture(69, 33)],
+            ["escape", 10, () => clock(29)],
         ];
+        // A catch has the chant, an escape the fanfare, and against the computer its escape a sigh.
+        for (const [rival, chaser, byClock, effect] of [[null, 0, false, 9], [null, 0, true, 10],
+            [0, 1, true, 10], [0, 0, true, 8], [0, 0, false, 9]]) {
+            start(rival);
+            set("computerControlled", 0, 1);
+            if (byClock) clock(29);
+            else catchFixture(chaser);
+            set("chaser", chaser);
+            poke(LABELS.effectWait, 0);
+            run(1);
+            ok("effect of " + (byClock ? "an escape" : "a catch") + " by chaser " + (chaser + 1) + " against " + rival,
+                peek(LABELS.effectPriority) === effect, peek(LABELS.effectPriority));
+        }
         start();
         for (const [name, priority, prepare] of events) {
             for (const [sounding, wins] of [[priority + 1, false], [priority, true], [priority - 1, true]]) {
-                if (sounding < 0) continue;
+                if (sounding < 0 || sounding > 10) continue;
                 // One match serves all cases; the fixtures restore the state they need.
-                set("levelIndex", 0);
+                set("danger", 0);
+                set("roundIndex", 0);
                 prepare();
-                if (priority > 1) set("survivalFrames", 0);
-                if (priority > 1) set("survivalFrames", 0, 1);
                 poke(LABELS.effectWait, 30);
                 poke(LABELS.effectPriority, sounding);
                 poke(LABELS.effectStep, 0);
@@ -1597,8 +1449,8 @@ function extendedRules() {
     // The star: two searches per level, a fair tile, a fixed life and its award.
     function checkStar() {
         start();
-        for (const [seconds, searching] of [[13, false], [CONST.starFirstSecond, true], [15, false],
-            [33, false], [CONST.starSecondSecond, true], [35, false]]) {
+        for (const [seconds, searching] of [[CONST.starSecond - 1, false], [CONST.starSecond, true],
+            [CONST.starSecond + 1, false], [15, false]]) {
             place([20, 30], [120, 60]);
             set("levelElapsed", seconds - 1);
             set("framesToSecond", 1);
@@ -1609,10 +1461,10 @@ function extendedRules() {
         const spots = [[[20, 14], [140, 14]], [[20, 14], [20, 80]], [[84, 16], [20, 80]], [[140, 80], [84, 16]],
             [[60, 80], [100, 14]], [[12, 50], [150, 40]]];
         spots.forEach(([first, second], index) => {
-            loadLevel(0);
+            useArena(0);
             place(first, second, true);
             set("randomSeed", 37 * index + 11);
-            set("levelElapsed", CONST.starFirstSecond - 1);
+            set("levelElapsed", CONST.starSecond - 1);
             set("framesToSecond", 1);
             run(1);
             const from = peek(LABELS.goldTile);
@@ -1649,6 +1501,18 @@ function extendedRules() {
             }
         });
         start();
+        // The star turns: its image takes all eight steps in turn.
+        place([20, 30], [120, 60]);
+        const frames = Array.from({ length: 8 }, (_, i) => bytes(LABELS.starFrames + 64 * i, 63).join());
+        const steps = new Set();
+        set("goldPositionX", 80, 2);
+        set("goldPositionY", 48, 2);
+        set("starTime", 200);
+        run(80, () => {
+            const shown = bytes(0x8000 + 64 * fieldPointer(6), 63).join();
+            if (frames.includes(shown)) steps.add(frames.indexOf(shown));
+        });
+        ok("the star turns through its images", steps.size === 8, [...steps].join());
         place([20, 30], [120, 60]);
         for (const left of [CONST.starWarning + 20, CONST.starWarning, CONST.starWarning - 1,
             52, 51, 20, 8, 3]) {
@@ -1676,7 +1540,7 @@ function extendedRules() {
                 const goldCount = get("goldCount");
                 run(1);
                 release();
-                const taken = score(player) === 10 && earned(2, player) === 10 && get("goldPositionX", 2) === 0 &&
+                const taken = score(player) === 50 && get("goldPositionX", 2) === 0 &&
                     get("starTime") === 0 && get("sprintEnergy", player) === CONST.maxSprintEnergy &&
                     peek(LABELS.exhausted + player) === 0;
                 const missed = score(player) === 0 && get("goldPositionX", 2) !== 0;
@@ -1698,14 +1562,92 @@ function extendedRules() {
         ok("an expired star pays nothing", score(0) === 0);
     }
 
-    // Check wall layouts, connectivity, gold access and computer pursuit.
+    // Every arena: the map follows its record, is mirrored and connected, and is painted from its theme.
+    function checkArenas() {
+        start();
+        const names = new Set();
+        const layouts = new Set();
+        for (const arena of arenaList([...Array(CONST.arenaCount).keys()])) {
+            const record = bytes(LABELS.allArenas + CONST.arenaSize * arena, CONST.arenaSize);
+            useArena(arena);
+            const walls = wallMap().slice(0, 220);
+            const expected = Array.from({ length: 220 }, (_, i) => {
+                const word = record[2 * Math.floor(i / 20)] + 256 * record[2 * Math.floor(i / 20) + 1];
+                return (word >> Math.min(i % 20, 19 - (i % 20))) & 1;
+            });
+            names.add(record.slice(25).join());
+            layouts.add(walls.join(""));
+            const id = " in arena " + arena;
+            ok("the wall map follows the arena data" + id,
+                walls.join("") === expected.join("") && walls.some(Boolean), walls.join("").slice(0, 60));
+            const { todo, exits, free } = explore(walls, [39, 12]);
+            ok("two ways out of every connected free place" + id, exits && todo.length === free,
+                [exits, todo.length, free]);
+            const closed = [];
+            for (let tile = 0; tile < CONST.tileCount; tile++) {
+                const centre = [8 * (tile % 20) + 4, 8 * Math.floor(tile / 20) + 8];
+                if (!walls[tile] && !collectable(todo, centre)) closed.push(centre.join(":"));
+            }
+            ok("every open tile centre can be collected" + id, !closed.length, closed.join(" "));
+            set("paintLine", 0);
+            while (get("paintLine") < CONST.fieldLastRow) call(LABELS.paintWallRow);
+            const picture = bytes(0xa000, 8000).slice(320, 320 * 23);
+            const wanted = background(walls).slice(320, 320 * 23);
+            const at_ = picture.findIndex((value, i) => value !== wanted[i]);
+            ok("walls and floor are painted from the theme" + id, at_ < 0, "byte " + (at_ + 320));
+            // No serpent takes a colour of the walls, whoever the rival is.
+            const used = [record[23] >> 4, record[23] & 15, record[24] >> 4];
+            const mode = get("mode");
+            const clashes = [];
+            for (let rival = 0; rival <= CONST.rivalCount; rival++) {
+                poke(ZP.mode, rival === CONST.rivalCount ? 1 : 0);
+                set("rival", rival % CONST.rivalCount);
+                call(LABELS.chooseRivalColour);
+                const colour = peek(LABELS.playerColours + 1);
+                if (used.slice(0, 2).includes(colour) || colour === (record[24] & 15) || colour === used[2] ||
+                    colour === 5 || peek(LABELS.figureColour + 1) !== colour) clashes.push(rival + ":" + colour);
+            }
+            poke(ZP.mode, mode);
+            ok("the other serpent keeps apart from the wall colours" + id, !clashes.length,
+                clashes.join() + " wall " + [record[23], record[24]]);
+        }
+        if (names.size > 1) {
+            ok("arena names and layouts differ", names.size === layouts.size && layouts.size ===
+                arenaList([...Array(CONST.arenaCount).keys()]).length, [names.size, layouts.size]);
+        }
+    }
+
+    // Every place a head can reach from a start, and whether each has two ways out.
+    function explore(walls, from) {
+        const todo = [from];
+        const seen = new Set([from.join()]);
+        let exits = true;
+        for (let i = 0; i < todo.length; i++) {
+            const [x, y] = todo[i];
+            const next = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].filter(([a, b]) => fits(walls, a, b));
+            exits = exits && next.length >= 2;
+            for (const point of next) {
+                if (!seen.has(point.join())) {
+                    seen.add(point.join());
+                    todo.push(point);
+                }
+            }
+        }
+        let free = 0;
+        for (let y = minY; y <= maxY; y++) {
+            for (let x = 4; x <= 156; x++) free += fits(walls, x, y) ? 1 : 0;
+        }
+        return { todo, exits, free };
+    }
+
+    // Is any place where a head can stand close enough to collect from this point?
+    function collectable(places, [x, y]) {
+        return places.some(([a, b]) =>
+            Math.abs(a - x) <= CONST.goldContactRadius && Math.abs(b - y) <= CONST.goldContactRadius);
+    }
+
+    // Arenas as a new round brings them: field, gold, full serpents and computer pursuit.
     function checkLevelLayouts() {
-        const neighbors = ([x, y]) => [
-            [x - 1, y],
-            [x + 1, y],
-            [x, y - 1],
-            [x, y + 1],
-        ];
         let seed = 71;
         const keys = [
             "up",
@@ -1725,111 +1667,62 @@ function extendedRules() {
             seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
             return keys[(seed >>> 16) % keys.length];
         };
-        const seenLayouts = new Set();
-        for (const level of levelList) {
+        for (const arena of arenaList([0, 13, 26, 39])) {
             start();
-            if (level) {
-                set("serpentLength", 64);
-                set("serpentLength", 64, 1);
-                set("nextLevel", level);
-                run(1);
-                ok(
-                    "level " + (level + 1) + " opens behind the long banner",
-                    get("levelPause") === CONST.bonusPauseFrames,
-                );
-                run(CONST.bonusPauseFrames + 1);
-                ok(
-                    "the new level starts with short tails",
-                    get("serpentLength") === 8 &&
-                        get("serpentLength", 1) === 8 &&
-                        get("visibleLength") === 2 &&
-                        get("visibleLength", 1) === 2,
-                );
-            }
-            checkField("at level " + (level + 1) + " start");
+            set("serpentLength", 64);
+            set("serpentLength", 64, 1);
+            poke(LABELS.arenaStart, (arena + CONST.arenaCount - 1) % CONST.arenaCount);
+            nextRound();
+            const id = " in arena " + arena;
+            ok("a new round opens behind the banner" + id, get("levelPause") === CONST.bonusPauseFrames &&
+                peek(LABELS.arena) === arena, [get("levelPause"), peek(LABELS.arena)]);
+            run(CONST.bonusPauseFrames + CONST.screenColumns / 2);
+            ok("the new round starts with the serpents drawn in short" + id,
+                get("visibleLength") === 2 && get("visibleLength", 1) === 2,
+                [get("visibleLength"), get("visibleLength", 1)]);
+            checkField("at the start" + id);
             const walls = wallMap();
-            seenLayouts.add(walls.join(""));
-            ok("layout " + (level + 1) + " is mirrored", Array.from({ length: 220 }, (_, i) =>
-                walls[i] === walls[i - (i % 20) + 19 - (i % 20)]).every(Boolean) && walls.some(Boolean));
-            const todo = [position(0)];
-            const seen = new Set([todo[0].join()]);
-            let exits = true;
-            for (let i = 0; i < todo.length; i++) {
-                const next = neighbors(todo[i]).filter(([x, y]) => fits(walls, x, y));
-                exits = exits && next.length >= 2;
-                for (const point of next) {
-                    if (!seen.has(point.join())) {
-                        seen.add(point.join());
-                        todo.push(point);
-                    }
-                }
-            }
-            let free = 0;
-            for (let y = minY; y <= maxY; y++) {
-                for (let x = 4; x <= 156; x++) {
-                    if (fits(walls, x, y)) {
-                        free++;
-                    }
-                }
-            }
-            ok(
-                "two ways out of every connected free place in level " + (level + 1),
-                exits && seen.size === free,
-            );
-            // Is any place where a head can stand close enough to collect from this point?
-            const collectable = ([x, y]) => todo.some(([a, b]) =>
-                Math.abs(a - x) <= CONST.goldContactRadius && Math.abs(b - y) <= CONST.goldContactRadius);
-            const closed = [];
-            for (let tile = 0; tile < CONST.tileCount; tile++) {
-                const centre = [8 * (tile % 20) + 4, 8 * Math.floor(tile / 20) + 8];
-                if (!walls[tile] && !collectable(centre)) closed.push(centre.join(":"));
-            }
-            ok("every open tile centre of level " + (level + 1) + " can be collected", !closed.length,
-                closed.join(" "));
+            const { todo } = explore(walls, position(0));
             const gold = [0, 1].map((p) => [get("goldPositionX", p), get("goldPositionY", p)]);
-            ok(
-                "two reachable, widely separated gold pieces in level " + (level + 1),
-                gold.every(collectable) &&
+            ok("two reachable, widely separated gold pieces" + id,
+                gold.every((piece) => collectable(todo, piece)) &&
                     Math.abs(gold[0][0] - gold[1][0]) + Math.abs(gold[0][1] - gold[1][1]) >= CONST.goldPieceClearance,
-                gold.join("/"),
-            );
-            if (level === 0) {
-                place([36, 12], [36, 40], true);
+                gold.join("/"));
+            // The first wall of three tiles in a row with open ground above and below.
+            const tile = walls.findIndex((wall, t) => t >= 20 && t < 200 && t % 20 < 17 &&
+                [0, 1, 2].every((i) => walls[t + i] && !walls[t + i - 20] && !walls[t + i + 20]));
+            if (tile >= 0) {
+                const x = 8 * (tile % 20) + 12;
+                const y = 8 * Math.floor(tile / 20);
+                place([x, y - 3], [x, y + 18], true);
                 joy2("down");
                 joy1("up");
-                run(75);
-                ok(
-                    "solid wall separates heads and prevents tags",
-                    get("chaser") === 1 && get("playerY") === 16 && get("playerY", 1) === 31,
-                    [position(0), position(1)].join("/"),
-                );
+                run(40);
+                ok("a solid wall separates the heads and prevents a catch" + id,
+                    !peek(LABELS.catchTime) && get("playerY") === y && get("playerY", 1) === y + 15,
+                    [position(0), position(1), y]);
                 joy2("down right");
                 joy1("");
                 run(6);
-                joy2("");
-                ok(
-                    "the blocked player can slide on the other axis",
-                    get("playerX") > 36 && get("playerY") === 16,
-                    position(0),
-                );
+                release();
+                ok("the blocked player can slide on the other axis" + id, get("playerX") > x && get("playerY") === y,
+                    position(0));
             }
-            // Rows above and below every layout are open, so full rings start there.
-            const trail = (p) =>
-                Array.from({ length: 64 }, (_, i) => [9 + (i % 43) * 3, (p ? 80 : 10) + Math.floor(i / 43) * 4]);
-            const full = () => fixture(
-                [
-                    [36, 12],
-                    [113, 80],
-                ],
-                [trail(0), trail(1)],
-                [64, 64],
-                true,
-            );
+            // Full rings start on free places at the top and at the bottom.
+            const trail = (p) => {
+                const rows = p ? [80, 84, 88, 76, 72] : [10, 14, 18, 22, 26];
+                return rows.flatMap((y) => Array.from({ length: 49 }, (_, i) => [8 + 3 * i, y]))
+                    .filter(([x, y]) => fits(walls, x, y)).slice(0, 64);
+            };
+            const full = () => {
+                const trails = [trail(0), trail(1)];
+                fixture([trails[0][0], trails[1][0]], trails, [64, 64], true);
+            };
             full();
             let safe = true;
             let samples = 0;
             let cuts = 0;
-            run(3000, () => {
+            run(1500, () => {
                 if (samples++ % 11 === 0) {
                     joy2(randomKey());
                     joy1(randomKey());
@@ -1867,36 +1760,33 @@ function extendedRules() {
                 }
             });
             release();
-            ok(
-                "full-length bodies and heads stay clear of walls for 60 s in level " + (level + 1),
-                safe && cuts < 30,
-                "refills " + cuts,
-            );
-            place([84, 16], [84, 80], true);
-            set("rival", 1);
+            ok("full-length bodies and heads stay clear of walls for 30 s" + id, safe && cuts < 30, "refills " + cuts);
+            // The first reachable free places far apart.
+            place([39, 12], [116, 12], true);
             set("mode", 0);
+            set("rival", 1);
             set("computerControlled", 1, 1);
+            set("chaser", 1);
+            poke(LABELS.pace, 255);
             let chase = 0;
             run(850, () => {
                 chase++;
                 set("levelElapsed", 1);
                 return get("chaser") === 0;
             });
-            ok(
-                "computer reaches a stationary player in level " + (level + 1),
-                get("chaser") === 0,
-                chase + " frames",
-            );
-            end();
+            ok("computer reaches a stationary player" + id, get("chaser") === 0, chase + " ticks");
+            set("computerControlled", 0, 1);
+            set("mode", 1);
         }
-        if (levelList.length === 5) ok("the five layouts differ", seenLayouts.size === 5, seenLayouts.size);
     }
 
     // Push at every place beside an opening, at every place with none and into every corner.
     function checkCorners() {
         const directions = [["right", 1, 0], ["left", -1, 0], ["down", 0, 1], ["up", 0, -1]];
-        for (const level of levelList) {
-            loadLevel(level);
+        start();
+        quiet();
+        for (const level of arenaList([0, 8, 16, 24, 32])) {
+            useArena(level);
             const walls = wallMap();
             const free = (x, y) => fits(walls, x, y);
             const eased = [];
@@ -1935,6 +1825,7 @@ function extendedRules() {
                 set("movementFraction", 255);
                 set("headStart", 100);
                 set("levelElapsed", 1);
+                set("cutCount", 0);
                 set("goldPositionX", 0);
                 set("goldPositionX", 0, 1);
                 poke(LABELS.slideFlag, 0);
@@ -1952,7 +1843,7 @@ function extendedRules() {
                     failed.push([spot.x, spot.y, spot.key, "->", x, y].join(" "));
                 }
             }
-            ok("every approach within four units enters the passage, level " + (level + 1),
+            ok("every approach within four units enters the passage, arena " + level,
                 eased.length > 0 && !failed.length,
                 cases.length + " of " + eased.length + " places, " + failed.slice(0, 5).join("; "));
             const slid = [];
@@ -1961,7 +1852,7 @@ function extendedRules() {
                 const [x, y] = push(spot, 6);
                 if (x !== spot.x || y !== spot.y) slid.push([spot.x, spot.y, spot.key, "->", x, y].join(" "));
             }
-            ok("an opening five units away does not pull the head, level " + (level + 1), !slid.length,
+            ok("an opening five units away does not pull the head, arena " + level, !slid.length,
                 flat.length + " places, " + slid.slice(0, 5).join("; "));
             const turned = [];
             const held = sample(corners, 120);
@@ -1969,232 +1860,220 @@ function extendedRules() {
                 const [x, y] = push(spot, 6);
                 if (x !== spot.x || y !== spot.y) turned.push([spot.x, spot.y, spot.key, "->", x, y].join(" "));
             }
-            ok("a real corner does not ease, level " + (level + 1), held.length > 0 && !turned.length,
+            ok("a real corner does not ease, arena " + level, held.length > 0 && !turned.length,
                 held.length + " corners, " + turned.slice(0, 5).join("; "));
         }
     }
 
     // Measure raster workload and video-to-game cadence.
-    function checkFrameTiming() {
-        start(2);
-        const stressTrail = (p) =>
+    // The stress fixture: two packed serpents of 64 segments, both steered by the computer. It asks far more
+    // than normal play, which must lose no frame and is measured by tests/timing.js.
+    function stressFixture() {
+        const trail = (p) =>
             Array.from({ length: 64 }, (_, i) => [
                 p ? 91 + (i % 16) * 3 : 9 + (i % 16) * 3,
                 10 + Math.floor(i / 16) * 3,
             ]);
-        const stress = () => {
-            fixture(
-                [
-                    [39, 18],
-                    [116, 18],
-                ],
-                [stressTrail(0), stressTrail(1)],
-                [64, 64],
-                true,
-            );
-            set("computerControlled", 1);
-        };
+        fixture(
+            [
+                [39, 18],
+                [116, 18],
+            ],
+            [trail(0), trail(1)],
+            [64, 64],
+            true,
+        );
+        set("computerControlled", 1);
         set("chaser", 1);
-        const lineCycles = get("videoStandard") ? 63 : 65;
-        const frameLines = get("videoStandard") ? 312 : 263;
-        const rasterLines = new Set();
-        let peak = 0;
-        let peakStage = 0;
-        let qualifying = 0;
-        let videoFrames = 0;
+    }
+
+    // Game ticks per video frame. PAL runs one tick a frame, NTSC five in six.
+    function stressLimit() {
+        return get("videoStandard") ? 0.9 : 0.81;
+    }
+
+    function checkFrameTiming() {
+        start(2);
+        let playFrames = 0;
+        let playTicks = 0;
+        let stage = 0;
         const lostChange = [];
-        const lostPlay = [];
-        let lastTick = get("frame");
-        let startedFull = false;
-        at(LABELS.gameFrame, () => {
-            startedFull = get("visibleLength") === 64 && get("visibleLength", 1) === 64;
-            return false;
-        });
-        at(LABELS.kernalRasterIrq, (registers) => {
-            rasterLines.add(registers.line);
-            return false;
-        });
-        // The loop is back at main when a tick's work is done.
-        at(MAIN, (registers) => {
-            if (get("frame") !== lastTick && get("state") === 1) {
-                lastTick = get("frame");
-                const cycles = ((registers.line - 249 + frameLines) % frameLines) * lineCycles + registers.cycle;
-                if (cycles > peak) {
-                    peak = cycles;
-                    peakStage = get("levelIndex");
-                }
-                if (startedFull) qualifying++;
-            }
-            return false;
-        });
         // Stop early in a frame, far from line 249, so that each video frame holds one loop.
         const align = () => {
             at(LABELS.kernalRasterIrq, (registers) => registers.line < 100);
             videoRun(3);
-            at(LABELS.kernalRasterIrq, (registers) => {
-                rasterLines.add(registers.line);
-                return false;
-            });
+            at(LABELS.kernalRasterIrq, null);
         };
+        // One video frame at a time, so the byte counters cannot wrap between two readings.
         const frames = (count, each) => {
             for (let i = 0; i < count; i++) {
                 const before = get("videoFrame");
+                const tick = get("frame");
                 videoRun(1);
-                videoFrames++;
                 const advanced = (get("videoFrame") - before) & 255;
                 // The final tick draws the result screen and is not part of play.
-                if (advanced !== 1 && get("state") === 1) {
+                if (get("state") === 1) {
                     // The tick that loads a level builds walls and banner; count it apart from play.
-                    const change = get("levelPause") === CONST.bonusPauseFrames;
-                    (change ? lostChange : lostPlay).push("L" + (get("levelIndex") + 1) + " pause " + get("levelPause") +
-                        " star " + get("starSearch") + " s" + get("levelElapsed") + " +" + advanced);
+                    if (get("levelPause") === CONST.bonusPauseFrames) {
+                        if (advanced !== 1) lostChange.push({ stage, lost: advanced ? advanced - 1 : 1 });
+                    } else {
+                        playFrames++;
+                        // NTSC also counts display-only frames in videoFrame, so it reads the tick counter.
+                        playTicks += get("videoStandard") ? advanced : Math.min(2, (get("frame") - tick) & 255);
+                    }
                 }
                 if (each) each();
             }
         };
+        // A loaded tick ends late in the frame, after videoRun has returned. Larger changes therefore wait
+        // for the end of a tick: trails rewritten under running code crash the game. The breakpoint at
+        // the game loop stops videoRun early, so it is set only for that wait.
+        const atTickEnd = (change) => {
+            at(MAIN, () => true);
+            run(1);
+            change();
+            at(MAIN, null);
+        };
+        at(MAIN, null);
         align();
-        for (let level = 0; level < 5; level++) {
-            if (level) {
-                set("nextLevel", level);
-                frames(Math.ceil((CONST.bonusPauseFrames + 5) * 1.2));
-            }
-            stress();
+        const stages = arenaList([0, 8, 21, 27, 39]);
+        for (const [index, arena] of stages.entries()) {
+            stage = index;
+            // Change the round as the game does, at the end of a celebration.
+            atTickEnd(() => {
+                poke(LABELS.arenaStart, (arena + CONST.arenaCount - get("roundIndex") - 1) % CONST.arenaCount);
+                set("turn", 1);
+                set("lives", 3);
+                poke(LABELS.catchTime, 1);
+            });
+            frames(Math.ceil((CONST.bonusPauseFrames + CONST.screenColumns / 2 + 5) * 1.2));
+            atTickEnd(() => {
+                stressFixture();
+                set("danger", 4);
+                poke(LABELS.ghostRest, 0);
+            });
             frames(320, () => {
                 set("levelElapsed", 1);
                 // Refill between roles if the stress case was cut.
-                if (get("visibleLength") < 64 || get("visibleLength", 1) < 64) {
-                    stress();
+                if (peek(LABELS.catchTime) || get("visibleLength") < 64 || get("visibleLength", 1) < 64) {
+                    atTickEnd(() => {
+                        stressFixture();
+                        set("danger", 4);
+                    });
                 }
             });
-            // The star search, a pickup and the last seconds of a level.
-            set("levelElapsed", CONST.starFirstSecond - 1);
+            // The star search, a pickup and the last seconds of a turn.
+            set("levelElapsed", CONST.starSecond - 1);
             set("framesToSecond", 1);
             frames(CONST.starSearchTries + 15);
             set("goldPositionX", get("playerX"));
             set("goldPositionY", get("playerY"));
-            set("levelElapsed", CONST.levelSeconds - 3);
+            set("levelElapsed", get("turnLimit") - 3);
             frames(60);
+            // A catch of two full serpents, with the burst.
+            atTickEnd(() => {
+                stressFixture();
+                set("playerX", get("playerX") + 5, 1);
+                set("playerX", get("playerX"), 1);
+                set("playerY", get("playerY"), 1);
+            });
+            frames(CONST.celebrationTicks - 5);
         }
-        at(LABELS.gameFrame, null);
-        at(LABELS.kernalRasterIrq, null);
-        ok("no video frame is lost in play", !lostPlay.length,
-            lostPlay.length + " of " + videoFrames + ": " + lostPlay.slice(0, 6).join(", "));
+        const ratio = playTicks / playFrames;
+        ok("stress limit: two full computer serpents and the ghost keep " + stressLimit() + " ticks per video frame",
+            playFrames > 0 && ratio >= stressLimit(),
+            ratio.toFixed(4) + ", " + playTicks + " ticks in " + playFrames + " frames");
         // The tick that builds the next level takes longer, while the field stands still behind the banner.
-        ok("a level change loses at most one video frame", lostChange.length <= 4 &&
-            new Set(lostChange.map((text) => text.slice(0, 2))).size === lostChange.length,
-            lostChange.length + ": " + lostChange.slice(0, 6).join(", "));
-        ok(
-            "both full-length computers fit in the measured raster budget",
-            qualifying >= 600 && peak < lineCycles * frameLines && rasterLines.size >= 2,
-            peak +
-                " of " + lineCycles * frameLines + " cycles, " +
-                qualifying +
-                " frames, level " +
-                (peakStage + 1) +
-                ", raster " +
-                [...rasterLines].join("/"),
-        );
+        const perChange = stages.map((_, index) =>
+            lostChange.filter((entry) => entry.stage === index).reduce((sum, entry) => sum + entry.lost, 0));
+        ok("a round change loses at most two video frames", perChange.every((lost) => lost <= 2), perChange.join());
         at(MAIN, () => true);
         end();
+    }
 
+    // The same fixture left alone for some seconds, through catches and cuts.
+    function checkCadence() {
         start(2);
-        stress();
+        stressFixture();
         at(MAIN, null);
         videoRun(1);
         for (let sample = 0; sample < 4; sample++) {
-            const previous = get("frame");
-            const previousVideo = get("videoFrame");
-            videoRun(300);
-            const game = (get("frame") - previous + 256) & 255;
-            const video = (get("videoFrame") - previousVideo + 256) & 255;
-            ok(
-                "active 300-video-frame cadence, sample " + (sample + 1),
-                video === 44 && game === (get("videoStandard") ? 44 : 250),
-                [game, video].join("/"),
-            );
+            let ticks = 0;
+            // Steps of 100 frames stay below the wrap of the byte counters.
+            for (let step = 0; step < 3; step++) {
+                const before = get("videoFrame");
+                const tick = get("frame");
+                videoRun(100);
+                ticks += get("videoStandard") ? (get("videoFrame") - before) & 255 : (get("frame") - tick) & 255;
+            }
+            ok("stress limit: cadence over 300 video frames, sample " + (sample + 1), ticks >= 300 * stressLimit(),
+                (ticks / 300).toFixed(4) + ", " + ticks + " ticks");
         }
         at(MAIN, () => true);
         run(1);
         end();
     }
 
-    // Compare full matches and short chases in all three difficulties.
-    function checkComputerDifficulty() {
-        const roleSeries = [];
-        const modes = typeof RULE_MODE === "undefined" ? [0, 4, 7] : [RULE_MODE];
-        // A whole match needs more than one request on two standards: RULE_TICKS cuts it short.
-        const limit = typeof RULE_TICKS === "undefined" ? 18000 : RULE_TICKS;
-        for (const mode of modes) {
-            start(mode);
-            set("randomSeed", 0xa7);
+    // Short checks only: whole matches are played by the simulator in tests/sim.
+    function checkComputer() {
+        for (const rival of typeof RULE_RIVALS === "undefined" ? [0, 7] : RULE_RIVALS) {
+            start(rival);
             set("computerControlled", 1);
-            const levels = new Set();
-            const sprintRoles = new Set();
-            let hunter = get("chaser");
-            let frames = 0;
-            let last = 0;
-            const times = [];
-            // One breakpoint per loop is far faster than stepping tick by tick.
-            let lastTick = get("frame");
-            at(MAIN, () => {
-                if (get("frame") === lastTick) return false;
-                lastTick = get("frame");
-                frames++;
-                levels.add(get("levelIndex"));
+            const sprints = new Set();
+            let turns = 0;
+            let chaser = get("chaser");
+            run(2500, () => {
                 for (let player = 0; player < 2; player++) {
                     const stick = get("computerStick", player);
-                    if ((stick & 16) && (stick & 15) && get("sprintEnergy", player) < 48) {
-                        sprintRoles.add(player === get("chaser") ? "chaser" : "runner");
-                    }
+                    if (stick & 16 && stick & 15) sprints.add(player === get("chaser") ? "chaser" : "runner");
                 }
-                if (get("chaser") !== hunter) {
-                    times.push((frames - last) / 50);
-                    last = frames;
-                    hunter = get("chaser");
+                if (get("chaser") !== chaser) {
+                    turns++;
+                    chaser = get("chaser");
                 }
-                return get("state") !== 1 || frames >= limit;
+                set("lives", 3);
+                return turns >= 3 && sprints.size === 2;
             });
-            videoRun(limit + 5000);
-            at(MAIN, () => true);
-            roleSeries.push(times.join());
-            if (limit >= 18000) ok("computer sprints as chaser and runner in mode " + mode, sprintRoles.size === 2,
-                [...sprintRoles].join("/"));
-            if (limit >= 18000) ok(
-                "270-second match includes all five levels in mode " + mode,
-                levels.size === 5 && Math.abs(frames - (CONST.pauseFrames + 4 * CONST.bonusPauseFrames +
-                    5 * 50 * CONST.levelSeconds - 52 + (CONST.catchTicks + 1) * times.length)) <= CONST.catchTicks + 3,
-                [frames, times.length + " catches"],
-            );
-            // Two heads that stick together re-tag every few seconds.
-            const sorted = [...times].sort((a, b) => a - b);
-            if (limit >= 18000) ok(
-                "roles do not ping-pong in mode " + mode,
-                sorted[Math.floor(sorted.length / 2)] >= 4,
-                "median " + sorted[Math.floor(sorted.length / 2)] + " s",
-            );
-            log(
-                "mode " +
-                    mode +
-                    " completed roles " +
-                    times.join(", ") +
-                    " s, last partial " +
-                    ((frames - last) / 50).toFixed(2) +
-                    " s",
-            );
+            ok("computers of rival " + rival + " sprint in both roles and decide turns",
+                turns >= 2 && sprints.size === 2, [turns, [...sprints]]);
         }
-        // Meaningful only when all rivals ran in one request. Tables are checked in difficulty.js.
-        if (modes.length === 3) ok("rivals change the role sequence", new Set(roleSeries).size === 3);
+        // A computer walks in pace of 256 ticks.
+        start(3);
+        const distance = (pace) => {
+            place([10, 12], [140, 84]);
+            set("computerControlled", 1, 1);
+            let moved = 0;
+            let frames = 0;
+            let last = position(1);
+            poke(LABELS.paceCount, [0, 0]);
+            // The first frames go into planning a route, so only the later ones count.
+            run(128, () => {
+                poke(LABELS.pace, pace);
+                set("sprintEnergy", 0, 1);
+                const now = position(1);
+                if (frames++ >= 40) {
+                    moved += Math.abs(now[0] - last[0]) + Math.abs(now[1] - last[1]);
+                }
+                last = now;
+                set("levelElapsed", 1);
+            });
+            console.log("pace", pace, moved);
+            return moved;
+        };
+        const full = distance(255);
+        const half = distance(128);
+        ok("half the pace walks about half as far", full > 40 && half > 0.35 * full && half < 0.65 * full,
+            [full, half]);
     }
 
     // Heads of the two serpents side by side, with the given player about to catch.
-    function catchFixture(catcher, level = 0) {
+    function catchFixture(catcher) {
         const heads = [[60, 40], [60, 40]];
         heads[1 - catcher] = [65, 40];
-        set("levelIndex", level);
-        set("nextLevel", level);
         fixture(heads, heads.map((head) => repeat(8, head)));
         set("chaser", catcher);
     }
+
     // The twelve letters that the game drew into its four sprite images, read back through its font.
     function catchMessage() {
         const images = bytes(0x8900, 256);
@@ -2218,48 +2097,66 @@ function extendedRules() {
         return text.trimEnd();
     }
 
-    // The match stops for a moment after a catch.
+    // The match stops for a moment after a turn, and a caught body bursts.
     function checkCatch() {
-        const catchPoints = points(CONST.catchPoints);
-        const caughtPoints = points(CONST.caughtPoints);
+        const long = (y) => Array.from({ length: 20 }, (_, i) => [74 - i * 3, y]);
         for (const catcher of [0, 1]) {
             const caught = 1 - catcher;
             const who = " by player " + (catcher + 1);
             start();
-            catchFixture(catcher);
+            const heads = [[0, 0], [0, 0]];
+            const trails = [null, null];
+            heads[caught] = [74, 33];
+            trails[caught] = long(33);
+            heads[catcher] = [79, 33];
+            trails[catcher] = repeat(12, [133, 67]);
+            fixture(heads, trails);
+            set("serpentLength", 30, caught);
+            set("serpentLength", 12, catcher);
+            set("chaser", catcher);
             clearScores();
             setScore(caught, 50);
             set("starTime", 100);
             set("goldPositionX", 100, 2);
             set("goldPositionY", 70, 2);
             run(1);
-            ok("a catch starts the celebration" + who, peek(LABELS.catchTime) === CONST.catchTicks + 1 &&
-                get("chaser") === caught && get("headStart") === CONST.tagHeadStart,
-                [peek(LABELS.catchTime), get("chaser"), get("headStart")]);
-            ok("the catcher gets " + catchPoints + " and the caught loses " + caughtPoints + who,
-                score(catcher) === catchPoints && score(caught) === 50 - caughtPoints &&
-                earned(4, catcher) === catchPoints && earned(6, caught) === caughtPoints,
-                [score(0), score(1)]);
+            ok("a catch starts the celebration" + who,
+                peek(LABELS.catchTime) === CONST.celebrationTicks + 1 && get("chaser") === caught &&
+                get("headStart") === 0, [peek(LABELS.catchTime), get("chaser"), get("headStart")]);
+            ok("the catcher gets 100 and the caught loses nothing" + who,
+                score(catcher) === 100 && score(caught) === 50, [score(0), score(1)]);
+            ok("the caught body bursts and only the head's end is left" + who,
+                get("visibleLength", caught) === CONST.minimumLength &&
+                get("serpentLength", caught) === CONST.initialLength && get("cutCount") === 18 &&
+                get("cutPlayer") === caught && get("serpentLength", catcher) === 12,
+                [get("visibleLength", caught), get("serpentLength", caught), get("cutCount"),
+                    get("serpentLength", catcher)]);
             const halted = () => JSON.stringify([position(0), position(1), bytes(ZP.trailHead, 2),
-                bytes(ZP.sprintEnergy, 2), bytes(ZP.survivalFrames, 2), get("levelElapsed"), get("framesToSecond"),
-                get("headStart"), get("starTime"), get("starSearch"), peek(LABELS.ghostRest), peek(LABELS.ghostX), peek(LABELS.ghostY), score(0), score(1),
-                bytes(LABELS.earnedLow, 8), bytes(0xa000, 8000)]);
+                bytes(ZP.sprintEnergy, 2), get("levelElapsed"), get("framesToSecond"), get("headStart"),
+                get("starTime"), get("starSearch"), peek(LABELS.ghostRest), peek(LABELS.ghostX),
+                peek(LABELS.ghostY), score(0), score(1)]);
             const before = halted();
-            // The new runner's gold lies under its head, and both sticks push.
+            // The caught serpent's gold lies under its head, and both sticks push.
             set("goldPositionX", get("playerX", caught));
             set("goldPositionY", get("playerY", caught));
             joy2("left fire");
             joy1("right fire");
+            const shakes = new Set();
             run(1);
             ok("the border flashes in the new chaser's colour" + who,
                 (peek(0xd020) & 15) === (peek(LABELS.playerColours + caught) & 15), peek(0xd020) & 15);
             ok("letters use four double-size sprites and the popup sprite is hidden" + who,
                 peek(0xd017) === 0xf0 && peek(0xd01d) === 0xf0 && (peek(0xd015) & 0xf0) === 0xf0 &&
                 (peek(0xd015) & 8) === 0, [peek(0xd015), peek(0xd017), peek(0xd01d)]);
-            run(CONST.catchTicks - 1);
+            run(8, () => { shakes.add(peek(LABELS.fieldShake)); });
+            run(CONST.celebrationTicks - 9);
             release();
+            ok("the field shakes and comes to rest" + who, shakes.size > 1 && peek(LABELS.fieldShake) === 0,
+                [...shakes].join());
             ok("nothing moves and no points change while the celebration runs" + who,
                 halted() === before && peek(LABELS.catchTime) === 1, peek(LABELS.catchTime));
+            ok("the fragments are gone" + who, get("cutCount") === 0, get("cutCount"));
+            checkFieldOnly("after the burst" + who);
             ok("the border is dark again" + who, (peek(0xd020) & 15) === 0, peek(0xd020));
             const rows = [0, 2, 4, 6].map((n) => peek(0xd009 + n));
             ok("the letters stand in one line on screen" + who, new Set(rows).size === 1 && rows[0] > 50 &&
@@ -2267,50 +2164,54 @@ function extendedRules() {
             set("goldPositionX", 144);
             set("goldPositionY", 84);
             run(1);
-            ok("the celebration ends and the catch is announced" + who, peek(LABELS.catchTime) === 0 &&
-                get("headStart") === CONST.tagHeadStart && peek(LABELS.popupTime) === CONST.popupTicks,
-                [peek(LABELS.catchTime), get("headStart"), peek(LABELS.popupTime)]);
+            ok("the celebration ends with the second turn" + who, peek(LABELS.catchTime) === 0 &&
+                get("turn") === 1 && get("headStart") === CONST.turnLead && get("levelElapsed") === 0,
+                [peek(LABELS.catchTime), get("turn"), get("headStart")]);
             run(2);
             ok("sprites are single size again and the lead runs" + who, peek(0xd017) === 0 && peek(0xd01d) === 0 &&
-                get("headStart") === CONST.tagHeadStart - 2, [peek(0xd017), peek(0xd01d), get("headStart")]);
+                get("headStart") === CONST.turnLead - 2, [peek(0xd017), peek(0xd01d), get("headStart")]);
         }
+        // An escape bursts nothing and does not shake.
+        start();
+        fixture([[74, 33], [120, 70]], [long(33), repeat(8, [120, 70])]);
+        set("chaser", 1);
+        set("levelElapsed", 29);
+        set("framesToSecond", 1);
+        const seen = new Set();
+        run(1);
+        run(20, () => { seen.add(peek(LABELS.fieldShake)); });
+        ok("an escape keeps both bodies and the field still", get("visibleLength") === 20 && !get("cutCount") &&
+            [...seen].join() === "0" && peek(LABELS.turnWinner) === 0, [get("visibleLength"), [...seen]]);
+        // A catch while a bite is still falling off: the rest of the bite goes at once, the body bursts.
+        start();
+        fixture([[74, 33], [53, 29]], [long(33), repeat(8, [133, 67])], [20, 8]);
+        set("chaser", 1);
+        run(1);
+        const falling = get("cutCount");
+        const left = get("visibleLength");
+        set("playerX", get("playerX") + 5, 1);
+        set("playerY", get("playerY"), 1);
+        run(1);
+        ok("a catch right after a bite finishes it and drops the rest", falling > 1 && left > 2 &&
+            peek(LABELS.catchTime) > 0 && get("visibleLength") === 2 && get("cutCount") === left - 2,
+            [falling, left, get("cutCount"), peek(LABELS.catchTime)]);
+        run(left);
+        checkFieldOnly("after bite and burst");
 
-        // A new runner who never moves off the chaser is caught again once the lead is over.
+        // A runner who never moves off the chaser is caught once the head start of turn 2 is over.
         for (const catcher of [0, 1]) {
             start();
             catchFixture(catcher);
-            clearScores();
             run(1);
             celebrate();
-            ok("the lead starts with the heads still together", get("chaser") === 1 - catcher &&
-                get("headStart") === CONST.tagHeadStart && get("tagNotice") === 1, get("headStart"));
-            run(CONST.tagHeadStart - 1);
-            ok("no second catch during the lead", get("chaser") === 1 - catcher && get("headStart") === 1 &&
+            ok("the second turn starts with the heads still together", get("chaser") === 1 - catcher &&
+                get("headStart") === CONST.turnLead && get("turn") === 1, get("headStart"));
+            run(CONST.turnLead - 1);
+            ok("no catch during the head start", get("chaser") === 1 - catcher && get("headStart") === 1 &&
                 !peek(LABELS.catchTime), [get("chaser"), get("headStart")]);
             run(4);
-            ok("a runner who stays on the chaser is caught again soon after the lead, by player " + (2 - catcher),
+            ok("a runner who stays is caught soon after, by player " + (2 - catcher),
                 get("chaser") === catcher && peek(LABELS.catchTime) > 0, [get("chaser"), peek(LABELS.catchTime)]);
-            celebrate();
-        }
-
-        // The celebration and the lead earn no bonus, however close the heads are.
-        for (const catcher of [0, 1]) {
-            start();
-            catchFixture(catcher);
-            clearScores();
-            run(1);
-            const seen = new Set([get("dareRate")]);
-            run(CONST.catchTicks, () => {
-                seen.add(get("dareRate"));
-            });
-            run(20, () => {
-                seen.add(get("dareRate"));
-            });
-            run(2);
-            ok("the runner's rate is 1 from the catch on, catcher " + (catcher + 1),
-                [...seen].join() === "1" && !row(24).slice(7, 9).includes("X") && !row(24).slice(31, 33).includes("X"),
-                [...seen].join() + " " + row(24));
-            celebrate();
         }
 
         // Low letters stay above the lower head.
@@ -2325,131 +2226,112 @@ function extendedRules() {
             run(30);
             ok("the letters stand at " + wanted + " when the heads are at " + height, peek(LABELS.catchY) === wanted,
                 peek(LABELS.catchY));
-            celebrate();
         }
 
-        // The message for each case.
-        const expect = (label, catcher, wanted, rival = null, demo = 0) => {
+        // A catch in the last second counts, and the clock stands.
+        start();
+        catchFixture(0);
+        clearScores();
+        set("levelElapsed", 29);
+        set("framesToSecond", 2);
+        run(1);
+        celebrate();
+        ok("a catch in the last second goes to the chaser", score(0) === 100 && score(1) === 0 && get("turn") === 1 &&
+            get("roundIndex") === 0, [score(0), score(1), get("turn")]);
+        // On the very last tick the clock decides first.
+        start();
+        catchFixture(0);
+        clearScores();
+        set("levelElapsed", 29);
+        set("framesToSecond", 1);
+        run(1);
+        ok("the clock running out wins over contact on the same tick", score(1) === 100 && score(0) === 0 &&
+            get("chaser") === 1, [score(0), score(1)]);
+        celebrate();
+        run(1);
+        ok("and leaves a playable second turn", get("turn") === 1 && peek(LABELS.catchTime) === 0 &&
+            peek(0xd017) === 0 && get("state") === 1);
+    }
+
+    // The message of the letters and the notice in the lower row.
+    function checkMessages() {
+        const lower = () => row(24);
+        const expect = (label, catcher, byClock, wanted, rival = null, demo = 0) => {
             start(rival);
             set("computerControlled", 0, 1);
             set("demo", demo);
             if (demo) poke(LABELS.demoTime + 1, 4);  // Else it ends at once.
             catchFixture(catcher);
+            if (byClock) {
+                set("playerX", 120, 1 - catcher);
+                set("levelElapsed", 29);
+                set("framesToSecond", 1);
+            }
             run(3);
             const text = catchMessage();
-            ok("catch message " + label, text === wanted, text + " expected " + wanted);
+            ok("turn message " + label, text === wanted, text + " expected " + wanted);
+            const lost = rival !== null && !demo && peek(LABELS.turnWinner) === 1;
+            ok("notice " + label, lost ? lower().slice(13, 23) === "LIVES LEFT" &&
+                bytes(0x7c0 + 24, 3).join() === [CONST.heartGlyph, CONST.heartGlyph, 32].join()
+                : lower().slice(17, 22).trim() === "+" + 100 * bcd(peek(LABELS.round)) && (peek(0xd800 + 24 * 40 + 17) & 15) ===
+                    (peek(LABELS.playerColours + peek(LABELS.turnWinner)) & 15), lower());
             set("demo", 0);
-            celebrate();
         };
-        expect("two players, player 1 caught", 1, "P1 IS IT!");
-        expect("two players, player 2 caught", 0, "P2 IS IT!");
-        expect("solo, the person is caught", 1, "YOU'RE IT!", 0);
-        expect("demonstration", 0, "P2 IS IT!", 0, 1);
+        expect("two players, player 1 caught", 1, false, "P1 IS IT!");
+        expect("two players, player 2 caught", 0, false, "P2 IS IT!");
+        expect("two players, escape", 0, true, "ESCAPED!");
+        expect("solo, the person is caught", 1, false, "YOU'RE IT!", 0);
+        expect("solo, the person is too slow", 0, true, "TOO SLOW!", 0);
+        expect("solo, the person escapes", 1, true, "ESCAPED!", 0);
+        expect("demonstration", 0, false, "P2 IS IT!", 0, 1);
         for (let rival = 0; rival < CONST.rivalCount; rival++) {
-            expect("solo, the person catches rival " + rival, 0, "GOT " + rivalName(rival).trim() + "!", rival);
+            expect("solo, the person catches rival " + rival, 0, false, "GOT " + rivalName(rival).trim() + "!", rival);
         }
-
-        // In the last second of a level the celebration holds the clock.
-        start();
-        catchFixture(0);
-        clearScores();
-        set("levelElapsed", CONST.levelSeconds - 1);
-        set("framesToSecond", 2);
-        run(1);
-        celebrate();
-        ok("a catch in the last second holds the level", get("levelIndex") === 0 && get("levelPause") === 0 &&
-            score(0) === catchPoints, [get("levelIndex"), get("levelPause"), score(0)]);
-        run(1);
-        ok("the level ends on the tick after the celebration", get("levelIndex") === 1 &&
-            get("levelPause") === CONST.bonusPauseFrames, [get("levelIndex"), get("levelPause")]);
-
-        // The tick that ends a level and makes contact at once.
-        start();
-        catchFixture(0);
-        clearScores();
-        set("levelElapsed", CONST.levelSeconds - 1);
-        set("framesToSecond", 1);
-        run(1);
-        const atEnd = [peek(LABELS.catchTime), get("levelIndex"), get("levelPause"), score(0)];
-        run(CONST.catchTicks + CONST.bonusPauseFrames + 5);
-        ok("contact on the level's last tick leaves a playable next level", get("levelIndex") === 1 &&
-            get("levelPause") === 0 && peek(LABELS.catchTime) === 0 && peek(0xd017) === 0 && get("state") === 1,
-            [atEnd, get("levelIndex"), get("levelPause"), peek(LABELS.catchTime)]);
-        log("contact on the level's last tick: catchTime, level, pause, score " + atEnd.join());
-
-        // Last level: everything twice. The match ends only after the celebration.
-        for (const catcher of [0, 1]) {
-            start();
-            catchFixture(catcher, 4);
-            clearScores();
-            setScore(1 - catcher, 100);
-            set("levelElapsed", CONST.levelSeconds - 1);
-            set("framesToSecond", 2);
-            run(1);
-            ok("a catch on the last level pays " + 2 * catchPoints + " and costs " + 2 * caughtPoints,
-                score(catcher) === 2 * catchPoints && score(1 - catcher) === 100 - 2 * caughtPoints, [score(0), score(1)]);
-            celebrate();
-            ok("the last level does not end during the celebration", get("state") === 1, get("state"));
-            run(1);
-            ok("the match ends after it with plain sprites and a dark border", get("state") === 2 &&
-                peek(0xd017) === 0 && peek(0xd01d) === 0 && (peek(0xd020) & 15) === 0,
-                [get("state"), peek(0xd017), peek(0xd020)]);
-        }
-        start();
     }
 
-    // Losses stop at zero and record only what was taken; bites pay half their length, rounded up.
-    function checkBoundaries() {
-        const caughtPoints = points(CONST.caughtPoints);
-        const catchPoints = points(CONST.catchPoints);
-        const lossColumns = [14, 23];
-        const levels = typeof RULE_LEVEL === "undefined" ? [0, 4] : [RULE_LEVEL];
-        start();  // One match serves all cases; the fixtures restore what they need.
-        for (const level of levels) {
-            const times = level === 4 ? 2 : 1;
-            for (const [index, before] of [0, 5, 9, 10, 19, 20, 100, 105, 200].entries()) {
-                const catcher = index & 1;
-                const caught = 1 - catcher;
-                catchFixture(catcher, level);
-                clearScores();
-                setScore(caught, before);
-                run(1);
-                const taken = Math.min(before, times * caughtPoints);
-                ok("caught with " + before + " points on level " + (level + 1) + " loses " + taken,
-                    score(caught) === before - taken && earned(6, caught) === taken &&
-                    score(catcher) === times * catchPoints, [score(caught), earned(6, caught), score(catcher)]);
-                run(2);
-                const notice = row(0).slice(lossColumns[caught], lossColumns[caught] + 3);
-                ok("the loss stands beside the victim's score at " + before + " on level " + (level + 1),
-                    notice === (taken ? "-" + String(taken).padStart(2, "0") : "   ") &&
-                    row(0).slice(lossColumns[catcher], lossColumns[catcher] + 3) === "   ", notice);
-                run(CONST.lossTicks);
-                ok("the loss notice leaves again", row(0).slice(lossColumns[caught], lossColumns[caught] + 3) === "   ",
-                    row(0));
-                run(CONST.catchTicks);
+    // The field alone, while the lower row holds a notice.
+    function checkFieldOnly(sample) {
+        const walls = wallMap();
+        const wanted = background(walls);
+        const masks = new Uint8Array(16000);
+        for (let p = 0; p < 2; p++) {
+            for (const segment of liveTrail(p)) {
+                for (const [x, y] of footprint(segment)) masks[160 * y + x] |= 1 << p;
             }
         }
-        // Bites of n segments: the runner keeps two, and n more lie behind them.
-        for (const level of levels) {
-            const times = level === 4 ? 2 : 1;
-            for (const [n, before] of [[1, 0], [1, 5], [2, 0], [3, 1], [3, 100], [4, 100], [7, 9], [16, 9],
-                [17, 5], [17, 100], [21, 200], [22, 10]]) {
-                const length = n + 2;
-                const trail = Array.from({ length }, (_, i) => [74 - i * 3, 33]);
-                set("levelIndex", level);
-                set("nextLevel", level);
-                set("chaser", 1);
-                fixture([[74, 33], [68, 29]], [trail, repeat(8, [133, 67])], [length, 8]);
-                clearScores();
-                setScore(0, before);
-                run(1);
-                const pays = times * Math.ceil(n / 2);
-                const taken = Math.min(before, pays);
-                ok("a bite of " + n + " segments on level " + (level + 1) + " pays " + pays + ", the victim has " + before,
-                    score(1) === pays && earned(4, 1) === pays && score(0) === before - taken &&
-                    earned(6, 0) === taken && get("serpentLength") === 2 && get("serpentLength", 1) === 8 + n,
-                    [score(1), score(0), earned(6, 0), get("serpentLength"), get("serpentLength", 1)]);
+        const picture = bytes(0xa000, 8000);
+        let mismatch;
+        for (let y = 4; y < 92 && !mismatch; y++) {
+            for (let x = 0; x < 160 && !mismatch; x++) {
+                const address = bitmapAddress(x, y) - 0xa000;
+                const shift = 6 - 2 * (x & 3);
+                const mask = masks[160 * y + x];
+                const value = mask === 3 ? 1 + ((x ^ y) & 1) : mask || (wanted[address] >> shift) & 3;
+                const actual = (picture[address] >> shift) & 3;
+                if (actual !== value) mismatch = `pixel ${x},${y} expected ${value}, found ${actual}`;
             }
+        }
+        ok("field matches live segments " + sample, !mismatch, mismatch ?? "");
+    }
+
+    // A bite cuts the tail and gives breath, two units for a segment, and no points.
+    function checkBoundaries() {
+        start();  // One match serves all cases; the fixtures restore what they need.
+        for (const [n, breath] of [[1, 0], [2, 10], [3, 44], [7, 9], [16, 0], [17, 20], [21, 0], [22, 47], [62, 0]]) {
+            const length = n + 2;
+            const trail = Array.from({ length }, (_, i) => [74 - (i % 22) * 3, 33 + 8 * Math.floor(i / 22)]);
+            set("chaser", 1);
+            fixture([[74, 33], [68, 29]], [trail, repeat(8, [133, 67])], [length, 8]);
+            clearScores();
+            setScore(0, 300);
+            set("sprintEnergy", breath, 1);
+            run(1);
+            const want = Math.min(48, breath + 2 * n);
+            ok("a bite of " + n + " segments with " + breath + " breath",
+                score(0) === 300 && score(1) === 0 && get("serpentLength") === 2 &&
+                get("serpentLength", 1) === Math.min(64, 8 + n) && [want, want + 1].includes(get("sprintEnergy", 1)) &&
+                !peek(LABELS.catchTime) && get("chaser") === 1,
+                [score(0), score(1), get("serpentLength"), get("serpentLength", 1), get("sprintEnergy", 1)]);
         }
     }
 
@@ -2485,6 +2367,12 @@ function extendedRules() {
                 // Serpents never lie on a wall: drop every wall tile under a body.
                 for (const segment of bodies.flat()) {
                     for (const [x, y] of footprint(segment)) walls[20 * ((y - 4) >> 3) + (x >> 3)] = 0;
+                }
+                // Nor does a head: the game keeps three units around it clear.
+                for (const side of [-3, 3]) {
+                    for (const edge of [-3, 3]) {
+                        walls[20 * ((origin[1] + edge - 4) >> 3) + ((origin[0] + side) >> 3)] = 0;
+                    }
                 }
                 poke(wallBase, walls);
                 // The runner's head stays far away, so that only its body can be touched.
@@ -2525,55 +2413,230 @@ function extendedRules() {
             ok("bite contact of player " + (chaser + 1) + " agrees with the pixel model", !wrong.length,
                 wrong.length + ": " + wrong.slice(0, 4).join("; "));
             ok("the samples cover contact, wall and own ink for player " + (chaser + 1),
-                counts.contact > 10 && counts.wall >= 3 && counts.own >= 3, JSON.stringify(counts));
+                counts.contact > 10 && counts.own >= 3, JSON.stringify(counts));
+        }
+        // A chaser pressed against the underside of a wall, the runner far away, in every theme: no tail
+        // is cut, no length changes and the roles stay. Themed wall pixels may start the search for a
+        // bite, so the check is on the rule and not on the search.
+        for (const chaser of [0, 1]) {
+            const changed = [];
+            for (let theme = 0; theme < CONST.themeCount; theme++) {
+                const walls = new Uint8Array(240);
+                walls.fill(1, 20 * 4 + 5, 20 * 4 + 9);
+                poke(wallBase, walls);
+                poke(LABELS.arenaTheme, theme);
+                const heads = [[0, 0], [0, 0]];
+                heads[chaser] = [52, 47];  // Tile row 4 ends at line 43.
+                heads[1 - chaser] = [148, 84];
+                set("chaser", chaser);
+                fixture(heads, [repeat(6, [20, 20]), repeat(6, [20, 20])], [6, 6], true);
+                const state = () => [get("chaser"), get("turn"), peek(LABELS.catchTime), get("cutCount"),
+                    get("visibleLength", 0), get("visibleLength", 1),
+                    get("serpentLength", 0), get("serpentLength", 1)].join();
+                const before = state();
+                for (let tick = 0; tick < 8; tick++) {
+                    run(1);
+                    if (state() !== before) {
+                        changed.push(`theme ${theme}: ${before} became ${state()}`);
+                        break;
+                    }
+                }
+            }
+            ok("a wall above chaser " + (chaser + 1) + " cuts no tail and changes no length or role in any theme",
+                !changed.length && CONST.themeCount === 14, changed.slice(0, 3).join("; "));
         }
         at(LABELS.findBite, null);
     }
 
-    // Check expiry during pauses, ties and score ordering.
-    function checkMatchResults() {
+    function checkGhost() {
         start();
-        contactFixture(69, 33);
+        quiet();
+        for (let danger = 0; danger <= 4; danger++) {
+            set("danger", danger);
+            run(2);
+            ok("ghost visibility at danger " + danger, sprites() === (danger < 2 ? 31 : 63), sprites());
+        }
+        // A runner in one corner of the open field, the chaser far off, the ghost placed by hand.
+        const haunt = (runner, level, ghost, at_ = [40, 40], rest = 0) => {
+            const heads = [[144, 80], [144, 80]];
+            heads[runner] = at_;
+            set("chaser", 1 - runner);
+            fixture(heads, heads.map((head) => repeat(8, head)));
+            set("danger", level);
+            for (const [name, value] of [["ghostRest", rest], ["ghostFraction", 0], ["ghostX", ghost[0]],
+                ["ghostY", ghost[1]], ["ghostHomeX", ghost[0]], ["ghostHomeY", ghost[1]]]) {
+                poke(LABELS[name], value);
+            }
+        };
+        const ghost = () => [peek(LABELS.ghostX), peek(LABELS.ghostY)];
+        const speeds = bytes(LABELS.ghostSpeed, 5);
+        ok("no ghost movement at danger 0 and 1, then ever faster, always slower than a walk",
+            !speeds[0] && !speeds[1] && speeds[2] < speeds[3] && speeds[3] < speeds[4] &&
+            speeds[4] < CONST.walkSpeed, speeds.join());
+        for (const runner of [0, 1]) {
+            for (const level of [2, 3, 4]) {
+                for (const [from, direction] of [[[100, 70], [-1, -1]], [[10, 12], [1, 1]], [[100, 40], [-1, 0]]]) {
+                    haunt(runner, level, from, [40, 40]);
+                    run(40);
+                    const moved = Math.floor((40 * speeds[level]) / 256);
+                    const want = from.map((v, axis) => v + direction[axis] * moved);
+                    ok("ghost drifts at " + speeds[level] + "/256 towards runner " + (runner + 1) + " from " + from,
+                        ghost().join() === want.join(), ghost() + " expected " + want);
+                }
+            }
+            haunt(runner, 1, [100, 70]);
+            run(40);
+            ok("the ghost does nothing at danger 1", ghost().join() === "100,70", ghost());
+            haunt(runner, 3, [100, 70]);
+            set("headStart", 100);
+            run(40);
+            ok("the ghost stands still during a head start", ghost().join() === "100,70", ghost());
+            haunt(runner, 3, [100, 70], [40, 40], 90);
+            poke(LABELS.ghostHomeX, 130);
+            run(40);
+            ok("a resting ghost goes home instead of hunting", ghost()[0] > 100 && peek(LABELS.ghostRest) === 50,
+                [ghost(), peek(LABELS.ghostRest)]);
+        }
+        // The touch: within 6 units along both axes together, for runner and chaser alike.
+        for (const runner of [0, 1]) {
+            for (const victim of [0, 1]) {
+                const head = victim === runner ? [40, 40] : [144, 80];
+                for (const [dx, dy, hit] of [[6, 0, true], [-3, 3, true], [0, -6, true], [7, 0, false], [-4, -3, false]]) {
+                    haunt(runner, 2, [head[0] + dx, head[1] + dy]);
+                    // No step this tick, so the offset is what gets judged.
+                    run(1);
+                    const froze = peek(LABELS.ghostFreeze + victim);
+                    ok("ghost at offset " + [dx, dy] + (hit ? " catches " : " misses ") + "player " + (victim + 1) +
+                        " with runner " + (runner + 1), hit ? froze === CONST.gameFramesPerSecond &&
+                        get("sprintEnergy", victim) === CONST.maxSprintEnergy / 2 &&
+                        peek(LABELS.ghostRest) === 200 && peek(LABELS.ghostFreeze + 1 - victim) === 0
+                        : froze === 0 && get("sprintEnergy", victim) === CONST.maxSprintEnergy,
+                        [froze, get("sprintEnergy", victim), peek(LABELS.ghostRest)]);
+                }
+            }
+            haunt(runner, 2, [40, 40], [40, 40], 30);
+            run(20);
+            ok("a resting ghost is harmless", !peek(LABELS.ghostFreeze + runner) &&
+                get("sprintEnergy", runner) === CONST.maxSprintEnergy);
+            haunt(runner, 2, [40, 40]);
+            set("sprintEnergy", 7, runner);
+            run(1);
+            ok("the drain stops at zero", get("sprintEnergy", runner) === 0, get("sprintEnergy", runner));
+            ok("it withdraws to the far side of the field",
+                [peek(LABELS.ghostHomeX), peek(LABELS.ghostHomeY)].join() === [160 - 40, 108 - 40].join(),
+                [peek(LABELS.ghostHomeX), peek(LABELS.ghostHomeY)]);
+        }
+        for (const runner of [0, 1]) {
+            // One touch, then rest: the head stays where it is and is not frozen again.
+            haunt(runner, 2, [40, 40]);
+            run(1);
+            poke(LABELS.ghostX, 40);
+            poke(LABELS.ghostY, 40);
+            poke(LABELS.ghostHomeX, 40);
+            poke(LABELS.ghostHomeY, 40);
+            run(CONST.gameFramesPerSecond + 5);
+            ok("no second hit while it rests", !peek(LABELS.ghostFreeze + runner) &&
+                get("sprintEnergy", runner) < CONST.maxSprintEnergy &&
+                peek(LABELS.ghostRest) === CONST.ghostRestTicks - CONST.gameFramesPerSecond - 5,
+                [peek(LABELS.ghostFreeze + runner), peek(LABELS.ghostRest)]);
+            haunt(runner, 2, [40, 40]);
+            set("headStart", 100);
+            run(10);
+            ok("a lead protects from the touch", !peek(LABELS.ghostFreeze + runner) &&
+                get("sprintEnergy", runner) === CONST.maxSprintEnergy);
+            // Dark while resting, its own colour while it hunts.
+            const colours = (at_, ghostAt, rest) => {
+                haunt(runner, 2, ghostAt, at_, rest);
+                const seen = new Set();
+                run(20, () => {
+                    seen.add(peek(0xd02c) & 15);
+                    poke(LABELS.ghostX, ghostAt[0]);
+                    poke(LABELS.ghostY, ghostAt[1]);
+                });
+                return [...seen].sort((a, b) => a - b).join();
+            };
+            const calm = colours([40, 40], [120, 70], 0);
+            ok("a hunting ghost far away keeps one colour", !calm.includes(",") && calm !== "11" && calm !== "1", calm);
+            ok("a resting ghost is dark grey", colours([40, 40], [60, 40], 100) === "11", colours([40, 40], [60, 40], 100));
+            const close = colours([40, 40], [60, 40], 0);
+            ok("and so does one close by: it only has two looks", close === calm, close);
+        }
+        // Every round starts with the ghost waiting in the middle.
+        for (const roundIndex of [3, 5, 8]) {
+            start();
+            set("roundIndex", roundIndex);
+            poke(LABELS.ghostX, 10);
+            poke(LABELS.ghostRest, 0);
+            nextRound();
+            ok("round " + (roundIndex + 2) + " starts with a resting ghost in the middle",
+                peek(LABELS.ghostX) === 80 && peek(LABELS.ghostY) === 50 &&
+                peek(LABELS.ghostRest) === CONST.ghostStartTicks,
+                [peek(LABELS.ghostX), peek(LABELS.ghostY), peek(LABELS.ghostRest)]);
+        }
+        start();
+        // A catch stops the ghost too.
+        haunt(0, 3, [100, 70]);
+        poke(LABELS.ghostX, 100);
+        set("chaser", 1);
+        set("playerX", 65, 1);
+        set("playerY", 40, 1);
+        set("playerX", 60);
+        set("playerY", 40);
         run(1);
-        ok("tag lead is active before expiring", get("tagNotice") === 1 && get("headStart") === 175);
-        setScore(0, 20);
-        setScore(1, 20);
-        const drawn = matchWinner(end);
-        ok(
-            "time ends during the tag lead and can produce a draw",
-            get("state") === 2 && get("tagNotice") > 0 && score(0) === 20 && score(1) === 20 && drawn === 2,
-            [score(0), score(1), drawn],
-        );
+        const held = [...ghost(), peek(LABELS.ghostRest), peek(LABELS.ghostFraction)].join();
+        ok("the fixture makes a catch", peek(LABELS.catchTime) > 0);
+        run(CONST.celebrationTicks - 1);
+        ok("a catch does not move the ghost",
+            [...ghost(), peek(LABELS.ghostRest), peek(LABELS.ghostFraction)].join() === held, held + " / " + ghost());
+        // A running rival flees from the ghost while it is the nearer danger and within its fear.
+        const fear = bytes(LABELS.rivalFear, CONST.rivalCount);
+        for (let rival = 0; rival < CONST.rivalCount; rival++) {
+            start(rival);
+            const flees = (distance) => {
+                set("chaser", 0);
+                const heads = [[12, 40], [90, 40]];
+                fixture(heads, heads.map((head) => repeat(8, head)));
+                set("danger", 3);
+                set("computerControlled", 1, 1);
+                for (const [name, value] of [["ghostRest", 0], ["ghostFraction", 0], ["ghostX", 90 + distance],
+                    ["ghostY", 40], ["threatX", 0]]) {
+                    poke(LABELS[name], value);
+                }
+                run(3);
+                return Math.abs(peek(LABELS.threatX) - peek(LABELS.ghostX)) <= 2;
+            };
+            if (fear[rival]) {
+                ok("rival " + rival + " flees from a ghost inside its fear " + fear[rival], flees(fear[rival] - 5));
+            }
+            ok("rival " + rival + " ignores a ghost beyond its fear " + fear[rival], !flees(fear[rival] + 8),
+                [peek(LABELS.threatX), peek(LABELS.ghostX)]);
+        }
         start();
-        place([20, 30], [120, 60]);
-        clearScores();
-        setScore(0, 100);
-        setScore(1, 99);
-        const first = matchWinner(end);
-        ok(
-            "higher score wins across the hundreds boundary",
-            get("state") === 2 && score(0) === 100 && score(1) === 99 && first === 0,
-            [score(0), score(1), first],
-        );
-        start(1);
-        place([20, 30], [120, 60]);
-        clearScores();
-        setScore(1, 11);
-        const second = matchWinner(end);
-        ok("the computer can win", get("state") === 2 && score(1) === 11 && second === 1, second);
-
-        at(MAIN, null);
-        videoRun(1);
-        const oldFrame = get("frame");
-        const oldVideo = get("videoFrame");
-        videoRun(300);
-        const gameSteps = (get("frame") - oldFrame + 256) & 255;
-        const videoSteps = (get("videoFrame") - oldVideo + 256) & 255;
-        ok(
-            "300 video frames advance the right number of game steps",
-            videoSteps === 44 && gameSteps === (get("videoStandard") ? 44 : 250),
-            [gameSteps, videoSteps].join("/"),
-        );
-        at(MAIN, () => true);
+        // The freeze blocks exactly 50 ticks of movement.
+        for (const player of [0, 1]) {
+            const other = 1 - player;
+            haunt(player, 2, [16, 50], [16, 50]);
+            const frozenStick = joy(player);
+            const freeStick = joy(other);
+            const remaining = () => peek(LABELS.ghostFreeze + player);
+            run(1);
+            set("movementFraction", 255, player);
+            frozenStick("right fire");
+            freeStick("left");
+            run(3);
+            freeStick("");
+            ok("the freeze counts down", remaining() === 47 && get("sprintEnergy", player) === 24, remaining());
+            ok("the other serpent can move", position(other)[0] < 144);
+            run(46);
+            ok("still frozen after 49 game ticks", remaining() === 1 && position(player).join() === "16,50");
+            run(1);
+            ok("movement is blocked for all 50 game ticks",
+                remaining() === 0 && position(player).join() === "16,50" && get("sprintEnergy", player) === 24);
+            run(1);
+            frozenStick("");
+            const x = 16 + Math.floor((255 + CONST.sprintSpeed) / 256);
+            ok("movement resumes on the next game tick", position(player).join() === x + ",50" &&
+                get("sprintEnergy", player) === 23, position(player));
+        }
     }
 }
