@@ -4,6 +4,7 @@
 ; Read the career and show the title for the first time. In: a machine set up by setup.asm. Clobbers: A, X, Y.
 enterTitle      jsr quietScreen               ; Read the career first: the drive needs the interrupts off.
                 jsr startCareer
+                sei                           ; The title's interrupt needs code that is unpacked now. showText allows it.
                 jsr showTitle
 
 ; Wait for the frame raster and run the PAL-rate game on either video standard.

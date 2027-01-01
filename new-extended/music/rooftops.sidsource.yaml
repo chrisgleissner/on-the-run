@@ -23,6 +23,7 @@ instruments:
   lead: { waveform: pulse, adsr: [0, 7, 9, 4], pulsetable: { loop: 1, steps: [{ set: 0.3 }, { add: 24, frames: 30 }, { add: -24, frames: 30 }] }, vibrato: { depth: 0.25, rate: 6, delay: 8, fade: 8 } }
   fiddle: { waveform: saw, adsr: [0, 8, 10, 4], wavetable: [{ wave: pulse, note: "+12" }, { wave: saw, note: "+0" }], vibrato: { depth: 0.25, rate: 6, delay: 8, fade: 8 } }
   flute: { waveform: tri, adsr: [0, 7, 11, 5], wavetable: [{ wave: tri, note: "+0" }], vibrato: { depth: 0.25, rate: 6, delay: 9, fade: 8 } }
+  drop: { waveform: pulse, pulse_width: 0.15, adsr: [0, 5, 0, 3], pulsetable: { steps: [{ set: 0.12 }, { add: 40, frames: 10 }] } }
 voices:
   - id: 1
     name: bass
@@ -98,24 +99,24 @@ voices:
       run:
         length: 0.25
         groove: >-
-          E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck C4@pluck G4@pluck C4@pluck |
-          E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck |
-          D4@pluck B3@pluck G3@pluck B3@pluck D4@pluck B3@pluck G3@pluck B3@pluck D4@pluck B3@pluck G3@pluck B3@pluck D4@pluck B3@pluck G3@pluck B3@pluck |
-          D4@pluck A3@pluck F#3@pluck A3@pluck D4@pluck A3@pluck F#3@pluck A3@pluck D4@pluck A3@pluck F#3@pluck A3@pluck D4@pluck A3@pluck F#3@pluck A3@pluck
+          E4@drop B3@drop G3@drop B3@drop E4@drop B3@drop G3@drop B3@drop E4@drop B3@drop G3@drop B3@drop E4@drop C4@drop G4@drop C4@drop |
+          E4@drop C4@drop G3@drop C4@drop E4@drop C4@drop G3@drop C4@drop E4@drop C4@drop G3@drop C4@drop E4@drop C4@drop G3@drop C4@drop |
+          D4@drop B3@drop G3@drop B3@drop D4@drop B3@drop G3@drop B3@drop D4@drop B3@drop G3@drop B3@drop D4@drop B3@drop G3@drop B3@drop |
+          D4@drop A3@drop F#3@drop A3@drop D4@drop A3@drop F#3@drop A3@drop D4@drop A3@drop F#3@drop A3@drop D4@drop A3@drop F#3@drop A3@drop
       runhalf:
         length: 0.25
         groove: >-
-          E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck |
-          E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck |
-          E4@pluck C4@pluck A3@pluck C4@pluck E4@pluck C4@pluck A3@pluck C4@pluck E4@pluck C4@pluck A3@pluck C4@pluck E4@pluck C4@pluck A3@pluck C4@pluck |
-          D#4@pluck B3@pluck F#3@pluck B3@pluck D#4@pluck B3@pluck F#3@pluck B3@pluck D#4@pluck B3@pluck F#3@pluck B3@pluck D#4@pluck B3@pluck F#3@pluck B3@pluck
+          E4@drop B3@drop G3@drop B3@drop E4@drop B3@drop G3@drop B3@drop E4@drop B3@drop G3@drop B3@drop E4@drop B3@drop G3@drop B3@drop |
+          E4@drop C4@drop G3@drop C4@drop E4@drop C4@drop G3@drop C4@drop E4@drop C4@drop G3@drop C4@drop E4@drop C4@drop G3@drop C4@drop |
+          E4@drop C4@drop A3@drop C4@drop E4@drop C4@drop A3@drop C4@drop E4@drop C4@drop A3@drop C4@drop E4@drop C4@drop A3@drop C4@drop |
+          D#4@drop B3@drop F#3@drop B3@drop D#4@drop B3@drop F#3@drop B3@drop D#4@drop B3@drop F#3@drop B3@drop D#4@drop B3@drop F#3@drop B3@drop
       runfull:
         length: 0.25
         groove: >-
-          E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck |
-          E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck |
-          E4@pluck C4@pluck A3@pluck C4@pluck E4@pluck C4@pluck A3@pluck C4@pluck D#4@pluck B3@pluck F#3@pluck B3@pluck D#4@pluck B3@pluck F#3@pluck B3@pluck |
-          E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck
+          E4@drop B3@drop G3@drop B3@drop E4@drop B3@drop G3@drop B3@drop E4@drop B3@drop G3@drop B3@drop E4@drop B3@drop G3@drop B3@drop |
+          E4@drop C4@drop G3@drop C4@drop E4@drop C4@drop G3@drop C4@drop E4@drop C4@drop G3@drop C4@drop E4@drop C4@drop G3@drop C4@drop |
+          E4@drop C4@drop A3@drop C4@drop E4@drop C4@drop A3@drop C4@drop D#4@drop B3@drop F#3@drop B3@drop D#4@drop B3@drop F#3@drop B3@drop |
+          E4@drop B3@drop G3@drop B3@drop E4@drop B3@drop G3@drop B3@drop E4@drop B3@drop G3@drop B3@drop E4@drop B3@drop G3@drop B3@drop
       near:
         length: 0.25
         groove: >-
@@ -256,7 +257,7 @@ voices:
           D5@flute ~ ~ ~ ~ ~ ~ ~ F#5@flute ~ ~ ~ - - - - |
           C5@flute ~ ~ ~ ~ ~ B4@flute ~ G4@flute ~ ~ ~ ~ ~ ~ ~ |
           D5@flute ~ ~ ~ C5@flute ~ ~ ~ A5@flute ~ ~ ~ ~ ~ ~ ~ |
-          G5@flute ~ ~ ~ F#5@flute ~ ~ ~ E5@flute ~ ~ ~ B4@flute ~ ~ ~ |
+          G5@flute ~ ~ ~ ~ ~ F#5@flute ~ E5@flute ~ ~ ~ B4@flute ~ ~ ~ |
           D#5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
       landb:
         length: 0.25
