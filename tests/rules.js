@@ -742,6 +742,7 @@ function extendedRules() {
         checkField("at the computer match start");
         for (let sample = 1; sample <= 4; sample++) {
             run(40);
+            call(LABELS.updateStatus);  // After heavy drawing the bars would follow a tick later.
             checkField("during the computer match " + sample);
         }
         loadArena(0);
