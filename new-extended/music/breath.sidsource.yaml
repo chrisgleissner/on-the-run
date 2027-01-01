@@ -1,4 +1,5 @@
 # On the Run: Last Breath. A baroque engine in B minor: octaves in the bass and unbroken sixteenths above.
+# Hook: F#5 F#5 D5 G5 F#5 D5: the taunt as a fugue theme, long first note, then it falls back to where it began.
 # Voice 1: bass and drums. Voice 2: chords, hats and the follower. Voice 3: the lead, which effects may borrow.
 sidsource: 1.8
 title: "On the Run: Last Breath"
@@ -18,7 +19,6 @@ instruments:
   hunt: { waveform: saw, adsr: [0, 6, 7, 3], wavetable: [{ note: "+12" }, { note: "+0" }] }
   drop: { waveform: pulse, pulse_width: 0.15, adsr: [0, 5, 0, 3], pulsetable: { steps: [{ set: 0.12 }, { add: 40, frames: 10 }] } }
   arp: { waveform: pulse, adsr: [0, 9, 5, 5], wavetable: [{ note: chord }], pulsetable: { loop: 1, steps: [{ set: 0.2 }, { add: 16, frames: 50 }, { add: -16, frames: 50 }] } }
-  pad: { waveform: pulse, adsr: [4, 8, 9, 7], wavetable: [{ note: chord, frames: 2 }], pulsetable: { loop: 1, steps: [{ set: 0.3 }, { add: 12, frames: 60 }, { add: -12, frames: 60 }] } }
   lead: { waveform: pulse, adsr: [0, 7, 9, 4], pulsetable: { loop: 1, steps: [{ set: 0.3 }, { add: 24, frames: 30 }, { add: -24, frames: 30 }] }, vibrato: { depth: 0.25, rate: 6, delay: 8, fade: 8 } }
   fiddle: { waveform: saw, adsr: [0, 8, 10, 4], wavetable: [{ wave: pulse, note: "+12" }, { wave: saw, note: "+0" }], vibrato: { depth: 0.25, rate: 6, delay: 8, fade: 8 } }
   reed: { waveform: pulse, pulse_width: 0.48, adsr: [1, 7, 10, 6], vibrato: { depth: 0.25, rate: 6, delay: 10, fade: 8 } }
@@ -31,14 +31,14 @@ voices:
       motor:
         length: 0.25
         groove: >-
-          k&B1 - B2 - s - B2 - k&B1 - B2 - s - B2 - |
-          k&G1 - G2 - s - G2 - k&G1 - G2 - s - G2 - |
-          k&E2 - E3 - s - E3 - k&E2 - E3 - s - E3 - |
-          k&F#1 - F#2 - s - F#2 - k&F#1 - F#2 - s - F#2 - |
-          k&B1 - B2 - s - B2 - k&B1 - B2 - s - B2 - |
-          k&A1 - A2 - s - A2 - k&A1 - A2 - s - A2 - |
-          k&G1 - G2 - s - G2 - k&G1 - G2 - s - G2 - |
-          k&F#1 - F#2 - s - F#2 - k&F#1 - s - s s t t
+          k&B1 B2 B1 B2 s B2 B1 B2 k&B1 B2 B1 B2 s B2 B1 B2 |
+          k&G1 G2 G1 G2 s G2 G1 G2 k&G1 G2 G1 G2 s G2 G1 G2 |
+          k&E2 E3 E2 E3 s E3 E2 E3 k&E2 E3 E2 E3 s E3 E2 E3 |
+          k&F#1 F#2 F#1 F#2 s F#2 F#1 F#2 k&F#1 F#2 F#1 F#2 s F#2 F#1 F#2 |
+          k&B1 B2 B1 B2 s B2 B1 B2 k&B1 B2 B1 B2 s B2 B1 B2 |
+          k&A1 A2 A1 A2 s A2 A1 A2 k&A1 A2 A1 A2 s A2 A1 A2 |
+          k&G1 G2 G1 G2 s G2 G1 G2 k&G1 G2 G1 G2 s G2 G1 G2 |
+          k&F#1 F#2 F#1 F#2 s F#2 F#1 F#2 k&F#1 F#2 s - s s t t
       fifth:
         length: 0.25
         groove: >-
@@ -113,14 +113,14 @@ voices:
       choir:
         length: 0.25
         groove: >-
-          B2:min@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
-          F#2:maj@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
-          D3:maj@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
-          E3:maj@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
-          G2:maj@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
-          B2:min@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
-          E3:min@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
-          F#2:maj@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
+          B3@drop - D4@drop - F#4@drop - D4@drop - B3@drop - D4@drop - F#4@drop - D4@drop - |
+          A#3@drop - C#4@drop - F#4@drop - C#4@drop - A#3@drop - C#4@drop - F#4@drop - C#4@drop - |
+          A3@drop - D4@drop - F#4@drop - D4@drop - A3@drop - D4@drop - F#4@drop - D4@drop - |
+          G#3@drop - B3@drop - E4@drop - B3@drop - G#3@drop - B3@drop - E4@drop - B3@drop - |
+          B3@drop - D4@drop - G4@drop - D4@drop - B3@drop - D4@drop - G4@drop - D4@drop - |
+          B3@drop - D4@drop - F#4@drop - D4@drop - B3@drop - D4@drop - F#4@drop - D4@drop - |
+          B3@drop - E4@drop - G4@drop - E4@drop - B3@drop - E4@drop - G4@drop - E4@drop - |
+          A#3@drop - E4@drop - F#4@drop - E4@drop - A#3@drop - E4@drop - F#4@drop - E4@drop -
       canon:
         length: 0.25
         groove: >-
@@ -184,14 +184,14 @@ voices:
       lament:
         length: 0.25
         groove: >-
-          F#5@reed ~ ~ ~ ~ ~ ~ ~ D5@reed ~ ~ ~ B4@reed ~ ~ ~ |
-          C#5@reed ~ ~ ~ ~ ~ ~ ~ A#4@reed ~ ~ ~ ~ ~ ~ ~ |
-          A5@reed ~ ~ ~ ~ ~ ~ ~ F#5@reed ~ ~ ~ D5@reed ~ ~ ~ |
-          E5@reed ~ ~ ~ ~ ~ ~ ~ B4@reed ~ ~ ~ ~ ~ ~ ~ |
-          D5@reed ~ ~ ~ G5@reed ~ ~ ~ B5@reed ~ ~ ~ ~ ~ ~ ~ |
-          F#5@reed ~ ~ ~ ~ ~ ~ ~ D5@reed ~ ~ ~ ~ ~ ~ ~ |
-          G5@reed ~ ~ ~ ~ ~ ~ ~ E5@reed ~ ~ ~ ~ ~ ~ ~ |
-          F#5@reed ~ ~ ~ E5@reed ~ ~ ~ C#5@reed ~ ~ ~ A#4@reed ~ ~ ~
+          F#5@reed ~ ~ ~ ~ ~ G5@reed ~ F#5@reed ~ ~ ~ D5@reed ~ ~ ~ |
+          C#5@reed ~ ~ ~ ~ ~ E5@reed ~ C#5@reed ~ ~ ~ A#4@reed ~ ~ ~ |
+          A5@reed ~ ~ ~ ~ ~ B5@reed ~ A5@reed ~ ~ ~ F#5@reed ~ ~ ~ |
+          E5@reed ~ ~ ~ ~ ~ F#5@reed ~ E5@reed ~ ~ ~ B4@reed ~ ~ ~ |
+          D5@reed ~ ~ ~ G5@reed ~ ~ ~ B5@reed ~ ~ ~ ~ ~ A5@reed ~ |
+          F#5@reed ~ ~ ~ ~ ~ E5@reed ~ D5@reed ~ ~ ~ B4@reed ~ ~ ~ |
+          E5@reed ~ ~ ~ G5@reed ~ ~ ~ B5@reed ~ ~ ~ G5@reed ~ ~ ~ |
+          A#5@reed ~ ~ ~ F#5@reed ~ ~ ~ E5@reed ~ ~ ~ C#5@reed ~ ~ ~
       solo:
         length: 0.25
         groove: >-
