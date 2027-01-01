@@ -88,7 +88,7 @@ compact form that `player.asm` plays. It accepts only songs whose rows all last 
 | `$a000–$bfff` | Field or title bitmap |
 | `$c800–$dfff` | Store, part 4, half of it below the I/O registers |
 | `$e000–$faff` | In a match the counts of overlapping trail stamps, otherwise the code of title and result |
-| `$fb00–$ffbf` | Pitches and counts for pixels below the stamps |
+| `$fb00–$ffbf` | Pitches and animation steps of the star and the gold |
 
 The store holds what is not needed all the time, packed with ZX02: the title picture, the arenas with their
 styles, the code of title and result, and the songs. `tools/store.py` divides it among the four gaps.
@@ -115,4 +115,4 @@ styles, the code of title and result, and the songs. `tools/store.py` divides it
 | `art/` | Python scripts that draw the font, the title picture, the arenas and the styles, and convert the songs |
 
 `art/layouts.py` checks the arenas and prints `layouts.asm`, `art/themes.py` prints `themes.asm`. The build runs
-the other two scripts itself.
+the other scripts itself.
