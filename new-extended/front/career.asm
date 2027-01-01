@@ -272,7 +272,8 @@ startWatch      lda #$ff
                 rts
 
 closeKernal     jsr kernalClear
-stopWatch       lda #ciaDisableInterrupts
+stopWatch       sei                           ; The KERNAL allows interrupts, but the title's code is not unpacked yet.
+                lda #ciaDisableInterrupts
                 sta ciaNmiControl
                 lda ciaNmiControl
                 lda #0
@@ -302,7 +303,6 @@ abandon         ldx watchStack
                 lda #3
                 sta $9a
                 jsr stopWatch
-                cli
                 sec
                 rts
 

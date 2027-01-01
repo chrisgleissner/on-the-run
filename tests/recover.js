@@ -11,7 +11,15 @@ const press = (keys) => { joy2(keys); run(4); joy2(""); run(4); };
 const career = () => bytes(LABELS.career, CONST.careerSize - 1).join();
 const best = () => String.fromCharCode(...bytes(LABELS.hall, 3).map((code) => code + 64)) + "/" +
     bytes(LABELS.hall + CONST.hallScore, 3).join();
+// An interrupt before the title's code is unpacked would run whatever lies there, so none may be allowed
+// from the first look at the file on.
+let open = 0;
+at(LABELS.checksum, () => { open += !(cpu().flags & 4); });
+at(LABELS.showTitle, () => { open += !(cpu().flags & 4); });
 run(700);
+at(LABELS.checksum, null);
+at(LABELS.showTitle, null);
+check(!open, "no interrupt may run before the title is ready: " + open);
 check(peek(ZP.state) === 0, "the title must appear");
 if (old) {
     check(career() === bytes(LABELS.careerDefaults, CONST.careerSize - 1).join(), "the old file must leave the defaults");
