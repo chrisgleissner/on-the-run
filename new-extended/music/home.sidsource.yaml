@@ -1,5 +1,7 @@
 # On the Run: Home Before Dark. The calm song of the score tables, in C major: a bass that rocks on the beats.
-# Hook: E5 G5 A5, G5 E5 D5: three notes up, three notes down, slow enough to sing in one breath.
+# Hook: 5 3 2 7, G4 E5 D5 B4: a warm leap of a sixth and two notes back down, slow enough to sing in one breath. The
+# next line leaps from A to F, and the third goes on up to the top before the tune comes home.
+# In the canon the mallet takes the same leaps half a bar later, then a beat later, and ends beside the tune.
 # Voice 1: bass and drums. Voice 2: chords, hats and the follower. Voice 3: the lead, which effects may borrow.
 sidsource: 1.8
 title: "On the Run: Home Before Dark"
@@ -85,25 +87,25 @@ voices:
       canon:
         length: 0.25
         groove: >-
-          - - - - - - - - A4@mallet ~ ~ ~ G4@mallet ~ ~ ~ |
-          E4@mallet ~ ~ ~ ~ ~ ~ ~ G4@mallet ~ ~ ~ E4@mallet ~ ~ ~ |
-          D4@mallet ~ ~ ~ ~ ~ ~ ~ F4@mallet ~ ~ ~ E4@mallet ~ ~ ~ |
-          C4@mallet ~ ~ ~ ~ ~ ~ ~ E4@mallet ~ ~ ~ D4@mallet ~ ~ ~ |
-          C4@mallet ~ ~ ~ ~ ~ ~ ~ C4@mallet ~ ~ ~ E4@mallet ~ ~ ~ |
-          G4@mallet ~ ~ ~ ~ ~ ~ ~ B4@mallet ~ ~ ~ G4@mallet ~ ~ ~ |
-          E4@mallet ~ ~ ~ ~ ~ ~ ~ C5@mallet ~ ~ ~ B4@mallet ~ ~ ~ |
-          A4@mallet ~ ~ ~ G4@mallet ~ ~ ~ D4@mallet ~ ~ ~ B3@mallet ~ ~ ~
+          - - - - - - - - C4@mallet ~ ~ ~ A4@mallet ~ ~ ~ |
+          - - - - - - - - B3@mallet ~ ~ ~ G4@mallet ~ ~ ~ |
+          - - - - - - - - A3@mallet ~ ~ ~ F4@mallet ~ ~ ~ |
+          - - - - - - - - G3@mallet ~ ~ ~ E4@mallet ~ ~ ~ |
+          - - - - A3@mallet ~ ~ ~ C4@mallet ~ ~ ~ F4@mallet ~ ~ ~ |
+          - - - - B3@mallet ~ ~ ~ E4@mallet ~ ~ ~ G4@mallet ~ ~ ~ |
+          E5@mallet ~ ~ ~ ~ ~ D5@mallet ~ C5@mallet ~ ~ ~ A4@mallet ~ ~ ~ |
+          B4@mallet ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
       duet:
         length: 0.25
         groove: >-
-          C4 ~ ~ ~ E4 ~ ~ ~ F4 ~ ~ ~ ~ ~ ~ ~ |
-          B3 ~ ~ ~ ~ ~ ~ ~ G3 ~ ~ ~ ~ ~ ~ ~ |
-          A3 ~ ~ ~ ~ ~ ~ ~ A3 ~ ~ ~ ~ ~ ~ ~ |
-          G3 ~ ~ ~ ~ ~ ~ ~ E3 ~ ~ ~ ~ ~ ~ ~ |
-          C4 ~ ~ ~ ~ ~ ~ ~ F4 ~ ~ ~ A4 ~ ~ ~ |
-          B3 ~ ~ ~ ~ ~ ~ ~ E4 ~ ~ ~ ~ ~ ~ ~ |
-          E4 ~ ~ ~ ~ ~ ~ ~ C4 ~ ~ ~ ~ ~ ~ ~ |
-          B3 ~ ~ ~ ~ ~ ~ ~ B2 ~ ~ ~ ~ ~ ~ ~
+          A3 ~ ~ ~ ~ ~ ~ ~ C4 ~ ~ ~ ~ ~ ~ ~ |
+          G3 ~ ~ ~ E4 ~ ~ ~ ~ ~ ~ ~ D4 ~ ~ ~ |
+          D4 ~ ~ ~ ~ ~ ~ ~ A3 ~ ~ ~ ~ ~ ~ ~ |
+          G3 ~ ~ ~ E4 ~ ~ ~ ~ ~ ~ ~ C4 ~ ~ ~ |
+          A3 ~ ~ ~ ~ ~ ~ ~ C4 ~ ~ ~ ~ ~ ~ ~ |
+          E4 ~ ~ ~ ~ ~ ~ ~ B3 ~ ~ ~ ~ ~ ~ ~ |
+          C4 ~ ~ ~ ~ ~ ~ ~ E4 ~ ~ ~ ~ ~ ~ ~ |
+          B3 ~ ~ ~ ~ ~ ~ ~ D4 ~ ~ ~ ~ ~ ~ ~
   - id: 3
     name: lead
     instrument: reed
@@ -113,63 +115,63 @@ voices:
         length: 0.25
         groove: >-
           - - - - - - - - - - - - - - - - |
-          G5@flute ~ ~ ~ G5@flute ~ ~ ~ E5@flute ~ ~ ~ ~ ~ ~ ~ |
+          G4@flute ~ ~ ~ E5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
           - - - - - - - - - - - - - - - - |
-          A5@flute ~ ~ ~ G5@flute ~ ~ ~ E5@flute ~ ~ ~ ~ ~ ~ ~
+          G4@flute ~ ~ ~ G5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
       lull:
         length: 0.25
         groove: >-
-          E5@flute ~ ~ ~ G5@flute ~ ~ ~ A5@flute ~ ~ ~ ~ ~ ~ ~ |
-          G5@flute ~ ~ ~ E5@flute ~ ~ ~ D5@flute ~ ~ ~ ~ ~ ~ ~ |
-          C5@flute ~ ~ ~ E5@flute ~ ~ ~ F5@flute ~ ~ ~ ~ ~ E5@flute ~ |
-          E5@flute ~ ~ ~ D5@flute ~ ~ ~ G4@flute ~ ~ ~ ~ ~ ~ ~ |
-          E5@flute ~ ~ ~ G5@flute ~ ~ ~ A5@flute ~ ~ ~ C6@flute ~ ~ ~ |
-          B5@flute ~ ~ ~ ~ ~ A5@flute ~ G5@flute ~ ~ ~ E5@flute ~ ~ ~ |
-          C6@flute ~ ~ ~ A5@flute ~ ~ ~ E5@flute ~ ~ ~ G5@flute ~ ~ ~ |
-          D5@flute ~ ~ ~ ~ ~ ~ ~ - - - - C5@flute ~ D5@flute ~
+          G4@flute ~ ~ ~ E5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ D5@flute ~ |
+          B4@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - - |
+          A4@flute ~ ~ ~ F5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ E5@flute ~ |
+          C5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - - |
+          G4@flute ~ ~ ~ E5@flute ~ ~ ~ ~ ~ F5@flute ~ G5@flute ~ ~ ~ |
+          B5@flute ~ ~ ~ ~ ~ A5@flute ~ G5@flute ~ ~ ~ ~ ~ ~ ~ |
+          A5@flute ~ ~ ~ ~ ~ G5@flute ~ E5@flute ~ ~ ~ C5@flute ~ ~ ~ |
+          D5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
       lullb:
         length: 0.25
         groove: >-
-          E5 ~ ~ ~ G5 ~ ~ ~ A5 ~ ~ ~ ~ ~ ~ ~ |
-          G5 ~ ~ ~ E5 ~ ~ ~ D5 ~ ~ ~ ~ ~ ~ ~ |
-          C5 ~ ~ ~ E5 ~ ~ ~ F5 ~ ~ ~ ~ ~ E5 ~ |
-          E5 ~ ~ ~ D5 ~ ~ ~ G4 ~ ~ ~ ~ ~ ~ ~ |
-          E5 ~ ~ ~ G5 ~ ~ ~ A5 ~ ~ ~ C6 ~ ~ ~ |
-          D6 ~ ~ ~ ~ ~ B5 ~ G5 ~ ~ ~ ~ ~ ~ ~ |
-          C6 ~ ~ ~ A5 ~ ~ ~ E5 ~ ~ ~ G5 ~ ~ ~ |
-          D5 ~ ~ ~ B4 ~ ~ ~ G4 ~ ~ ~ ~ ~ ~ ~
+          G4 ~ ~ ~ E5 ~ ~ ~ ~ ~ ~ ~ ~ ~ D5 ~ |
+          B4 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - - |
+          A4 ~ ~ ~ F5 ~ ~ ~ ~ ~ ~ ~ ~ ~ E5 ~ |
+          C5 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - - |
+          G4 ~ ~ ~ E5 ~ ~ ~ ~ ~ G5 ~ C6 ~ ~ ~ |
+          B5 ~ ~ ~ ~ ~ D6 ~ G5 ~ ~ ~ ~ ~ ~ ~ |
+          C6 ~ ~ ~ ~ ~ B5 ~ A5 ~ ~ ~ E5 ~ ~ ~ |
+          D5 ~ ~ ~ ~ ~ ~ ~ B4 ~ ~ ~ ~ ~ ~ ~
       star:
         length: 0.25
         groove: >-
-          F5 ~ ~ ~ A5 ~ ~ ~ D6 ~ ~ ~ ~ ~ C6 ~ |
-          B5 ~ ~ ~ ~ ~ A5 ~ G5 ~ ~ ~ D5 ~ ~ ~ |
-          E5 ~ ~ ~ G5 ~ ~ ~ B5 ~ ~ ~ ~ ~ A5 ~ |
-          G5 ~ ~ ~ E5 ~ ~ ~ C#5 ~ ~ ~ ~ ~ ~ ~ |
-          F5 ~ ~ ~ A5 ~ ~ ~ D5 ~ ~ ~ ~ ~ ~ ~ |
-          D5 ~ ~ ~ B4 ~ ~ ~ D5 ~ ~ ~ F5 ~ ~ ~ |
-          A5 ~ ~ ~ ~ ~ G5 ~ E5 ~ ~ ~ C5 ~ ~ ~ |
+          F5 ~ E5 ~ F5 ~ ~ ~ A5 ~ ~ ~ ~ ~ ~ ~ |
+          G5 ~ F5 ~ G5 ~ ~ ~ B5 ~ ~ ~ ~ ~ ~ ~ |
+          C6 ~ ~ ~ ~ ~ B5 ~ G5 ~ ~ ~ E5 ~ ~ ~ |
+          E5 ~ ~ ~ G5 ~ ~ ~ C#6 ~ ~ ~ ~ ~ ~ ~ |
+          D6 ~ ~ ~ ~ ~ C6 ~ A5 ~ ~ ~ F5 ~ ~ ~ |
+          G5 ~ ~ ~ ~ ~ A5 ~ B5 ~ ~ ~ G5 ~ ~ ~ |
+          A5 ~ ~ ~ ~ ~ G5 ~ F5 ~ ~ ~ C5 ~ ~ ~ |
           E5 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
       starb:
         length: 0.25
         groove: >-
-          F5 ~ ~ ~ A5 ~ ~ ~ D6 ~ ~ ~ ~ ~ C6 ~ |
-          B5 ~ ~ ~ ~ ~ A5 ~ G5 ~ ~ ~ D5 ~ ~ ~ |
-          E5 ~ ~ ~ G5 ~ ~ ~ B5 ~ ~ ~ ~ ~ A5 ~ |
-          G5 ~ ~ ~ A5 ~ ~ ~ C#6 ~ ~ ~ ~ ~ ~ ~ |
-          D6 ~ ~ ~ ~ ~ C6 ~ A5 ~ ~ ~ F5 ~ ~ ~ |
-          B5 ~ ~ ~ G5 ~ ~ ~ F5 ~ ~ ~ D5 ~ ~ ~ |
-          C5 ~ ~ ~ E5 ~ ~ ~ A5 ~ ~ ~ ~ ~ G5 ~ |
+          F5 ~ E5 ~ F5 ~ ~ ~ D6 ~ ~ ~ ~ ~ ~ ~ |
+          G5 ~ F5 ~ G5 ~ ~ ~ D6 ~ ~ ~ ~ ~ ~ ~ |
+          E6 ~ ~ ~ ~ ~ D6 ~ C6 ~ ~ ~ G5 ~ ~ ~ |
+          A5 ~ ~ ~ C#6 ~ ~ ~ E6 ~ ~ ~ ~ ~ ~ ~ |
+          F6 ~ ~ ~ ~ ~ E6 ~ D6 ~ ~ ~ A5 ~ ~ ~ |
+          D6 ~ ~ ~ ~ ~ B5 ~ G5 ~ ~ ~ D5 ~ ~ ~ |
+          C6 ~ ~ ~ ~ ~ A5 ~ F5 ~ ~ ~ C5 ~ ~ ~ |
           E5 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
       canon:
         length: 0.25
         groove: >-
-          A5@flute ~ ~ ~ G5@flute ~ ~ ~ E5@flute ~ ~ ~ ~ ~ ~ ~ |
-          G5@flute ~ ~ ~ E5@flute ~ ~ ~ D5@flute ~ ~ ~ ~ ~ ~ ~ |
-          F5@flute ~ ~ ~ E5@flute ~ ~ ~ C5@flute ~ ~ ~ ~ ~ ~ ~ |
-          E5@flute ~ ~ ~ D5@flute ~ ~ ~ B4@flute ~ ~ ~ ~ ~ ~ ~ |
-          C5@flute ~ ~ ~ E5@flute ~ ~ ~ A5@flute ~ ~ ~ ~ ~ ~ ~ |
-          B5@flute ~ ~ ~ G5@flute ~ ~ ~ E5@flute ~ ~ ~ ~ ~ ~ ~ |
-          C6@flute ~ ~ ~ B5@flute ~ ~ ~ A5@flute ~ ~ ~ G5@flute ~ ~ ~ |
+          C5@flute ~ ~ ~ A5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          B4@flute ~ ~ ~ G5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          A4@flute ~ ~ ~ F5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          G4@flute ~ ~ ~ E5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          A4@flute ~ ~ ~ C5@flute ~ ~ ~ F5@flute ~ ~ ~ ~ ~ ~ ~ |
+          B4@flute ~ ~ ~ E5@flute ~ ~ ~ G5@flute ~ ~ ~ ~ ~ ~ ~ |
+          C6@flute ~ ~ ~ ~ ~ B5@flute ~ A5@flute ~ ~ ~ E5@flute ~ ~ ~ |
           D5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
 timeline:
   - { section: dusk, bars: 4, layers: { v1: "porch", v2: "rain", v3: "dusk" } }

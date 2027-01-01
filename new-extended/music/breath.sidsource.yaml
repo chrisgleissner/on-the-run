@@ -1,5 +1,7 @@
 # On the Run: Last Breath. A baroque engine in B minor: octaves in the bass and unbroken sixteenths above.
-# Hook: F#5 F#5 D5 G5 F#5 D5: the taunt as a fugue theme, long first note, then it falls back to where it began.
+# Hook: 1 5 3 2, 1 6 3 2, 1 8 6 5, B4 F#5 D5 C#5 and on: a fugue theme that springs from the same note to a fifth, a sixth
+# and an octave, and each time falls back to it. Then a turning figure climbs and comes down step by step.
+# The second voice opens the second fugue alone, and the lead goes on where it stops.
 # Voice 1: bass and drums. Voice 2: chords, hats and the follower. Voice 3: the lead, which effects may borrow.
 sidsource: 1.8
 title: "On the Run: Last Breath"
@@ -94,8 +96,8 @@ voices:
       answer:
         length: 0.25
         groove: >-
-          F#4@hunt ~ ~ ~ F#4@hunt ~ D4@hunt ~ G4@hunt ~ F#4@hunt ~ D4@hunt ~ - - |
-          B3@hunt ~ ~ ~ G4@hunt ~ ~ ~ D4@hunt ~ C#4@hunt ~ D4@hunt ~ - - |
+          B3@hunt ~ ~ ~ F#4@hunt ~ ~ ~ ~ ~ ~ ~ D4@hunt ~ C#4@hunt ~ |
+          B3@hunt ~ ~ ~ G4@hunt ~ ~ ~ ~ ~ ~ ~ D4@hunt ~ C#4@hunt ~ |
           B3@drop G4@drop E4@drop G4@drop B3@drop G4@drop E4@drop G4@drop B3@drop G4@drop E4@drop G4@drop B3@drop G4@drop E4@drop G4@drop |
           A#3@drop F#4@drop E4@drop F#4@drop A#3@drop F#4@drop E4@drop F#4@drop A#3@drop F#4@drop E4@drop F#4@drop A#3@drop F#4@drop E4@drop F#4@drop |
           B3@drop F#4@drop D4@drop F#4@drop B3@drop F#4@drop D4@drop F#4@drop B3@drop F#4@drop D4@drop F#4@drop B3@drop F#4@drop D4@drop F#4@drop |
@@ -138,14 +140,14 @@ voices:
       canon:
         length: 0.25
         groove: >-
-          h - h - h - h - F#4@hunt ~ F#4@hunt ~ D4@hunt ~ h - |
-          h - h - h - h - E4@hunt ~ E4@hunt ~ G#4@hunt ~ h - |
-          h - h - h - h - E4@hunt ~ E4@hunt ~ C#4@hunt ~ h - |
-          h - h - h - h - D4@hunt ~ D4@hunt ~ A4@hunt ~ h - |
-          h - h - h - h - D4@hunt ~ D4@hunt ~ B3@hunt ~ h - |
-          h - h - h - h - E4@hunt ~ E4@hunt ~ G4@hunt ~ h - |
+          h - h - h - h - F#4@hunt E4@hunt F#4@hunt ~ B4@hunt ~ h - |
+          h - h - h - h - E4@hunt D4@hunt E4@hunt ~ G#4@hunt ~ h - |
+          h - h - h - h - E4@hunt D4@hunt E4@hunt ~ A4@hunt ~ h - |
+          h - h - h - h - D4@hunt C#4@hunt D4@hunt ~ A4@hunt ~ h - |
+          h - h - h - h - D4@hunt C#4@hunt D4@hunt ~ G4@hunt ~ h - |
+          h - h - h - h - E4@hunt D4@hunt E4@hunt ~ G4@hunt ~ h - |
           h - h - A#3@hunt ~ C#4@hunt ~ h - h - E4@hunt ~ F#4@hunt ~ |
-          A#4@hunt ~ h - F#4@hunt ~ h - C#4@hunt ~ h - h - h -
+          C#5@hunt ~ ~ ~ A#4@hunt ~ ~ ~ F#4@hunt ~ ~ ~ h - h -
   - id: 3
     name: lead
     instrument: fiddle
@@ -156,95 +158,95 @@ voices:
         groove: >-
           - - - - - - - - - - - - - - - - |
           - - - - - - - - - - - - - - - - |
-          F#5@lead ~ ~ ~ F#5@lead ~ D5@lead ~ G5@lead ~ F#5@lead ~ D5@lead ~ - - |
-          C#5@lead ~ ~ ~ F#5@lead ~ ~ ~ E5@lead ~ C#5@lead ~ A#4@lead ~ - -
+          B4@lead ~ ~ ~ F#5@lead ~ ~ ~ ~ ~ ~ ~ D5@lead ~ C#5@lead ~ |
+          E5@lead ~ ~ ~ A#5@lead ~ ~ ~ ~ ~ ~ ~ F#5@lead ~ - -
       fugue:
         length: 0.25
         groove: >-
-          F#5@lead ~ ~ ~ F#5@lead ~ D5@lead ~ G5@lead ~ F#5@lead ~ D5@lead ~ - - |
-          B4@lead ~ ~ ~ G5@lead ~ ~ ~ D5@lead ~ C#5@lead ~ D5@lead ~ - - |
-          G5@lead ~ ~ ~ G5@lead ~ E5@lead ~ A5@lead ~ G5@lead ~ E5@lead ~ - - |
-          A#4@lead ~ ~ ~ F#5@lead ~ ~ ~ C#5@lead ~ B4@lead ~ A#4@lead ~ - - |
-          B5@lead ~ ~ ~ B5@lead ~ F#5@lead ~ D6@lead ~ B5@lead ~ F#5@lead ~ - - |
-          A5@lead ~ ~ ~ A5@lead ~ E5@lead ~ C#6@lead ~ A5@lead ~ E5@lead ~ - - |
-          D6@lead ~ ~ ~ B5@lead ~ G5@lead ~ B5@lead A5@lead G5@lead E5@lead D5@lead ~ ~ ~ |
-          A#5@lead ~ ~ ~ F#5@lead ~ ~ ~ C#5@lead ~ ~ ~ A#4@lead ~ - -
+          B4@lead ~ ~ ~ F#5@lead ~ ~ ~ ~ ~ ~ ~ D5@lead ~ C#5@lead ~ |
+          B4@lead ~ ~ ~ G5@lead ~ ~ ~ ~ ~ ~ ~ D5@lead ~ C#5@lead ~ |
+          B4@lead ~ ~ ~ B5@lead ~ ~ ~ ~ ~ ~ ~ G5@lead ~ F#5@lead ~ |
+          E5@lead ~ ~ ~ A#5@lead ~ ~ ~ ~ ~ ~ ~ F#5@lead ~ E5@lead ~ |
+          D5@lead ~ C#5@lead ~ D5@lead ~ F#5@lead ~ B5@lead ~ ~ ~ ~ ~ ~ ~ |
+          C#5@lead ~ B4@lead ~ C#5@lead ~ E5@lead ~ A5@lead ~ ~ ~ ~ ~ ~ ~ |
+          B5@lead ~ A5@lead ~ B5@lead ~ G5@lead ~ D6@lead ~ ~ ~ B5@lead ~ ~ ~ |
+          A#5@lead ~ ~ ~ ~ ~ C#6@lead ~ F#5@lead ~ ~ ~ - - - -
       entry:
         length: 0.25
         groove: >-
           - - - - - - - - - - - - - - - - |
           - - - - - - - - - - - - - - - - |
-          G5@lead ~ ~ ~ G5@lead ~ E5@lead ~ A5@lead ~ G5@lead ~ E5@lead ~ - - |
-          A#4@lead ~ ~ ~ F#5@lead ~ ~ ~ C#5@lead ~ B4@lead ~ A#4@lead ~ - - |
-          B5@lead ~ ~ ~ B5@lead ~ F#5@lead ~ D6@lead ~ B5@lead ~ F#5@lead ~ - - |
-          A5@lead ~ ~ ~ A5@lead ~ E5@lead ~ C#6@lead ~ A5@lead ~ E5@lead ~ - - |
-          D6@lead ~ ~ ~ B5@lead ~ G5@lead ~ B5@lead A5@lead G5@lead E5@lead D5@lead ~ ~ ~ |
-          A#5@lead ~ ~ ~ F#5@lead ~ ~ ~ C#5@lead ~ ~ ~ A#4@lead ~ - -
+          B4@lead ~ ~ ~ B5@lead ~ ~ ~ ~ ~ ~ ~ G5@lead ~ F#5@lead ~ |
+          E5@lead ~ ~ ~ A#5@lead ~ ~ ~ ~ ~ ~ ~ F#5@lead ~ E5@lead ~ |
+          D5@lead ~ C#5@lead ~ D5@lead ~ F#5@lead ~ B5@lead ~ ~ ~ ~ ~ ~ ~ |
+          C#5@lead ~ B4@lead ~ C#5@lead ~ E5@lead ~ A5@lead ~ ~ ~ ~ ~ ~ ~ |
+          B5@lead ~ A5@lead ~ B5@lead ~ G5@lead ~ D6@lead ~ ~ ~ B5@lead ~ ~ ~ |
+          A#5@lead ~ ~ ~ ~ ~ C#6@lead ~ F#5@lead ~ ~ ~ - - - -
       cry:
         length: 0.25
         groove: >-
-          F#5 ~ ~ ~ ~ ~ D5 ~ A5 ~ ~ ~ ~ ~ ~ ~ |
-          G#5 ~ ~ ~ ~ ~ F#5 ~ E5 ~ ~ ~ - - - - |
-          E5 ~ ~ ~ ~ ~ C#5 ~ G5 ~ ~ ~ ~ ~ ~ ~ |
-          F#5 ~ ~ ~ ~ ~ E5 ~ D5 ~ ~ ~ - - - - |
-          D5 ~ ~ ~ ~ ~ B4 ~ F#5 ~ ~ ~ ~ ~ ~ ~ |
-          G5 ~ ~ ~ ~ ~ F#5 ~ E5 ~ ~ ~ C#5 ~ ~ ~ |
-          C#5 ~ ~ ~ E5 ~ ~ ~ F#5 ~ ~ ~ A#5 ~ ~ ~ |
-          C#6 ~ ~ ~ ~ ~ A#5 ~ F#5 ~ ~ ~ - - - -
+          B4 ~ ~ ~ D5 ~ ~ ~ F#5 ~ ~ ~ A5 ~ ~ ~ |
+          G#5 ~ ~ ~ ~ ~ ~ ~ ~ ~ F#5 ~ E5 ~ ~ ~ |
+          A4 ~ ~ ~ C#5 ~ ~ ~ E5 ~ ~ ~ G5 ~ ~ ~ |
+          F#5 ~ ~ ~ ~ ~ ~ ~ ~ ~ E5 ~ D5 ~ ~ ~ |
+          B4 ~ ~ ~ D5 ~ ~ ~ G5 ~ ~ ~ B5 ~ ~ ~ |
+          C#6 ~ ~ ~ ~ ~ ~ ~ ~ ~ B5 ~ G5 ~ ~ ~ |
+          A#5 ~ ~ ~ C#6 ~ ~ ~ E6 ~ ~ ~ C#6 ~ ~ ~ |
+          A#5 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
       cryb:
         length: 0.25
         groove: >-
-          F#5 ~ ~ ~ ~ ~ D5 ~ A5 ~ ~ ~ ~ ~ ~ ~ |
-          G#5 ~ ~ ~ ~ ~ F#5 ~ B5 ~ ~ ~ - - - - |
-          E5 ~ ~ ~ ~ ~ C#5 ~ G5 ~ ~ ~ ~ ~ ~ ~ |
-          F#5 ~ ~ ~ ~ ~ E5 ~ A5 ~ ~ ~ - - - - |
-          D5 ~ ~ ~ ~ ~ B4 ~ F#5 ~ ~ ~ ~ ~ ~ ~ |
-          G5 ~ ~ ~ ~ ~ F#5 ~ C#6 ~ ~ ~ B5 ~ ~ ~ |
-          A#5 ~ ~ ~ C#6 ~ ~ ~ E6 ~ ~ ~ ~ ~ C#6 ~ |
+          B4 ~ ~ ~ D5 ~ ~ ~ F#5 ~ ~ ~ A5 ~ ~ ~ |
+          G#5 ~ ~ ~ ~ ~ B5 ~ E6 ~ ~ ~ ~ ~ ~ ~ |
+          A4 ~ ~ ~ C#5 ~ ~ ~ E5 ~ ~ ~ G5 ~ ~ ~ |
+          F#5 ~ ~ ~ ~ ~ A5 ~ D6 ~ ~ ~ ~ ~ ~ ~ |
+          B4 ~ ~ ~ D5 ~ ~ ~ G5 ~ ~ ~ B5 ~ ~ ~ |
+          C#6 ~ ~ ~ ~ ~ B5 ~ E6 ~ ~ ~ G5 ~ ~ ~ |
+          A#5 ~ ~ ~ C#6 ~ ~ ~ E6 ~ ~ ~ C#6 ~ ~ ~ |
           A#5 ~ ~ ~ ~ ~ C#6 ~ F#5 ~ ~ ~ - - - -
       lament:
         length: 0.25
         groove: >-
-          F#5@reed ~ ~ ~ ~ ~ G5@reed ~ F#5@reed ~ ~ ~ D5@reed ~ ~ ~ |
-          C#5@reed ~ ~ ~ ~ ~ E5@reed ~ C#5@reed ~ ~ ~ A#4@reed ~ ~ ~ |
-          A5@reed ~ ~ ~ ~ ~ B5@reed ~ A5@reed ~ ~ ~ F#5@reed ~ ~ ~ |
-          E5@reed ~ ~ ~ ~ ~ F#5@reed ~ E5@reed ~ ~ ~ B4@reed ~ ~ ~ |
-          D5@reed ~ ~ ~ G5@reed ~ ~ ~ B5@reed ~ ~ ~ ~ ~ A5@reed ~ |
-          F#5@reed ~ ~ ~ ~ ~ E5@reed ~ D5@reed ~ ~ ~ B4@reed ~ ~ ~ |
+          D5@reed ~ ~ ~ ~ ~ ~ ~ F#5@reed ~ ~ ~ ~ ~ ~ ~ |
+          C#5@reed ~ ~ ~ ~ ~ D5@reed ~ C#5@reed ~ ~ ~ ~ ~ ~ ~ |
+          D5@reed ~ ~ ~ F#5@reed ~ ~ ~ A5@reed ~ ~ ~ ~ ~ ~ ~ |
+          G#5@reed ~ ~ ~ ~ ~ A5@reed ~ G#5@reed ~ ~ ~ ~ ~ ~ ~ |
+          B5@reed ~ ~ ~ ~ ~ ~ ~ D6@reed ~ ~ ~ B5@reed ~ ~ ~ |
+          F#5@reed ~ ~ ~ ~ ~ G5@reed ~ F#5@reed ~ ~ ~ ~ ~ ~ ~ |
           E5@reed ~ ~ ~ G5@reed ~ ~ ~ B5@reed ~ ~ ~ G5@reed ~ ~ ~ |
-          A#5@reed ~ ~ ~ F#5@reed ~ ~ ~ E5@reed ~ ~ ~ C#5@reed ~ ~ ~
+          A#5@reed ~ ~ ~ ~ ~ ~ ~ F#5@reed ~ ~ ~ C#5@reed ~ ~ ~
       solo:
         length: 0.25
         groove: >-
-          F#5 ~ ~ ~ D5 ~ F#5 ~ B5 ~ ~ ~ ~ ~ A5 ~ |
-          G5 ~ ~ ~ D5 ~ G5 ~ B5 ~ ~ ~ ~ ~ D6 ~ |
-          E5 ~ ~ ~ B4 ~ E5 ~ G5 ~ ~ ~ ~ ~ B5 ~ |
-          A#5 ~ ~ ~ C#6 ~ ~ ~ F#5 ~ ~ ~ - - - - |
-          D6 ~ ~ ~ C#6 ~ B5 ~ B5 C#6 D6 B5 F#5 ~ ~ ~ |
-          C#6 ~ ~ ~ B5 ~ A5 ~ A5 B5 C#6 A5 E5 ~ ~ ~ |
-          B5 ~ ~ ~ A5 ~ G5 ~ G5 A5 B5 G5 D5 ~ ~ ~ |
-          A#5 ~ ~ ~ C#6 ~ ~ ~ E6 ~ ~ ~ - - - -
+          B5 A#5 B5 C#6 D6 ~ B5 ~ F#5 ~ B5 ~ D5 ~ ~ ~ |
+          G5 F#5 G5 A5 B5 ~ G5 ~ D5 ~ G5 ~ B4 ~ ~ ~ |
+          E5 D#5 E5 F#5 G5 ~ E5 ~ B4 ~ E5 ~ G5 ~ ~ ~ |
+          C#6 ~ ~ ~ A#5 ~ ~ ~ F#5 ~ ~ ~ - - - - |
+          D6 ~ C#6 B5 F#5 ~ ~ ~ B5 ~ ~ ~ D6 ~ ~ ~ |
+          C#6 ~ B5 A5 E5 ~ ~ ~ A5 ~ ~ ~ C#6 ~ ~ ~ |
+          B5 ~ A5 G5 D5 ~ ~ ~ G5 ~ ~ ~ B5 ~ ~ ~ |
+          A#5 ~ C#6 ~ E6 ~ ~ ~ C#6 ~ ~ ~ - - - -
       canon:
         length: 0.25
         groove: >-
-          F#5 ~ F#5 ~ D5 ~ ~ ~ - - - - - - - - |
-          E5 ~ E5 ~ G#5 ~ ~ ~ - - - - - - - - |
-          E5 ~ E5 ~ C#5 ~ ~ ~ - - - - - - - - |
-          D5 ~ D5 ~ A5 ~ ~ ~ - - - - - - - - |
-          D5 ~ D5 ~ B4 ~ ~ ~ - - - - - - - - |
-          E5 ~ E5 ~ G5 ~ ~ ~ - - - - - - - - |
+          F#5 E5 F#5 ~ B5 ~ ~ ~ - - - - - - - - |
+          E5 D5 E5 ~ G#5 ~ ~ ~ - - - - - - - - |
+          E5 D5 E5 ~ A5 ~ ~ ~ - - - - - - - - |
+          D5 C#5 D5 ~ A5 ~ ~ ~ - - - - - - - - |
+          D5 C#5 D5 ~ G5 ~ ~ ~ - - - - - - - - |
+          E5 D5 E5 ~ G5 ~ ~ ~ - - - - - - - - |
           A#4 ~ C#5 ~ - - - - E5 ~ F#5 ~ - - - - |
           A#5 ~ ~ ~ F#5 ~ ~ ~ C#5 ~ ~ ~ - - - -
       last:
         length: 0.25
         groove: >-
-          F#5@lead ~ ~ ~ F#5@lead ~ D5@lead ~ B5@lead ~ ~ ~ ~ ~ A5@lead ~ |
-          G5@lead ~ ~ ~ G5@lead ~ D5@lead ~ D6@lead ~ ~ ~ ~ ~ B5@lead ~ |
-          G5@lead ~ ~ ~ G5@lead ~ E5@lead ~ B5@lead ~ ~ ~ G5@lead ~ ~ ~ |
-          F#5@lead ~ ~ ~ E5@lead ~ ~ ~ C#5@lead ~ ~ ~ A#4@lead ~ ~ ~ |
-          D6@lead ~ ~ ~ ~ ~ ~ ~ B5@lead ~ ~ ~ F#5@lead ~ ~ ~ |
-          C#6@lead ~ ~ ~ ~ ~ ~ ~ A5@lead ~ ~ ~ E5@lead ~ ~ ~ |
-          B5@lead ~ ~ ~ ~ ~ ~ ~ G5@lead ~ ~ ~ D5@lead ~ ~ ~ |
+          B4@lead ~ ~ ~ F#5@lead ~ ~ ~ ~ ~ ~ ~ D5@lead ~ F#5@lead ~ |
+          B4@lead ~ ~ ~ G5@lead ~ ~ ~ ~ ~ ~ ~ D5@lead ~ G5@lead ~ |
+          B4@lead ~ ~ ~ B5@lead ~ ~ ~ ~ ~ ~ ~ G5@lead ~ B5@lead ~ |
+          E5@lead ~ ~ ~ E6@lead ~ ~ ~ ~ ~ ~ ~ C#6@lead ~ A#5@lead ~ |
+          D6@lead ~ C#6@lead ~ D6@lead ~ B5@lead ~ F#5@lead ~ ~ ~ ~ ~ ~ ~ |
+          C#6@lead ~ B5@lead ~ C#6@lead ~ A5@lead ~ E5@lead ~ ~ ~ ~ ~ ~ ~ |
+          B5@lead ~ A5@lead ~ B5@lead ~ G5@lead ~ D5@lead ~ ~ ~ ~ ~ ~ ~ |
           A#5@lead ~ ~ ~ C#6@lead ~ ~ ~ E6@lead ~ ~ ~ - - - -
 timeline:
   - { section: in, bars: 4, layers: { v1: "start", v2: "start", v3: "start" } }
