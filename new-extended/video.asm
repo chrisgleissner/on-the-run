@@ -649,6 +649,6 @@ clearPageTable
         .byte clearPage
         .endfor
         .endfor
-        .fill (-( *-clearPageTable)) & 3,$fe
+        .fill (-( *-clearPageTable)) & 3,$a0  ; Fill the last group with a page that is cleared anyway.
 clearPageEnd
 

@@ -151,7 +151,11 @@ updateStatus
 +               sta leadActive
                 lda catchTime                 ; The notice of a decided turn keeps the lower row.
                 bne _return
-                ldx #statusSourceEnd-statusSources-1
+                lda levelPause                ; The screen before a round stays empty but for its few words.
+                beq +
+                lda paused
+                beq _hide
++               ldx #statusSourceEnd-statusSources-1
 _scanStatusCache
                 ldy statusSources,x
                 lda $00,y
@@ -188,6 +192,20 @@ _idle           lda #255
                 rts
 
 _return         rts
+_hide           lda #hiddenMark
+                cmp statusCache
+                beq _return
+                sta statusCache
+                ldx #screenColumns-1
+                lda #spaceGlyph
+-               sta statusScreen,x
+                sta statusScreen+noticeRow*screenColumns,x
+                dex
+                bpl -
+                lda #0                        ; Draw it all again when play begins.
+                sta statusNames
+                rts
+hiddenMark      = 254                         ; No chaser has this number.
 
 statusSources .byte chaser,levelElapsed,score,score+1
               .byte scoreHundreds,scoreHundreds+1,lives,paused,leadActive,turnLimit

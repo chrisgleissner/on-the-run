@@ -91,6 +91,20 @@ spriteXHighBits         .byte ?  ; Packed high bits of six sprite X positions, m
 screenPointer           .word ?  ; Screen row or published AI distances, 16-bit CPU address.
 colourPointer           .word ?  ; Colour row or working AI distances, 16-bit CPU address.
 sourcePointer           .word ?  ; Text source or AI queue, 16-bit CPU address.
+; look.asm, in the scratch area of BASIC. Two bits per pixel, four pixels in a byte.
+lookIndex               .byte ?  ; Row in the buffers.
+lookCount               .byte ?  ; Rows left.
+lookSeen                .byte ?  ; All counts read so far, to find the other serpent.
+lookOwn                 .byte ?  ; Masks of one player's counts: both pixels, the even and the odd one.
+evenOwn                 .byte ?
+oddOwn                  .byte ?
+shapeIn                 .fill 3  ; The body in three rows.
+leftOf                  .fill 3  ; Their neighbours from the bytes on both sides.
+rightOf                 .fill 3
+leftShape               .byte ?
+acrossShape             .byte ?
+openShape = leftShape              ; It takes the place once the other is done.
+        .cerror * > $90, "the KERNAL needs the rest"
         .endvirtual
 
 

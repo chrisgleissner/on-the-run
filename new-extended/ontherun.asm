@@ -17,6 +17,7 @@ imageStart
         .cerror * > $0b40, "the instruments overlap the song"
         * = $0b40
 songHeader                                    ; The song of the round is unpacked here. build.sh names the address.
+                                              ; The longest song sets the size.
                 .fill songBufferSize
 storeOne
         .if PASS == 2
@@ -50,6 +51,7 @@ storeOne
         .include "movement.asm"
         .include "movementData.asm"
         .include "serpents.asm"
+        .include "look.asm"
         .include "contact.asm"
         .include "catch.asm"
         .include "strategy.asm"

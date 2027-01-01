@@ -132,8 +132,6 @@ _initializePlayers
                 bpl _initializePlayers
                 jsr prepareLevel
                 jsr levelBanner
-                lda #levelEffect
-                jsr startEffect
                 jmp showText
 
 ; Advance one match tick, respecting the tag lead and level transitions.
@@ -186,13 +184,13 @@ _checkLevelTransition
                 cmp #screenColumns/2
                 bcs _moveSerpents
                 jsr revealArena
-                lda revealColumn
-                cmp #screenColumns/2
-                bne _completeTick
                 jsr relightSerpents
                 jmp _completeTick
-_moveSerpents   jsr eraseCut
-                lda frame                     ; The serpents take turns, for at a crossing this is long work.
+_moveSerpents   lda frame                     ; The serpents take turns, for at a crossing this is long work.
+                and #1
+                beq +
+                jsr eraseCut                  ; A cut tail loses its stamps faster than any head can follow.
++               lda frame
                 and #1
                 tax
                 jsr shrinkTail
@@ -214,12 +212,16 @@ _moveChaser     ldx chaser
 _collectGold    jsr advanceGhost
                 jsr updateStar
                 jsr collectGold
-                jsr updateComputers
+                lda frame                     ; Every fourth tick the drawing comes before the plans of the computers.
+                and #3
+                bne +
+                jsr paintSerpents
++               jsr updateComputers
                 lda #decorationDeadline       ; After heavy drawing the light on the walls waits for a tick.
                 jsr timeLeft
                 bcs _completeTick
                 jsr gleamWalls
-_completeTick
+_completeTick   jsr paintSerpents
 
 ; Publish the completed match tick to the test harness.
 ; In: match state. Out: incremented frame completion counter.

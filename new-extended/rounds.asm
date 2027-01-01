@@ -171,18 +171,31 @@ endTurn         stx turnWinner
                 lda turnWinner
                 beq +
                 dec lives
-+               ldy #tagEffect                ; A catch has the chant, an escape a song or a sigh.
++               ldx turnWinner
+                cpx turnChaser
+                bne +
+                lda #tagEffect                ; The blow, then the song of whoever made the catch.
+                jsr startEffect
+                jmp _jingle
++               ldx #slowJingle
                 lda turnWinner
-                cmp turnChaser
-                beq +
-                ldy #triumphEffect
-                ora mode
                 beq +
                 lda mode
+                beq _jingle
++               dex
+_jingle         txa
+                ora #$c0
+                sta jinglePlays
+                lda #jingleBar                ; The song returns after one bar, unless the round is over.
+                ldy turn
                 bne +
-                ldy #freezeEffect
-+               tya
-                jmp startEffect
+                ldy lives
+                bne _play
+                ldy mode
+                bne _play
++               asl
+_play           sta jingleTime
+                rts
 
 ; Go on after the celebration. In: turn, lives, mode. Out: next turn, next round or the result.
 ; Clobbers: A, X, Y.
@@ -219,6 +232,4 @@ _nextRound      lda mode
                 lda #openingHeadStart
                 sta headStart
                 jsr prepareLevel
-                lda #levelEffect
-                jsr startEffect
                 jmp levelBanner

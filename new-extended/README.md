@@ -59,27 +59,37 @@ without a drive number, uses drive 8 if one answers.
 
 ## Music and effects
 
-`music/` holds the eight songs as SIDSource scores in YAML. `art/music.py` checks them and turns them into the
+`music/` holds the eight songs and the jingles as SIDSource scores in YAML. `art/music.py` checks them and turns them into the
 compact form that `player.asm` plays. It accepts only songs whose rows all last equally long.
 
 - Voice 1 has bass and drums, voice 2 chords, hats and a second melody, voice 3 the lead.
 - All voices that start a note on the same row start it in the same tick.
 - In a match the raster interrupt plays the sound, so the beat does not depend on how much the game has to do.
   On NTSC the player runs in five of six frames, which keeps the tempo of PAL.
+- Each round has an intro, which sounds while the screen before the round is shown. `intros.sidsource.yaml` holds one
+  for every song of the rounds, and `art/music.py` stores it in front of that song. It uses no theme of a song. It lasts 2.2 to 2.9 seconds on all three voices, in the key and tempo of the song, and the song follows on the next beat.
+  Fire ends the intro, and the song starts with its first beat. The song repeats without its intro. A demonstration
+  has no intro.
+- `jingles.sidsource.yaml` holds four jingles for the end of a turn. They always lie in memory and are transposed to the
+  key of the song. One is for a catch by player 1, one for a catch by player 2, one for a runner who got away, and one
+  for a rival who got away. A catch also starts with a blow, which is an effect.
+- A jingle interrupts the song. If the round goes on, the jingle takes 1.6 seconds and the song returns on the next beat,
+  at the start of the bar that was interrupted. If the round or the match ends, the jingle plays to its end.
 - An effect takes the third voice and uses the key of the song. The lead returns with its next note.
 - At the start the game looks for a second SID between `$d420` and `$d7e0`. If it finds one, the effects play there on
   three voices and the lead is never interrupted. It does not look above `$de00`, where cartridges have their registers.
-- With the music off, a match has the proximity hum and the effects.
+- With the music off, a match has the proximity hum, the effects, the intros and the jingles.
 
 ## Memory
 
 | Range | Use |
 |---|---|
 | `$0200–$0258`, `$02a7–$02ff`, `$0800–$0b3f` | Working variables and the instruments of the songs |
-| `$0340–$03a6` | Hall of fame |
+| `$0100–$015f`, `$03a6–$03ff` | Parts of the jingles. The stack never reaches down to them |
+| `$0340–$03a5` | Hall of fame |
 | `$0400` | Text screen with the two status rows |
-| `$0b40–$15bf` | The song that plays now, unpacked |
-| `$15c0–$1fff` | Store, part 1 |
+| `$0b40` | The song that plays now, unpacked. The longest song sets the size |
+| Behind it, up to `$1fff` | Store, part 1 |
 | `$2000–$37ff`, `$4000–$7fff` | Program, sprites and store, part 2 |
 | `$3800–$3bff` | Character set |
 | `$3c00–$3fff`, `$c000–$c7ff` | Map, trail and route tables |
@@ -87,7 +97,7 @@ compact form that `player.asm` plays. It accepts only songs whose rows all last 
 | `$8a00–$9fff` | Hall of fame code and store, part 3 |
 | `$a000–$bfff` | Field or title bitmap |
 | `$c800–$dfff` | Store, part 4, half of it below the I/O registers |
-| `$e000–$faff` | In a match the counts of overlapping trail stamps, otherwise the code of title and result |
+| `$e000–$faff` | In a match the counts of overlapping trail stamps and the windows to paint, otherwise the code of title and result |
 | `$fb00–$ffbf` | Pitches and animation steps of the star and the gold |
 
 The store holds what is not needed all the time, packed with ZX02: the title picture, the arenas with their
@@ -101,6 +111,7 @@ styles, the code of title and result, and the songs. `tools/store.py` divides it
 | `main.asm`, `rounds.asm`, `clock.asm`, `scoring.asm` | frame loop, rounds, turns, lives, points |
 | `movement.asm`, `serpents.asm`, `contact.asm`, `catch.asm`, `gold.asm`, `ghost.asm` | rules on the field |
 | `computer.asm`, `strategy.asm`, `rivals.asm` | routes and goals of the computer, and what sets the rivals apart |
+| `look.asm` | draws the serpents from their finished outline: rounded corners, light from the upper left |
 | `bursts.asm` | small explosions and the flight of the star |
 | `walls.asm`, `banner.asm` | wall map and the announcement of a round |
 | `layouts.asm`, `themes.asm`, `paint.asm` | the forty arenas, the fourteen styles and their painting |

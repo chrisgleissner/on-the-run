@@ -1,6 +1,7 @@
 # On the Run: Hide and Seek. A jig on tiptoe in C minor: three even steps to every beat.
-# The taunt, and a peek an octave higher.
-# Hook: G4 G4 D#4, G#4 G4 D#4: a skipping rhyme said twice, one step higher the second time.
+# Hook: 6 5 1, 6 5 3, G#4 G4 C5, G#4 G4 D#5: a creeping half step down, then a pounce that reaches further the second
+# time. It sneaks up a fourth, and an octave, and each time a chromatic tail looks back over its shoulder.
+# In the canon the seeker tiptoes half a bar behind, then one beat, and they meet in the last bar.
 # Voice 1: bass and drums. Voice 2: chords, hats and the follower. Voice 3: the lead, which effects may borrow.
 sidsource: 1.8
 title: "On the Run: Hide and Seek"
@@ -100,7 +101,7 @@ voices:
           h h h G3:7 h h h h h G3:7 h h |
           h h h D#3:6 h h h h h D#3:6 h h |
           h h h A3:dim h h h h h A3:dim h h |
-          h h h G#3: h h h h h G3:7 h h |
+          h h h F3:m h h h h h G3:7 h h |
           h h h D#3:6 h h h h h D#3:6 h h
       tick:
         length: 0.25
@@ -111,7 +112,7 @@ voices:
           h h G3:7 h h G3:7 h h G3:7 h h G3:7 |
           h h D#3:6 h h D#3:6 h h D#3:6 h h D#3:6 |
           h h A3:dim h h A3:dim h h A3:dim h h A3:dim |
-          h h G#3: h h G#3: h h G3:7 h h G3:7 |
+          h h F3:m h h F3:m h h G3:7 h h G3:7 |
           h h D#3:6 h h D#3:6 h h D#3:6 h h D#3:6
       chase:
         length: 0.25
@@ -141,14 +142,14 @@ voices:
       follow:
         length: 0.25
         groove: >-
-          - - - - - - G3@pluck ~ C4@pluck D#4@pluck ~ ~ |
-          - - - - - - D#4@pluck ~ D4@pluck C4@pluck ~ ~ |
-          - - - - - - G#3@pluck ~ C4@pluck D#4@pluck ~ ~ |
-          - - - - - - D4@pluck ~ B3@pluck G3@pluck ~ ~ |
+          - - - - - - C4@pluck D4@pluck D#4@pluck G4@pluck ~ ~ |
+          - - - - - - D#4@pluck D4@pluck C4@pluck G3@pluck ~ ~ |
+          - - - - - - C4@pluck D4@pluck D#4@pluck G#4@pluck ~ ~ |
+          - - - - - - G4@pluck F4@pluck D4@pluck B3@pluck ~ ~ |
+          - - - G4@pluck ~ ~ - - - C5@pluck ~ ~ |
           - - - G4@pluck ~ ~ - - - D#4@pluck ~ ~ |
-          - - - C5@pluck ~ ~ - - - G4@pluck ~ ~ |
-          - - - G#4@pluck ~ ~ - - - D#4@pluck ~ ~ |
-          G3@pluck ~ ~ B3@pluck ~ ~ D4@pluck ~ ~ ~ ~ ~
+          - - - C5@pluck ~ ~ - - - G#4@pluck ~ ~ |
+          D4@pluck ~ ~ F4@pluck ~ ~ B4@pluck ~ ~ ~ ~ ~
       stop:
         length: 0.25
         groove: >-
@@ -164,105 +165,105 @@ voices:
       tease:
         length: 0.25
         groove: >-
-          G4 ~ G4 D#4 ~ ~ G#4 ~ G4 D#4 ~ ~ |
+          G#4 ~ G4 C5 ~ ~ - - - - - - |
           - - - - - - - - - - - - |
-          G#4 ~ G#4 D#4 ~ ~ C5 ~ G#4 D#4 ~ ~ |
-          - - - B4 ~ ~ - - - F5 ~ ~
+          G#4 ~ G4 C5 ~ ~ - - - - - - |
+          - - - F5 ~ D#5 D5 ~ ~ B4 ~ ~
       peek:
         length: 0.25
         groove: >-
-          G4 ~ G4 D#4 ~ ~ G#4 ~ G4 D#4 ~ ~ |
-          - - - G4 ~ ~ - - - G5 ~ ~ |
-          G#4 ~ G#4 F4 ~ ~ C5 ~ G#4 F4 ~ ~ |
-          - - - B4 ~ ~ - - - F5 ~ ~ |
-          C5 ~ C5 G4 ~ ~ D#5 ~ C5 G4 ~ ~ |
-          - - - D#5 ~ ~ - - - A5 ~ ~ |
-          G#5 ~ G5 F5 ~ D#5 D5 ~ D5 B4 ~ D5 |
+          G#4 ~ G4 C5 ~ ~ G#4 ~ G4 D#5 ~ ~ |
+          - - - D#5 ~ D5 C5 ~ ~ A4 ~ ~ |
+          C#5 ~ C5 F5 ~ ~ C#5 ~ C5 G#5 ~ ~ |
+          - - - F5 ~ D#5 D5 ~ ~ B4 ~ ~ |
+          G#5 ~ G5 C6 ~ ~ G#5 ~ G5 D#6 ~ ~ |
+          - - - D#6 ~ D6 C6 ~ ~ A5 ~ ~ |
+          G#5 ~ G5 D#5 ~ ~ D5 ~ F5 B4 ~ ~ |
           C5 ~ ~ G4 ~ ~ C5 ~ ~ - - -
       peekb:
         length: 0.25
         groove: >-
-          G4 ~ G4 D#4 ~ ~ G#5 ~ G5 D#5 ~ ~ |
-          - - - G5 ~ ~ - - - G4 ~ ~ |
-          G#4 ~ G#4 F4 ~ ~ C6 ~ G#5 F5 ~ ~ |
-          - - - F5 ~ ~ - - - B4 ~ ~ |
-          C5 ~ C5 G4 ~ ~ D#5 ~ C5 G4 ~ ~ |
-          - - - D#5 ~ ~ - - - A5 ~ ~ |
-          G#5 ~ G5 F5 ~ D#5 D5 ~ D5 B4 ~ D5 |
-          C5 ~ ~ G4 ~ ~ C5 ~ ~ - - -
+          G#4 ~ G4 C5 ~ ~ G#5 ~ G5 C6 ~ ~ |
+          - - - D#6 ~ D6 C6 ~ A5 D#5 ~ ~ |
+          C#5 ~ C5 F5 ~ ~ C#6 ~ C6 G#5 ~ ~ |
+          - - - B5 ~ C6 D6 ~ ~ F5 ~ ~ |
+          G#5 ~ G5 C5 ~ ~ G#5 ~ G5 D#5 ~ ~ |
+          - - - C5 ~ D5 D#5 ~ ~ A5 ~ ~ |
+          G#5 ~ F5 D#5 ~ ~ D5 ~ F5 G5 ~ ~ |
+          C6 ~ ~ G5 ~ ~ C5 ~ ~ - - -
       peekc:
         length: 0.25
         groove: >-
-          G4 ~ G4 D#4 ~ ~ G#5 ~ G5 D#5 ~ ~ |
-          - - - G5 ~ ~ D#5 ~ D5 C5 ~ ~ |
-          G#4 ~ G#4 F4 ~ ~ C6 ~ G#5 F5 ~ ~ |
-          - - - F5 ~ ~ D5 ~ C5 B4 ~ ~ |
-          C6 ~ C6 G5 ~ ~ D#6 ~ C6 G5 ~ ~ |
-          - - - D#5 ~ ~ C6 ~ D#6 A5 ~ ~ |
-          G#5 ~ G5 F5 ~ D#5 D5 ~ D5 B4 ~ D5 |
-          C5 ~ ~ G4 ~ ~ C5 ~ ~ - - -
+          G#4 ~ G4 C5 ~ ~ G#4 ~ G4 D#5 ~ ~ |
+          - - - D#6 ~ D6 C6 ~ A5 D#5 ~ ~ |
+          C#5 ~ C5 F5 ~ ~ C#5 ~ C5 G#5 ~ ~ |
+          - - - B5 ~ C6 D6 ~ ~ F5 ~ ~ |
+          G#5 ~ G5 C6 ~ ~ G#5 ~ G5 D#6 ~ ~ |
+          - - - D#6 ~ D6 C6 ~ ~ A5 ~ ~ |
+          G#5 ~ G5 D#5 ~ ~ D5 ~ F5 B4 ~ ~ |
+          C6 ~ ~ G5 ~ ~ C5 ~ ~ - - -
       found:
         length: 0.25
         groove: >-
-          G5@lead ~ ~ C6@lead ~ ~ A#5@lead ~ ~ G5@lead ~ ~ |
-          F5@lead ~ ~ D5@lead ~ ~ F5@lead ~ ~ ~ ~ ~ |
-          D#5@lead ~ ~ G#5@lead ~ ~ D#5@lead ~ ~ C5@lead ~ ~ |
-          D5@lead ~ ~ B4@lead ~ ~ G4@lead ~ ~ ~ ~ ~ |
-          C5@lead ~ D#5@lead G5@lead ~ ~ D#5@lead ~ G5@lead C6@lead ~ ~ |
-          A#5@lead ~ ~ F5@lead ~ ~ D5@lead ~ F5@lead A#5@lead ~ ~ |
-          D#6@lead ~ ~ ~ ~ ~ C6@lead ~ ~ G#5@lead ~ ~ |
-          G5@lead ~ ~ F5@lead ~ ~ D5@lead ~ ~ B4@lead ~ ~
+          C6@lead ~ A#5@lead G5@lead ~ ~ D#5@lead ~ G5@lead C6@lead ~ ~ |
+          A#5@lead ~ G#5@lead F5@lead ~ ~ D5@lead ~ F5@lead A#5@lead ~ ~ |
+          G#5@lead ~ G5@lead D#5@lead ~ ~ C5@lead ~ D#5@lead G#5@lead ~ ~ |
+          G5@lead ~ F5@lead D5@lead ~ ~ B4@lead ~ ~ ~ ~ ~ |
+          D#5@lead ~ ~ G5@lead ~ ~ C6@lead ~ ~ ~ ~ ~ |
+          D6@lead ~ ~ A#5@lead ~ ~ F5@lead ~ ~ ~ ~ ~ |
+          D#6@lead ~ ~ C6@lead ~ ~ G#5@lead ~ ~ D#6@lead ~ ~ |
+          D6@lead ~ B5@lead G5@lead ~ ~ D5@lead ~ F5@lead B4@lead ~ ~
       foundb:
         length: 0.25
         groove: >-
-          G5@lead ~ ~ C6@lead ~ ~ A#5@lead ~ ~ G5@lead ~ ~ |
-          F5@lead ~ ~ A#5@lead ~ ~ D6@lead ~ ~ ~ ~ ~ |
-          C6@lead ~ ~ G#5@lead ~ ~ D#5@lead ~ ~ G#5@lead ~ ~ |
-          G5@lead ~ ~ D5@lead ~ ~ B4@lead ~ ~ ~ ~ ~ |
-          C5@lead ~ D#5@lead G5@lead ~ ~ D#5@lead ~ G5@lead C6@lead ~ ~ |
-          D6@lead ~ ~ A#5@lead ~ ~ F5@lead ~ A#5@lead D6@lead ~ ~ |
-          D#6@lead ~ ~ ~ ~ ~ C6@lead ~ ~ D#6@lead ~ ~ |
-          D6@lead ~ ~ B5@lead ~ ~ G5@lead ~ ~ ~ ~ ~
+          C6@lead ~ A#5@lead G5@lead ~ ~ D#5@lead ~ G5@lead C6@lead ~ ~ |
+          A#5@lead ~ G#5@lead F5@lead ~ ~ D5@lead ~ F5@lead A#5@lead ~ ~ |
+          G#5@lead ~ G5@lead D#5@lead ~ ~ C5@lead ~ D#5@lead G#5@lead ~ ~ |
+          B5@lead ~ ~ G5@lead ~ ~ D5@lead ~ ~ ~ ~ ~ |
+          D#6@lead ~ D6@lead C6@lead ~ ~ G5@lead ~ C6@lead D#6@lead ~ ~ |
+          D6@lead ~ C6@lead A#5@lead ~ ~ F5@lead ~ A#5@lead D6@lead ~ ~ |
+          C6@lead ~ A#5@lead G#5@lead ~ ~ D#5@lead ~ G#5@lead C6@lead ~ ~ |
+          D6@lead ~ ~ B5@lead ~ ~ G5@lead ~ ~ - - -
       canon:
         length: 0.25
         groove: >-
-          G4 ~ C5 D#5 ~ ~ - - - - - - |
-          D#5 ~ D5 C5 ~ ~ - - - - - - |
-          G#4 ~ C5 D#5 ~ ~ - - - - - - |
-          D5 ~ B4 G4 ~ ~ - - - - - - |
+          C5 D5 D#5 G5 ~ ~ - - - - - - |
+          D#5 D5 C5 G4 ~ ~ - - - - - - |
+          C5 D5 D#5 G#5 ~ ~ - - - - - - |
+          G5 F5 D5 B4 ~ ~ - - - - - - |
+          G5 ~ ~ - - - C6 ~ ~ - - - |
           G5 ~ ~ - - - D#5 ~ ~ - - - |
-          C6 ~ ~ - - - G5 ~ ~ - - - |
-          G#5 ~ ~ - - - D#5 ~ ~ - - - |
+          C6 ~ ~ - - - G#5 ~ ~ - - - |
           B4 ~ ~ D5 ~ ~ G5 ~ ~ ~ ~ ~
       sun:
         length: 0.25
         groove: >-
-          C5@fiddle ~ ~ ~ ~ ~ D#5@fiddle ~ ~ G#5@fiddle ~ ~ |
-          F5@fiddle ~ ~ ~ ~ ~ D5@fiddle ~ ~ ~ ~ ~ |
-          A#4@fiddle ~ ~ ~ ~ ~ D5@fiddle ~ ~ G5@fiddle ~ ~ |
-          D#5@fiddle ~ ~ ~ ~ ~ C5@fiddle ~ ~ ~ ~ ~ |
-          C5@fiddle ~ ~ ~ ~ ~ F5@fiddle ~ ~ G#5@fiddle ~ ~ |
-          A#5@fiddle ~ ~ ~ ~ ~ F5@fiddle ~ ~ D5@fiddle ~ ~ |
-          G5@fiddle ~ ~ ~ ~ ~ A#5@fiddle ~ ~ D#6@fiddle ~ ~ |
-          D6@fiddle ~ ~ ~ ~ ~ B5@fiddle ~ ~ G5@fiddle ~ ~
+          C6@fiddle ~ ~ ~ ~ A#5@fiddle G#5@fiddle ~ ~ ~ ~ ~ |
+          D6@fiddle ~ ~ ~ ~ C6@fiddle A#5@fiddle ~ ~ ~ ~ ~ |
+          A#5@fiddle ~ ~ ~ ~ G5@fiddle D5@fiddle ~ ~ ~ ~ ~ |
+          D#5@fiddle ~ ~ G5@fiddle ~ ~ C6@fiddle ~ ~ ~ ~ ~ |
+          G#5@fiddle ~ ~ ~ ~ G5@fiddle F5@fiddle ~ ~ ~ ~ ~ |
+          A#5@fiddle ~ ~ ~ ~ G#5@fiddle F5@fiddle ~ ~ ~ ~ ~ |
+          G5@fiddle ~ ~ A#5@fiddle ~ ~ D#6@fiddle ~ ~ ~ ~ ~ |
+          D6@fiddle ~ ~ B5@fiddle ~ ~ G5@fiddle ~ ~ ~ ~ ~
       solo:
         length: 0.25
         groove: >-
-          C5@mallet D#5@mallet G5@mallet C6@mallet ~ ~ G5@mallet D#5@mallet C5@mallet G4@mallet ~ ~ |
-          A4@mallet C5@mallet D#5@mallet A5@mallet ~ ~ D#5@mallet C5@mallet A4@mallet C5@mallet ~ ~ |
-          F4@mallet G#4@mallet C5@mallet F5@mallet ~ ~ G#5@mallet F5@mallet C5@mallet G#4@mallet ~ ~ |
-          G4@mallet B4@mallet D5@mallet F5@mallet ~ ~ D5@mallet B4@mallet G4@mallet D5@mallet ~ ~ |
-          C5@mallet D#5@mallet G5@mallet C6@mallet ~ ~ D#6@mallet C6@mallet G5@mallet D#5@mallet ~ ~ |
-          A5@mallet D#5@mallet C5@mallet D#5@mallet ~ ~ A4@mallet C5@mallet D#5@mallet A5@mallet ~ ~ |
-          G#5@mallet D#5@mallet C5@mallet D#5@mallet ~ ~ G5@mallet D5@mallet B4@mallet D5@mallet ~ ~ |
-          C5@mallet ~ ~ G5@mallet ~ ~ C6@mallet ~ ~ - - -
+          C4@mallet D4@mallet D#4@mallet G4@mallet ~ D#4@mallet C5@mallet ~ ~ G4@mallet ~ ~ |
+          A5@mallet G5@mallet F#5@mallet D#5@mallet ~ C5@mallet A4@mallet ~ ~ D#5@mallet ~ ~ |
+          F5@mallet G5@mallet G#5@mallet C6@mallet ~ G#5@mallet F6@mallet ~ ~ C6@mallet ~ ~ |
+          D6@mallet C6@mallet B5@mallet G5@mallet ~ F5@mallet D5@mallet ~ ~ B4@mallet ~ ~ |
+          C5@mallet D5@mallet D#5@mallet G5@mallet ~ D#5@mallet C6@mallet ~ ~ G5@mallet ~ ~ |
+          A5@mallet G5@mallet F#5@mallet D#5@mallet ~ C5@mallet A4@mallet ~ ~ D#5@mallet ~ ~ |
+          G#5@mallet A#5@mallet C6@mallet D#6@mallet ~ C6@mallet B5@mallet ~ G5@mallet D5@mallet ~ ~ |
+          C5@mallet ~ G4@mallet C5@mallet ~ ~ C6@mallet ~ ~ - - -
       stop:
         length: 0.25
         groove: >-
-          D5 ~ D5 B4 ~ ~ F5 ~ D5 B4 ~ ~ |
-          D#5 ~ D#5 C5 ~ ~ G#5 ~ D#5 C5 ~ ~ |
-          F5 ~ F5 D5 ~ ~ B5 ~ F5 D5 ~ ~ |
-          G5 ~ ~ B5 ~ ~ D6 ~ ~ - - -
+          G#5 ~ G5 D5 ~ ~ G#5 ~ G5 B4 ~ ~ |
+          A#5 ~ G#5 D#5 ~ ~ A#5 ~ G#5 C5 ~ ~ |
+          G#5 ~ G5 D5 ~ ~ C6 ~ B5 F5 ~ ~ |
+          D6 ~ ~ B5 ~ ~ G5 ~ ~ - - -
 timeline:
   - { section: tip, bars: 4, layers: { v1: "tip", v2: "tip", v3: "tease" } }
   - { section: peek, bars: 8, layers: { v1: "walk", v2: "peep", v3: "peek" } }

@@ -1,5 +1,7 @@
-# On the Run: Seven Steps. Acid in D phrygian, in four-four: six steps in eighths, and the seventh lands on the first beat.
-# Hook: A4 A4 A#4 A4 F4 G4 - A4: one note rocks against its neighbour, and the seventh step lands on the one.
+# On the Run: Seven Steps. Acid in D phrygian, in four-four: six hits in a broken rhythm, and the seventh lands on the first beat.
+# Hook: 1 1 3 1 2 7 1, D5 D5 F5 D5 D#5 C5 D5: it circles the key note and bites it from both sides. Its home climbs from D
+# to F and A#, and the fourth call falls down the stairs back to D. Fast runs of seven steps answer it later, the flute
+# walks the same stairs in long notes, and in the last round the hook starts an octave higher.
 # Voice 1: bass and drums. Voice 2: chords, hats and the follower. Voice 3: the lead, which effects may borrow.
 sidsource: 1.8
 title: "On the Run: Seven Steps"
@@ -149,14 +151,14 @@ voices:
       follow:
         length: 0.25
         groove: >-
-          - - - - - - - - D4@hunt ~ F4@hunt ~ A4@hunt ~ ~ ~ |
-          - - - - - - - - D4@hunt ~ F4@hunt ~ A#4@hunt ~ ~ ~ |
-          - - - - - - - - D#4@hunt ~ G4@hunt ~ C5@hunt ~ ~ ~ |
-          - - - - - - - - A4@hunt ~ F4@hunt ~ D4@hunt ~ ~ ~ |
-          - - - - A4@hunt ~ ~ ~ F4@hunt ~ ~ ~ D4@hunt ~ ~ ~ |
-          F4@hunt ~ ~ ~ F4@hunt ~ ~ ~ D4@hunt ~ ~ ~ A#3@hunt ~ ~ ~ |
-          C4@hunt ~ ~ ~ G4@hunt ~ ~ ~ D#4@hunt ~ ~ ~ C4@hunt ~ ~ ~ |
-          D4@hunt ~ F4@hunt ~ A4@hunt ~ C5@hunt ~ D5@hunt ~ ~ ~ - - - -
+          - - - - - - - - D4@hunt ~ D4@hunt F4@hunt ~ ~ D4@hunt ~ |
+          - - - - - - - - D5@hunt ~ D5@hunt F5@hunt ~ ~ D5@hunt ~ |
+          - - - - - - - - C5@hunt ~ C5@hunt D#5@hunt ~ ~ C5@hunt ~ |
+          - - - - - - - - A4@hunt ~ A4@hunt C5@hunt ~ ~ A4@hunt ~ |
+          - - - - D5@hunt ~ ~ ~ A4@hunt ~ ~ ~ F4@hunt ~ ~ ~ |
+          D4@hunt ~ ~ ~ F4@hunt ~ ~ ~ A#4@hunt ~ ~ ~ D5@hunt ~ ~ ~ |
+          D#4@hunt ~ ~ ~ G4@hunt ~ ~ ~ C5@hunt ~ ~ ~ D#5@hunt ~ ~ ~ |
+          A5@hunt ~ G5@hunt ~ F5@hunt ~ D#5@hunt ~ D5@hunt ~ C5@hunt ~ A4@hunt ~ ~ ~
   - id: 3
     name: lead
     instrument: lead
@@ -165,82 +167,82 @@ voices:
       start:
         length: 0.25
         groove: >-
-          - - - - A4 ~ A4 ~ A#4 ~ A4 ~ F4 ~ G4 ~ |
-          A4 ~ ~ ~ ~ ~ ~ ~ - - - - - - - - |
-          - - - - D5 ~ D5 ~ D#5 ~ D5 ~ A4 ~ C5 ~ |
-          D5 ~ ~ ~ ~ ~ ~ ~ - - - - - - - -
+          D4 ~ D4 F4 ~ ~ D4 ~ D#4 ~ ~ ~ C4 ~ ~ ~ |
+          D4 ~ ~ ~ ~ ~ ~ ~ - - - - - - - - |
+          D5 ~ D5 F5 ~ ~ D5 ~ D#5 ~ ~ ~ C5 ~ ~ ~ |
+          D5 ~ ~ ~ - - - - C5 A#4 A4 G4 F4 D#4 D4 ~
       signal:
         length: 0.25
         groove: >-
-          - - - - A4 ~ A4 ~ A#4 ~ A4 ~ F4 ~ G4 ~ |
-          A4 ~ ~ ~ ~ ~ ~ ~ - - - - - - - - |
-          - - - - A4 ~ A4 ~ A#4 ~ A4 ~ C5 ~ C5 ~ |
+          D5 ~ D5 F5 ~ ~ D5 ~ D#5 ~ ~ ~ C5 ~ ~ ~ |
+          D5 ~ ~ ~ ~ ~ ~ ~ - - - - - - - - |
+          F5 ~ F5 A5 ~ ~ F5 ~ C6 ~ ~ ~ A5 ~ ~ ~ |
           F5 ~ ~ ~ ~ ~ ~ ~ - - - - - - - - |
-          - - - - D5 ~ D5 ~ D#5 ~ D5 ~ F5 ~ G5 ~ |
-          A#5 ~ ~ ~ ~ ~ ~ ~ - - - - - - - - |
-          - - - - A#5 ~ A#5 ~ G5 ~ F5 ~ D#5 ~ C5 ~ |
+          A#5 ~ A#5 D6 ~ ~ A#5 ~ F6 ~ ~ ~ D6 ~ ~ ~ |
+          A#5 ~ ~ ~ ~ ~ F5 ~ A#4 ~ ~ ~ - - - - |
+          D6 ~ D6 A#5 ~ ~ G5 ~ F5 ~ ~ ~ D#5 ~ ~ ~ |
           D5 ~ ~ ~ ~ ~ ~ ~ - - - - - - - -
       signalb:
         length: 0.25
         groove: >-
-          - - - - A4 ~ A4 ~ A#4 ~ A4 ~ F4 ~ G4 ~ |
-          A4 ~ ~ ~ D5 ~ C5 ~ A4 ~ ~ ~ - - - - |
-          - - - - A4 ~ A4 ~ A#4 ~ A4 ~ C5 ~ C5 ~ |
-          F5 ~ ~ ~ A5 ~ G5 ~ F5 ~ ~ ~ - - - - |
-          - - - - D5 ~ D5 ~ D#5 ~ D5 ~ F5 ~ G5 ~ |
-          A#5 ~ ~ ~ G5 ~ F5 ~ D5 ~ ~ ~ - - - - |
-          - - - - D#5 ~ F5 ~ G5 ~ A#5 ~ G5 ~ F5 ~ |
+          D5 ~ D5 F5 ~ ~ D5 ~ D#5 ~ ~ ~ C5 ~ ~ ~ |
+          D5 ~ ~ ~ - - - - C5 A#4 A4 G4 F4 D#4 D4 ~ |
+          F5 ~ F5 A5 ~ ~ F5 ~ C6 ~ ~ ~ A5 ~ ~ ~ |
+          F5 ~ ~ ~ - - - - D#5 D5 C5 A#4 A4 G4 F4 ~ |
+          A#5 ~ A#5 D6 ~ ~ A#5 ~ F6 ~ ~ ~ D6 ~ ~ ~ |
+          C6 ~ ~ ~ ~ ~ A#5 ~ F5 ~ ~ ~ - - - - |
+          D6 ~ D6 A#5 ~ ~ G5 ~ F5 ~ ~ ~ D#5 ~ ~ ~ |
           D5 ~ ~ ~ ~ ~ ~ ~ - - - - - - - -
       signalc:
         length: 0.25
         groove: >-
-          - - - - A4 ~ A4 ~ A#4 ~ A4 ~ F4 ~ G4 ~ |
-          A4 ~ ~ ~ D5 ~ F5 ~ A5 ~ ~ ~ - - - - |
-          - - - - A4 ~ A4 ~ A#4 ~ A4 ~ C5 ~ C5 ~ |
-          F5 ~ ~ ~ A5 ~ C6 ~ A5 ~ ~ ~ - - - - |
-          - - - - D5 ~ D5 ~ D#5 ~ D5 ~ F5 ~ G5 ~ |
-          A#5 ~ ~ ~ ~ ~ ~ ~ D6 ~ ~ ~ - - - - |
-          - - - - A#5 ~ A#5 ~ G5 ~ A#5 ~ C6 ~ C6 ~ |
-          D6 ~ ~ ~ A5 ~ ~ ~ D5 ~ ~ ~ - - - -
+          D6 ~ D6 F6 ~ ~ D6 ~ D#6 ~ ~ ~ C6 ~ ~ ~ |
+          D6 ~ ~ ~ ~ ~ A5 ~ D5 ~ ~ ~ - - - - |
+          F5 ~ F5 A5 ~ ~ F5 ~ C6 ~ ~ ~ A5 ~ ~ ~ |
+          F6 ~ ~ ~ ~ ~ C6 ~ F5 ~ ~ ~ - - - - |
+          A#5 ~ A#5 D6 ~ ~ A#5 ~ F6 ~ ~ ~ D6 ~ ~ ~ |
+          A#5 ~ ~ ~ ~ ~ F5 ~ A#4 ~ ~ ~ - - - - |
+          D6 ~ D6 A#5 ~ ~ G5 ~ F5 ~ ~ ~ D#5 ~ ~ ~ |
+          D5 ~ ~ ~ A5 ~ ~ ~ D6 ~ ~ ~ - - - -
       snake:
         length: 0.25
         groove: >-
-          D5@fiddle ~ ~ ~ ~ ~ F5@fiddle ~ A5@fiddle ~ ~ ~ F5@fiddle ~ ~ ~ |
-          D#5@fiddle ~ ~ ~ ~ ~ D5@fiddle ~ C5@fiddle ~ ~ ~ - - - - |
-          D5@fiddle ~ ~ ~ ~ ~ F5@fiddle ~ A#5@fiddle ~ ~ ~ F5@fiddle ~ ~ ~ |
-          G5@fiddle ~ ~ ~ ~ ~ F5@fiddle ~ D#5@fiddle ~ ~ ~ - - - - |
-          A5@fiddle ~ ~ ~ ~ ~ A#5@fiddle ~ A5@fiddle ~ ~ ~ F5@fiddle ~ ~ ~ |
-          G5@fiddle ~ ~ ~ F5@fiddle ~ D#5@fiddle ~ A#5@fiddle ~ ~ ~ ~ ~ ~ ~ |
-          C6@fiddle ~ ~ ~ ~ ~ A#5@fiddle ~ G5@fiddle ~ ~ ~ D#5@fiddle ~ ~ ~ |
-          D5@fiddle ~ ~ ~ F5@fiddle D#5@fiddle D5@fiddle C5@fiddle D5@fiddle ~ ~ ~ ~ ~ ~ ~
+          A5@fiddle ~ ~ ~ ~ ~ A#5@fiddle A5@fiddle F5@fiddle ~ ~ ~ D5@fiddle ~ ~ ~ |
+          G5@fiddle ~ ~ ~ ~ ~ A#5@fiddle G5@fiddle D#5@fiddle ~ ~ ~ ~ ~ ~ ~ |
+          F5@fiddle ~ ~ ~ ~ ~ G5@fiddle F5@fiddle D5@fiddle ~ ~ ~ A#4@fiddle ~ ~ ~ |
+          C5@fiddle ~ ~ ~ D#5@fiddle ~ ~ ~ G5@fiddle ~ ~ ~ ~ ~ - - |
+          A5@fiddle ~ ~ ~ ~ ~ A#5@fiddle A5@fiddle D6@fiddle ~ ~ ~ ~ ~ ~ ~ |
+          A#5@fiddle ~ ~ ~ ~ ~ C6@fiddle A#5@fiddle G5@fiddle ~ ~ ~ D#5@fiddle ~ ~ ~ |
+          C6@fiddle ~ ~ ~ G5@fiddle ~ ~ ~ D#5@fiddle ~ ~ ~ C5@fiddle ~ ~ ~ |
+          D5@fiddle ~ D#5@fiddle D5@fiddle F5@fiddle ~ D#5@fiddle ~ D5@fiddle ~ ~ ~ ~ ~ - -
       deep:
         length: 0.25
         groove: >-
-          A4@flute ~ ~ ~ ~ ~ ~ ~ F4@flute ~ ~ ~ A4@flute ~ ~ ~ |
-          D5@flute ~ ~ ~ ~ ~ ~ ~ F5@flute ~ ~ ~ ~ ~ ~ ~ |
-          D#5@flute ~ ~ ~ ~ ~ ~ ~ C5@flute ~ ~ ~ G4@flute ~ ~ ~ |
-          A4@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
+          C6@flute ~ ~ ~ ~ ~ A#5@flute ~ A5@flute ~ ~ ~ ~ ~ G5@flute ~ |
+          F5@flute ~ ~ ~ ~ ~ D#5@flute ~ D5@flute ~ ~ ~ ~ ~ ~ ~ |
+          D#5@flute ~ ~ ~ ~ ~ F5@flute ~ G5@flute ~ ~ ~ ~ ~ A#5@flute ~ |
+          A5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
       canon:
         length: 0.25
         groove: >-
-          D5 ~ F5 ~ A5 ~ ~ ~ - - - - - - - - |
-          D5 ~ F5 ~ A#5 ~ ~ ~ - - - - - - - - |
-          D#5 ~ G5 ~ C6 ~ ~ ~ - - - - - - - - |
-          A5 ~ F5 ~ D5 ~ ~ ~ - - - - - - - - |
-          A5 ~ ~ ~ F5 ~ ~ ~ D5 ~ ~ ~ F5 ~ ~ ~ |
-          F5 ~ ~ ~ D5 ~ ~ ~ A#4 ~ ~ ~ C5 ~ ~ ~ |
-          G5 ~ ~ ~ D#5 ~ ~ ~ C5 ~ ~ ~ D#5 ~ ~ ~ |
-          D5 ~ F5 ~ A5 ~ C6 ~ D6 ~ ~ ~ - - - -
+          D5 ~ D5 F5 ~ ~ D5 ~ - - - - - - - - |
+          D6 ~ D6 F6 ~ ~ D6 ~ - - - - - - - - |
+          C6 ~ C6 D#6 ~ ~ C6 ~ - - - - - - - - |
+          A5 ~ A5 C6 ~ ~ A5 ~ - - - - - - - - |
+          D6 ~ D6 A5 ~ ~ F5 ~ D5 ~ ~ ~ ~ ~ ~ ~ |
+          D6 ~ D6 A#5 ~ ~ F5 ~ D5 ~ ~ ~ ~ ~ ~ ~ |
+          C6 ~ C6 G5 ~ ~ D#5 ~ C5 ~ ~ ~ ~ ~ ~ ~ |
+          C6 ~ A#5 ~ A5 ~ G5 ~ F5 ~ D#5 ~ D5 ~ ~ ~
       solo:
         length: 0.25
         groove: >-
-          - - - - A5 ~ A5 ~ A#5 ~ A5 ~ F5 ~ G5 ~ |
-          A5 ~ ~ ~ ~ ~ ~ ~ C6 A#5 A5 G5 F5 ~ ~ ~ |
-          - - - - D6 ~ D6 ~ A#5 ~ C6 ~ D6 ~ C6 ~ |
-          G5 ~ ~ ~ ~ ~ ~ ~ D#6 D6 C6 A#5 G5 ~ ~ ~ |
-          - - - - A5 ~ A5 ~ A#5 ~ A5 ~ C6 ~ C6 ~ |
-          D#6 ~ ~ ~ ~ ~ ~ ~ A#5 ~ ~ ~ G5 ~ ~ ~ |
-          - - - - C6 ~ D6 ~ D#6 ~ D6 ~ C6 ~ A#5 ~ |
+          - - - - C6 A#5 A5 G5 F5 D#5 D5 ~ A5 ~ ~ ~ |
+          D6 ~ ~ ~ ~ ~ C6 ~ A5 ~ ~ ~ D5 ~ ~ ~ |
+          - - - - A#5 A5 G5 F5 D5 C5 A#4 ~ F5 ~ ~ ~ |
+          D#6 ~ ~ ~ ~ ~ D6 ~ C6 ~ ~ ~ G5 ~ ~ ~ |
+          D6 ~ A5 ~ F5 ~ A5 ~ D6 C6 A#5 A5 F5 ~ ~ ~ |
+          D#6 ~ ~ ~ ~ ~ A#5 ~ D#5 ~ ~ ~ - - - - |
+          G5 ~ ~ ~ C6 ~ ~ ~ D#6 ~ ~ ~ C6 ~ ~ ~ |
           D6 ~ ~ ~ ~ ~ ~ ~ - - - - - - - -
 timeline:
   - { section: in, bars: 4, layers: { v1: "acid4", v2: "hats", v3: "start" } }

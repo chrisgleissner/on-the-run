@@ -360,6 +360,9 @@ function checkDemo() {
     ok("a match after the demonstration has its human player", get("state") === 1 && get("demo") === 0 &&
         get("computerControlled") === 0);
 
+    // The tick that draws both bodies behind the black field takes four frames, so count from the first move.
+    step(400, () => get("levelPause") === 0 && peek(LABELS.revealColumn) === 20);
+    step(2);
     at(MAIN, null);
     videoRun(1);
     const frame = get("frame");

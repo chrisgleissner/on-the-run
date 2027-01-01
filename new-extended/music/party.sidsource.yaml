@@ -1,5 +1,7 @@
 # On the Run: Street Party. A parade in G major: the bass on every beat, the chords exactly between the beats.
-# Hook: D5 D5 D5 B4 E5 D5 B4: three knocks and the taunt, in the even eighths of a march.
+# Hook: 3 5 1 6 5, B4 D5 G5 E5 D5: a quick climb through the chord, a held top note and a late dip. It moves up with
+# the chord of C, and two dancing bars with an upper neighbour answer it.
+# In the canon the climb runs around the block: the mallet follows half a bar behind, then one beat, then both march together.
 # Voice 1: bass and drums. Voice 2: chords, hats and the follower. Voice 3: the lead, which effects may borrow.
 sidsource: 1.8
 title: "On the Run: Street Party"
@@ -154,14 +156,14 @@ voices:
       follow:
         length: 0.25
         groove: >-
-          - - - - - - - - D4@mallet ~ D4@mallet ~ B3@mallet ~ ~ ~ |
-          - - - - - - - - E4@mallet ~ G4@mallet ~ E4@mallet ~ ~ ~ |
-          - - - - - - - - G4@mallet ~ B4@mallet ~ G4@mallet ~ ~ ~ |
-          - - - - - - - - A4@mallet ~ F#4@mallet ~ D4@mallet ~ ~ ~ |
-          - - - - D4@mallet ~ G4@mallet ~ - - - - B4@mallet ~ G4@mallet ~ |
-          - - - - C5@mallet ~ G4@mallet ~ - - - - E4@mallet ~ G4@mallet ~ |
-          - - - - A4@mallet ~ E4@mallet ~ - - - - F#4@mallet ~ A4@mallet ~ |
-          B4@mallet ~ B4@mallet ~ G4@mallet ~ B4@mallet ~ D5@mallet ~ ~ ~ - - - -
+          - - - - - - - - B3@mallet ~ D4@mallet ~ G4@mallet ~ ~ ~ |
+          - - - - - - - - E4@mallet ~ G4@mallet ~ C5@mallet ~ ~ ~ |
+          - - - - - - - - D5@mallet ~ B4@mallet ~ G4@mallet ~ ~ ~ |
+          - - - - - - - - F#4@mallet ~ A4@mallet ~ D5@mallet ~ ~ ~ |
+          - - - - G4@mallet ~ B4@mallet ~ - - - - D5@mallet ~ B4@mallet ~ |
+          - - - - C5@mallet ~ E5@mallet ~ - - - - G4@mallet ~ C5@mallet ~ |
+          - - - - A4@mallet ~ C5@mallet ~ - - - - F#4@mallet ~ A4@mallet ~ |
+          B4@mallet ~ A4@mallet ~ B4@mallet ~ C5@mallet ~ D5@mallet ~ ~ ~ - - - -
   - id: 3
     name: lead
     instrument: flute
@@ -171,111 +173,111 @@ voices:
         length: 0.25
         groove: >-
           - - - - - - - - - - - - - - - - |
-          - - - - - - - - E5 ~ E5 ~ C5 ~ ~ ~ |
+          - - - - - - - - E5 ~ G5 ~ C6 ~ ~ ~ |
           - - - - - - - - - - - - - - - - |
-          - - - - - - - - A5 ~ A5 ~ F#5 ~ ~ ~
+          - - - - - - - - F#5 ~ A5 ~ D6 ~ ~ ~
       tune:
         length: 0.25
         groove: >-
-          D5 ~ D5 ~ D5 ~ B4 ~ E5 ~ D5 ~ B4 ~ ~ ~ |
-          C5 ~ C5 ~ E5 ~ C5 ~ G5 ~ ~ ~ ~ ~ E5 ~ |
-          D5 ~ D5 ~ D5 ~ B4 ~ E5 ~ D5 ~ B4 ~ ~ ~ |
-          C5 ~ C5 ~ E5 ~ A5 ~ F#5 ~ ~ ~ D5 ~ ~ ~ |
-          G5 ~ G5 ~ G5 ~ D5 ~ A5 ~ G5 ~ D5 ~ ~ ~ |
-          E5 ~ E5 ~ G5 ~ E5 ~ C6 ~ ~ ~ ~ ~ A5 ~ |
-          C6 ~ A5 ~ E5 ~ G5 ~ F#5 ~ A5 ~ D5 ~ F#5 ~ |
-          G5 ~ D5 ~ B4 ~ D5 ~ G5 ~ ~ ~ - - - -
+          B4 ~ D5 ~ G5 ~ ~ ~ ~ ~ E5 ~ D5 ~ ~ ~ |
+          E5 ~ G5 ~ C6 ~ ~ ~ ~ ~ A5 ~ G5 ~ ~ ~ |
+          B5 ~ C6 ~ B5 ~ G5 ~ ~ ~ D5 ~ G5 ~ ~ ~ |
+          A5 ~ B5 ~ A5 ~ F#5 ~ ~ ~ E5 ~ D5 ~ ~ ~ |
+          B4 ~ D5 ~ G5 ~ ~ ~ ~ ~ E5 ~ D5 ~ ~ ~ |
+          E5 ~ G5 ~ C6 ~ ~ ~ ~ ~ D6 ~ E6 ~ ~ ~ |
+          C6 ~ B5 ~ A5 ~ E5 ~ F#5 ~ A5 ~ D6 ~ C6 ~ |
+          B5 ~ A5 ~ G5 ~ D5 ~ G5 ~ ~ ~ - - - -
       tunec:
         length: 0.25
         groove: >-
-          D5 ~ D5 ~ D5 ~ B4 ~ E5 ~ D5 ~ G5 ~ ~ ~ |
-          E5 ~ E5 ~ C5 ~ G5 ~ E5 ~ ~ ~ C5 ~ ~ ~ |
-          D5 ~ D5 ~ D5 ~ B4 ~ E5 ~ D5 ~ B5 ~ ~ ~ |
-          A5 ~ C6 ~ A5 ~ E5 ~ F#5 ~ A5 ~ D6 ~ ~ ~ |
-          D6 ~ D6 ~ D6 ~ B5 ~ E6 ~ D6 ~ B5 ~ ~ ~ |
-          C6 ~ C6 ~ G5 ~ E5 ~ G5 ~ ~ ~ C6 ~ ~ ~ |
-          E6 ~ ~ ~ C6 ~ A5 ~ F#5 ~ ~ ~ A5 ~ ~ ~ |
-          G5 ~ B5 ~ D6 ~ B5 ~ G5 ~ ~ ~ - - - -
+          B4 ~ D5 ~ G5 ~ ~ ~ ~ ~ E5 ~ D5 ~ ~ ~ |
+          E5 ~ G5 ~ C6 ~ ~ ~ ~ ~ D6 ~ E6 ~ ~ ~ |
+          D6 ~ E6 ~ D6 ~ B5 ~ G5 ~ ~ ~ B5 ~ ~ ~ |
+          C6 ~ D6 ~ C6 ~ A5 ~ F#5 ~ ~ ~ A5 ~ ~ ~ |
+          B4 ~ D5 ~ G5 ~ ~ ~ ~ ~ A5 ~ B5 ~ ~ ~ |
+          C6 ~ ~ ~ ~ ~ G5 ~ E5 ~ ~ ~ G5 ~ ~ ~ |
+          C6 ~ B5 ~ A5 ~ E5 ~ F#5 ~ A5 ~ D6 ~ C6 ~ |
+          B5 ~ D6 ~ B5 ~ G5 ~ D5 ~ ~ ~ - - - -
       tuneb:
         length: 0.25
         groove: >-
-          D5 ~ D5 ~ D5 ~ B4 ~ E5 ~ D5 ~ B4 ~ ~ ~ |
-          C5 ~ C5 ~ E5 ~ C5 ~ G5 ~ ~ ~ A5 ~ ~ ~ |
-          D5 ~ D5 ~ D5 ~ B4 ~ E5 ~ D5 ~ G5 ~ ~ ~ |
-          C5 ~ E5 ~ A5 ~ C6 ~ A5 ~ ~ ~ F#5 ~ ~ ~ |
-          G5 ~ G5 ~ G5 ~ D5 ~ A5 ~ G5 ~ B5 ~ ~ ~ |
-          C6 ~ C6 ~ G5 ~ D6 ~ C6 ~ ~ ~ G5 ~ ~ ~ |
-          C6 ~ ~ ~ A5 ~ E5 ~ F#5 ~ A5 ~ C6 ~ A5 ~ |
-          B5 ~ G5 ~ D5 ~ B4 ~ G4 ~ ~ ~ - - - -
+          B4 ~ D5 ~ G5 ~ ~ ~ ~ ~ E5 ~ D5 ~ ~ ~ |
+          E5 ~ G5 ~ C6 ~ ~ ~ ~ ~ A5 ~ E6 ~ ~ ~ |
+          D6 ~ ~ ~ ~ ~ B5 ~ G5 ~ A5 ~ B5 ~ ~ ~ |
+          C6 ~ ~ ~ ~ ~ A5 ~ F#5 ~ G5 ~ A5 ~ ~ ~ |
+          B4 ~ D5 ~ G5 ~ ~ ~ ~ ~ A5 ~ B5 ~ ~ ~ |
+          C6 ~ ~ ~ ~ ~ G5 ~ E5 ~ ~ ~ G5 ~ ~ ~ |
+          E6 ~ D6 ~ C6 ~ A5 ~ F#5 ~ G5 ~ A5 ~ ~ ~ |
+          G5 ~ B5 ~ D6 ~ B5 ~ G5 ~ ~ ~ - - - -
       tuned:
         length: 0.25
         groove: >-
-          G5 ~ G5 ~ G5 ~ D5 ~ A5 ~ G5 ~ B5 ~ ~ ~ |
-          C6 ~ C6 ~ G5 ~ D6 ~ C6 ~ ~ ~ G5 ~ ~ ~ |
-          D6 ~ D6 ~ D6 ~ B5 ~ E6 ~ D6 ~ B5 ~ ~ ~ |
-          C6 ~ A5 ~ E5 ~ A5 ~ F#5 ~ A5 ~ D6 ~ ~ ~ |
-          G5 ~ G5 ~ G5 ~ D5 ~ A5 ~ G5 ~ D6 ~ ~ ~ |
-          E6 ~ ~ ~ C6 ~ G5 ~ E5 ~ ~ ~ G5 ~ ~ ~ |
-          A5 ~ C6 ~ E6 ~ C6 ~ D6 ~ C6 ~ A5 ~ F#5 ~ |
-          G5 ~ D5 ~ B4 ~ D5 ~ G5 ~ ~ ~ - - - -
+          B5 ~ D6 ~ G6 ~ ~ ~ ~ ~ E6 ~ D6 ~ ~ ~ |
+          E6 ~ D6 ~ C6 ~ G5 ~ E5 ~ ~ ~ G5 ~ ~ ~ |
+          B5 ~ C6 ~ B5 ~ G5 ~ ~ ~ D5 ~ G5 ~ ~ ~ |
+          A5 ~ B5 ~ A5 ~ F#5 ~ ~ ~ E5 ~ D5 ~ ~ ~ |
+          B4 ~ D5 ~ G5 ~ ~ ~ ~ ~ E5 ~ D5 ~ ~ ~ |
+          E5 ~ G5 ~ C6 ~ ~ ~ ~ ~ A5 ~ G5 ~ ~ ~ |
+          A5 ~ C6 ~ E6 ~ C6 ~ D6 ~ A5 ~ F#5 ~ A5 ~ |
+          G5 ~ ~ ~ ~ ~ D5 ~ G5 ~ ~ ~ - - - -
       turn:
         length: 0.25
         groove: >-
-          B5@fiddle ~ ~ ~ ~ ~ G5@fiddle ~ E5@fiddle ~ ~ ~ F#5@fiddle ~ G5@fiddle ~ |
-          F#5@fiddle ~ ~ ~ ~ ~ D5@fiddle ~ B4@fiddle ~ ~ ~ - - - - |
-          G5@fiddle ~ ~ ~ ~ ~ E5@fiddle ~ C5@fiddle ~ ~ ~ D5@fiddle ~ E5@fiddle ~ |
-          D5@fiddle ~ ~ ~ ~ ~ B4@fiddle ~ G4@fiddle ~ ~ ~ - - - - |
-          E5@fiddle ~ ~ ~ G5@fiddle ~ ~ ~ B5@fiddle ~ ~ ~ ~ ~ G5@fiddle ~ |
-          A5@fiddle ~ ~ ~ G5@fiddle ~ ~ ~ E5@fiddle ~ ~ ~ C#5@fiddle ~ ~ ~ |
-          E5@fiddle ~ ~ ~ G5@fiddle ~ ~ ~ C6@fiddle ~ ~ ~ ~ ~ B5@fiddle ~ |
-          A5@fiddle ~ ~ ~ F#5@fiddle ~ ~ ~ D5@fiddle ~ ~ ~ A4@fiddle ~ B4@fiddle ~
+          G5@fiddle ~ ~ ~ ~ ~ F#5@fiddle ~ E5@fiddle ~ ~ ~ B5@fiddle ~ ~ ~ |
+          B5@fiddle ~ ~ ~ A5@fiddle ~ F#5@fiddle ~ D5@fiddle ~ ~ ~ ~ ~ - - |
+          E5@fiddle ~ ~ ~ ~ ~ D5@fiddle ~ C5@fiddle ~ ~ ~ G5@fiddle ~ ~ ~ |
+          G5@fiddle ~ ~ ~ ~ ~ F#5@fiddle ~ D5@fiddle ~ ~ ~ B4@fiddle ~ - - |
+          E5@fiddle ~ ~ ~ G5@fiddle ~ ~ ~ B5@fiddle ~ ~ ~ E6@fiddle ~ ~ ~ |
+          C#6@fiddle ~ ~ ~ ~ ~ B5@fiddle ~ A5@fiddle ~ ~ ~ E5@fiddle ~ ~ ~ |
+          E5@fiddle ~ ~ ~ G5@fiddle ~ ~ ~ C6@fiddle ~ ~ ~ E6@fiddle ~ ~ ~ |
+          D6@fiddle ~ ~ ~ ~ ~ C6@fiddle ~ A5@fiddle ~ ~ ~ F#5@fiddle ~ ~ ~
       turnb:
         length: 0.25
         groove: >-
-          B5@fiddle ~ ~ ~ ~ ~ G5@fiddle ~ E5@fiddle ~ ~ ~ F#5@fiddle ~ G5@fiddle ~ |
-          F#5@fiddle ~ ~ ~ ~ ~ D5@fiddle ~ B4@fiddle ~ ~ ~ - - - - |
-          G5@fiddle ~ ~ ~ ~ ~ E5@fiddle ~ C5@fiddle ~ ~ ~ D5@fiddle ~ E5@fiddle ~ |
-          D5@fiddle ~ ~ ~ ~ ~ B4@fiddle ~ G4@fiddle ~ ~ ~ - - - - |
-          G5@fiddle ~ ~ ~ B5@fiddle ~ ~ ~ E6@fiddle ~ ~ ~ ~ ~ B5@fiddle ~ |
-          C#6@fiddle ~ ~ ~ A5@fiddle ~ ~ ~ G5@fiddle ~ ~ ~ E5@fiddle ~ ~ ~ |
-          E5@fiddle ~ ~ ~ G5@fiddle ~ ~ ~ C6@fiddle ~ ~ ~ E6@fiddle ~ ~ ~ |
-          D6@fiddle ~ ~ ~ A5@fiddle ~ ~ ~ F#5@fiddle ~ ~ ~ A4@fiddle ~ B4@fiddle ~
+          G5@fiddle ~ ~ ~ ~ ~ F#5@fiddle ~ E5@fiddle ~ ~ ~ B5@fiddle ~ ~ ~ |
+          B5@fiddle ~ ~ ~ C#6@fiddle ~ B5@fiddle ~ F#5@fiddle ~ ~ ~ ~ ~ - - |
+          E5@fiddle ~ ~ ~ ~ ~ D5@fiddle ~ C5@fiddle ~ ~ ~ G5@fiddle ~ ~ ~ |
+          G5@fiddle ~ ~ ~ A5@fiddle ~ G5@fiddle ~ D5@fiddle ~ ~ ~ ~ ~ - - |
+          B5@fiddle ~ ~ ~ G5@fiddle ~ ~ ~ E5@fiddle ~ ~ ~ B5@fiddle ~ ~ ~ |
+          C#6@fiddle ~ ~ ~ ~ ~ D6@fiddle ~ E6@fiddle ~ ~ ~ C#6@fiddle ~ ~ ~ |
+          C6@fiddle ~ ~ ~ ~ ~ D6@fiddle ~ E6@fiddle ~ ~ ~ G5@fiddle ~ ~ ~ |
+          F#5@fiddle ~ ~ ~ A5@fiddle ~ ~ ~ C6@fiddle ~ ~ ~ D6@fiddle ~ ~ ~
       canon:
         length: 0.25
         groove: >-
-          D5 ~ D5 ~ B4 ~ ~ ~ - - - - - - - - |
-          E5 ~ G5 ~ E5 ~ ~ ~ - - - - - - - - |
-          G5 ~ B5 ~ G5 ~ ~ ~ - - - - - - - - |
-          A5 ~ F#5 ~ D5 ~ ~ ~ - - - - - - - - |
-          D5 ~ G5 ~ - - - - B5 ~ G5 ~ - - - - |
-          C6 ~ G5 ~ - - - - E5 ~ G5 ~ - - - - |
-          A5 ~ E5 ~ - - - - F#5 ~ A5 ~ - - - - |
-          G5 ~ D5 ~ B4 ~ D5 ~ G5 ~ ~ ~ - - - -
+          B4 ~ D5 ~ G5 ~ ~ ~ - - - - - - - - |
+          E5 ~ G5 ~ C6 ~ ~ ~ - - - - - - - - |
+          D6 ~ B5 ~ G5 ~ ~ ~ - - - - - - - - |
+          F#5 ~ A5 ~ D6 ~ ~ ~ - - - - - - - - |
+          G5 ~ B5 ~ - - - - D6 ~ B5 ~ - - - - |
+          C6 ~ E6 ~ - - - - G5 ~ C6 ~ - - - - |
+          A5 ~ C6 ~ - - - - F#5 ~ A5 ~ - - - - |
+          G5 ~ F#5 ~ G5 ~ A5 ~ B5 ~ ~ ~ - - - -
       roll:
         length: 0.25
         groove: >-
-          B4@mallet ~ E5@mallet ~ G5@mallet ~ E5@mallet ~ B5@mallet ~ ~ ~ G5@mallet ~ ~ ~ |
-          G5@mallet ~ E5@mallet ~ C5@mallet ~ E5@mallet ~ G5@mallet ~ ~ ~ - - - - |
-          C5@mallet ~ E5@mallet ~ A5@mallet ~ E5@mallet ~ C6@mallet ~ ~ ~ A5@mallet ~ ~ ~ |
-          F#5@mallet ~ A5@mallet ~ D6@mallet ~ A5@mallet ~ F#5@mallet ~ ~ ~ - - - -
+          E5@mallet ~ F#5@mallet ~ G5@mallet ~ ~ ~ B5@mallet ~ A5@mallet ~ G5@mallet ~ ~ ~ |
+          G5@mallet ~ A5@mallet ~ C6@mallet ~ ~ ~ E6@mallet ~ D6@mallet ~ C6@mallet ~ ~ ~ |
+          C6@mallet ~ B5@mallet ~ A5@mallet ~ ~ ~ E5@mallet ~ A5@mallet ~ C6@mallet ~ ~ ~ |
+          A5@mallet ~ C6@mallet ~ D6@mallet ~ C6@mallet ~ A5@mallet ~ ~ ~ F#5@mallet ~ ~ ~
       samba:
         length: 0.25
         groove: >-
-          D6 ~ D6 ~ B5 ~ ~ ~ - - - - - - - - |
-          E6 ~ E6 ~ C6 ~ ~ ~ - - - - - - - - |
-          C6 ~ C6 ~ A5 ~ E6 ~ C6 ~ ~ ~ A5 ~ ~ ~ |
-          F#5 ~ ~ ~ A5 ~ ~ ~ D6 ~ ~ ~ - - - -
+          G5 ~ ~ B5 ~ ~ D6 ~ ~ ~ B5 ~ G5 ~ ~ ~ |
+          G5 ~ ~ C6 ~ ~ E6 ~ ~ ~ C6 ~ G5 ~ ~ ~ |
+          A5 ~ ~ C6 ~ ~ E6 ~ ~ ~ D6 ~ C6 ~ ~ ~ |
+          D6 ~ ~ A5 ~ ~ F#5 ~ A5 ~ ~ ~ - - - -
       solo:
         length: 0.25
         groove: >-
-          G5@lead ~ B5@lead ~ D6@lead ~ B5@lead ~ G5@lead ~ ~ ~ D5@lead ~ ~ ~ |
-          E5@lead ~ G5@lead ~ C6@lead ~ G5@lead ~ E5@lead ~ ~ ~ C5@lead ~ ~ ~ |
-          B5@lead ~ ~ ~ G5@lead ~ A5@lead ~ B5@lead ~ G5@lead ~ D5@lead ~ ~ ~ |
-          C6@lead ~ A5@lead ~ E5@lead ~ A5@lead ~ F#5@lead ~ A5@lead ~ D6@lead ~ ~ ~ |
-          D6@lead ~ B5@lead ~ G5@lead ~ B5@lead ~ D6@lead C6@lead B5@lead A5@lead G5@lead ~ ~ ~ |
-          C6@lead ~ G5@lead ~ E5@lead ~ G5@lead ~ C6@lead B5@lead A5@lead G5@lead E5@lead ~ ~ ~ |
-          A5@lead ~ C6@lead ~ E6@lead ~ C6@lead ~ A5@lead ~ D6@lead ~ F#5@lead ~ A5@lead ~ |
-          B5@lead ~ G5@lead ~ D5@lead ~ B4@lead ~ G4@lead ~ ~ ~ - - - -
+          D5@lead ~ G5@lead ~ B5@lead ~ ~ ~ D6@lead C6@lead B5@lead A5@lead G5@lead ~ ~ ~ |
+          E5@lead ~ G5@lead ~ C6@lead ~ ~ ~ E6@lead D6@lead C6@lead B5@lead G5@lead ~ ~ ~ |
+          B5@lead ~ ~ G5@lead ~ ~ D5@lead ~ B4@lead ~ ~ ~ D5@lead ~ ~ ~ |
+          E5@lead ~ A5@lead ~ C6@lead ~ ~ ~ F#5@lead ~ ~ ~ D6@lead ~ ~ ~ |
+          D6@lead ~ ~ ~ B5@lead ~ G5@lead ~ B5@lead ~ D6@lead ~ G6@lead ~ ~ ~ |
+          E6@lead ~ ~ ~ C6@lead ~ G5@lead ~ C6@lead ~ G5@lead ~ E5@lead ~ ~ ~ |
+          A5@lead B5@lead C6@lead D6@lead E6@lead ~ ~ ~ D6@lead C6@lead A5@lead F#5@lead D5@lead ~ ~ ~ |
+          G5@lead ~ ~ ~ B5@lead ~ D6@lead ~ G5@lead ~ ~ ~ - - - -
 timeline:
   - { section: open, bars: 4, layers: { v1: "call", v2: "call", v3: "call" } }
   - { section: tune, bars: 8, layers: { v1: "street", v2: "steel", v3: "tune" } }

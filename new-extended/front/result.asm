@@ -327,6 +327,7 @@ _none           rts
                 and #stickFire
                 beq _menu
                 jsr finishCareer
+                cli                           ; Saving has turned the interrupts off.
                 jmp startMatch
 _menu           jsr finishCareer
                 jmp showTitle

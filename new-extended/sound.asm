@@ -13,6 +13,7 @@ initialiseSound lda #0
                 sta effectPriority
                 sta musicHeld
                 sta musicOpen
+                sta jingleTime
                 ldx #24
 -               sta sidRegisters,x
                 dex
@@ -30,11 +31,7 @@ initialiseSound lda #0
                 ldy #24
                 lda #15
                 sta (chipPointer),y
-_hum            ldx #24                       ; The hum starts with zero width, so it is silent.
--               lda sidInitialValues,x
-                sta sidRegisters,x
-                dex
-                bpl -
+_hum            jsr startHum
                 lda musicOn
                 beq +
                 lda #0
@@ -42,7 +39,18 @@ _hum            ldx #24                       ; The hum starts with zero width, 
                 sta sidRegisters+11
 +               rts
 
-; Load a song and play it from its start. In: X song. Clobbers: A, X, Y.
+; Start the hum with zero width, so it is silent. Clobbers: A, X.
+startHum        ldx #24
+-               lda sidInitialValues,x
+                sta sidRegisters,x
+                dex
+                bpl -
+                inx
+                stx padPhase
+                rts
+
+; Load a song and play it from its start. A round opens with the intro of its song, even if the music is
+; off. A demonstration has no time for it. In: X song. Clobbers: A, X, Y.
 selectSong      lda songKey,x
                 sta effectKey
                 txa
@@ -50,12 +58,35 @@ selectSong      lda songKey,x
                 adc #firstSongBlock
                 tay
                 inc songLoading               ; The interrupt must not play a song in pieces.
+                lda #0
+                sta musicHeld
+                jsr holdMusic                 ; No note may hang meanwhile.
                 jsr unpackBlock
-                lda musicOn
-                beq +
-                jsr startSong
-+               dec songLoading
+                lda songHeader+songIntro
+                beq _plain
+                lda demo
+                bne _plain
+                jsr startIntro
+                jmp _done
+_plain          jsr songOrHum
+_done           dec songLoading
                 rts
+
+; Clobbers: A, X, Y.
+songOrHum       lda musicOn
+                beq startHum
+                jmp startSong
+
+; Let fire on the screen before a round also end the intro. The song then starts two ticks later with its
+; first beat. Clobbers: A.
+endIntro        lda jingleTime
+                beq +
+                lda jinglePlays
+                bne +
+                inc jinglePlays               ; The end of a jingle, with a clean attack of the song.
+                lda #2
+                sta jingleTime
++               rts
 
 ; Turn the music on or off. Without it a match has the hum and the other screens are silent.
 ; Clobbers: A, X, Y.
@@ -141,22 +172,49 @@ updateSound     jsr continueEffect
                 cmp #matchState
                 beq _match
                 lda musicOn
-                beq _done
-                jmp playSong
+                bne +
+                rts
++               jmp playSong
 _match          lda paused
-                ora catchTime                 ; Let the chant stand alone.
                 beq _run
                 lda musicOn
+                ora jingleTime
                 bne holdMusic
-                lda #255
+_far            lda #255
                 jmp updatePad
-_run            lda musicOn
+_run            lda jingleTime
+                bne _jingle
+                lda musicOn
                 bne _song
+                lda levelPause
+                ora catchTime
+                bne _far
                 lda headGap
-                ldx levelPause
-                beq +
-                lda #255
-+               jmp updatePad
+                jmp updatePad
+_jingle         lda #0
+                sta musicHeld
+                lda jinglePlays
+                cmp #$c0
+                bcc +
+                and #$43
+                sta jinglePlays
+                and #3
+                tax
+                jmp startJingle
++               dec jingleTime
+                beq _over
+                ldx jingleTime
+                dex
+                bne _play
+                tax                           ; Empty the envelopes for the first beat of the song.
+                beq _play
+                jmp clearPlayer
+_over           ldx musicOn
+                bne +
+                jmp startHum
++               tax
+                beq _play
+                jmp resumeSong
 _song           lda #0                        ; The bass opens as the heads come closer.
                 sta musicHeld
                 lda headGap
@@ -176,7 +234,6 @@ _song           lda #0                        ; The bass opens as the heads come
                 jmp playSong
 +               dec musicOpen
 _play           jmp playSong
-_done           rts
 
 ; Let the notes of the song go for as long as it stands still. Clobbers: A.
 holdMusic       lda musicHeld

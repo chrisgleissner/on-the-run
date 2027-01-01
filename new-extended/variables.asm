@@ -139,7 +139,6 @@ stampPlayer             .fill 1
 stampIndex              .fill 1
 stampRow                .fill 1
 stampRows               .fill 1
-stampInk                .fill 1
         ; unpack.asm
         .cerror * > variablesTwo+variableAreaSize, "the second area is full"
         .endvirtual
@@ -147,10 +146,12 @@ stampInk                .fill 1
         .virtual $0800
 variablesThree
 counterByte             .fill 1
-stampBase               .fill 1   ; First column of the stamp in the tables.
-stampLimit              .fill 1   ; Column behind the last one of the row.
 counterBase             .fill 1
-pictureBase             .fill 2
+firstByte               .fill 1   ; Of a rectangle, from counterBase on.
+fullByte                .fill 1
+unitIndex               .fill 1
+stampUnit               .fill 1
+stampUnits              .fill 3
 recountColumn           .fill 1
 nearKnown               .fill 1   ; The sums below belong to this stamp.
 nearLeft                .fill 1
@@ -183,7 +184,6 @@ rectX                   .fill 1   ; The part of a stamp that is drawn or removed
 rectY                   .fill 1
 rectWidth               .fill 1
 rectHeight              .fill 1
-stampUpright            .fill 1   ; The newest stamp belongs to an upright part of the body.
 restSlot                .fill 1
 restLeft                .fill 3   ; What is left of the last stamp of both serpents and of a cut tail.
 restTop                 .fill 3
@@ -197,7 +197,30 @@ cellColour              .fill 1
 cellRow                 .fill 1
 cellLine                .fill 1
 cellCorner              .fill 1
-bodyUpright             .fill 2   ; The newest part of each body is upright.
+otherLight              .fill 1
+drawSlot                .fill 1   ; Window of the change: 0 and 1 heads, 2 and 3 tails, 4 a cut tail.
+shapeChanged            .fill 1
+        ; look.asm
+windowOwner             .fill 1
+newLeft                 .fill 1
+newTop                  .fill 1
+newRight                .fill 1
+newBottom               .fill 1
+paintTurn               .fill 1
+paintLimit              .fill 1
+paintSlot               .fill 1
+lookPlayer              .fill 1
+lookFirst               .fill 1
+lookColumn              .fill 1   ; Column of bytes, 0..39.
+lookTop                 .fill 1
+lookRows                .fill 1
+lookRow                 .fill 1
+lookBoth                .fill 1
+lookColour              .fill 1
+lookLight               .fill 1
+lookInk                 .fill 1
+lightColours            .fill 2
+lightShown              .fill 2
         ; rounds.asm
 round                   .fill 1   ; Round from 1 on in packed decimal.
 chosenRival             .fill 1
@@ -234,7 +257,13 @@ effectFrequencyHigh     .fill 3
 previousMusicKey        .fill 1
 musicHeld               .fill 1   ; The song stands still.
 musicOpen               .fill 1   ; How far the bass filter is opened by the chase.
+jingleTime              .fill 1   ; Ticks left of an intro or a jingle.
+jinglePlays             .fill 1   ; 0 an intro, which leads into its song, $c0-$c3 a jingle to start, else a jingle.
         ; player.asm
+resumeStep              .fill 3   ; Places in the lists of bars where the song goes on.
+resumeKey               .fill 3
+songShift               .fill 1   ; Semitones that are added to every note.
+activeHeader            .fill activeHeaderSize
 playerState
 rowTick                 .fill 1   ; Ticks left of the row.
 rowHalf                 .fill 1

@@ -251,6 +251,7 @@ function checkPadResponse(y) {
         return peek(LABELS.padLevel);
     };
     poke(LABELS.musicOn, 0);  // The hum sounds without music only.
+    poke(LABELS.jingleTime, 0);  // This fixture cuts the banner short, and the intro would still sound.
     const levels = [130, 80, 40, 12, 130].map(atDistance);
     ok("approach tone is silent far away and grows as the heads close",
         levels[0] === 0 && levels[1] > 0 && levels[2] > levels[1] && levels[3] > levels[2] &&
@@ -363,6 +364,27 @@ function extendedRules() {
         }
         return pixels;
     };
+    // The look of a body depends only on its finished shape: a pixel with a gap in both directions is an outer
+    // corner and stays empty, one without a neighbour above or to the left is light. In the cells of the other
+    // serpent the light would have the wrong colour, so there it is left out.
+    const lightColour = (p) => {
+        const light = peek(LABELS.lightOf + (peek(LABELS.playerColours + p) & 15));
+        return light !== (peek(LABELS.arenaLight) & 15) ? light : light === 1 ? 15 : 1;
+    };
+    const lookOf = (masks, x, y, colour, lights) => {
+        const looks = [0, 1].map((p) => {
+            const at_ = (dx, dy) => x + dx >= 0 && x + dx < 160 && masks[p][160 * (y + dy) + x + dx];
+            if (!at_(0, 0)) return null;
+            if (!(at_(0, -1) && at_(0, 1)) && !(at_(-1, 0) && at_(1, 0))) return 0;
+            return !(at_(0, -1) && at_(-1, 0)) && colour === lights[p] ? 3 : p + 1;
+        });
+        return looks[0] && looks[1] ? 1 + ((x ^ y) & 1) : looks[0] || looks[1] || (looks[0] ?? looks[1]);
+    };
+    const finishPainting = () => {
+        for (let w = 0; w < CONST.windowCount; w++) {
+            if (peek(CONST.windowRight + w)) call(LABELS.paintWindow, { x: w });
+        }
+    };
     const cellOf = ([x, y]) => 40 * (y >> 2) + (x >> 2);
     const touchedCells = () => new Set([0, 1].flatMap((p) =>
         liveTrail(p).flatMap((segment) => footprint(segment)).concat(bodyPixels(p)).map(cellOf)));
@@ -377,10 +399,42 @@ function extendedRules() {
             ys[(head - i) & 127],
         ]);
     };
+    // Compare the picture with the live rings, pending cuts and the painted arena.
+    const fieldMismatch = (from = 0, to = 96) => {
+        finishPainting();
+        const masks = [new Uint8Array(16000), new Uint8Array(16000)];
+        const colours = bytes(0xd800, 1000).map((value) => value & 15);
+        const lights = [lightColour(0), lightColour(1)];
+        const walls = wallMap();
+        for (let p = 0; p < 2; p++) {
+            for (const [x, y] of bodyPixels(p)) masks[p][160 * y + x] = 1;
+        }
+        const picture = bytes(0xa000, 8000);
+        const under = background(walls);
+        // The cells of a serpent show no floor. Near a part of a stamp both are right.
+        const touched = touchedCells();
+        let mismatch;
+        for (let y = from; y < to && !mismatch; y++) {
+            for (let x = 0; x < 160 && !mismatch; x++) {
+                const a = masks[0][160 * y + x];
+                const b = masks[1][160 * y + x];
+                const address = bitmapAddress(x, y) - 0xa000;
+                const shift = 6 - 2 * (x & 3);
+                for (let line = 0; line < 2 && !mismatch; line++) {
+                    const expected = a || b ? lookOf(masks, x, y, colours[40 * (y >> 2) + (x >> 2)], lights)
+                        : (under[address + line] >> shift) & 3;
+                    const actual = (picture[address + line] >> shift) & 3;
+                    const bare = !a && !b && !actual && touched.has(40 * (y >> 2) + (x >> 2));
+                    if (actual !== expected && !bare) {
+                        mismatch = `pixel ${x},${y} expected ${expected}, found ${actual}`;
+                    }
+                }
+            }
+        }
+        return mismatch;
+    };
     // Rebuild the displayed field from the live rings, pending cuts and the painted arena.
     const checkField = (sample) => {
-        const masks = [new Uint8Array(16000), new Uint8Array(16000)];
-        const walls = wallMap();
         let invalid;
         for (let p = 0; p < 2; p++) {
             const trail = liveTrail(p);
@@ -393,30 +447,8 @@ function extendedRules() {
             for (const [x, y] of trail) {
                 if (x < 4 || x > 156 || y < minY || y > maxY) invalid = `player ${p + 1} segment at ${x},${y}`;
             }
-            for (const [x, y] of bodyPixels(p)) masks[p][160 * y + x] = 1;
         }
-        const picture = bytes(0xa000, 8000);
-        const under = background(walls);
-        // The cells of a serpent show no floor. Near a part of a stamp both are right.
-        const touched = touchedCells();
-        let mismatch;
-        for (let y = 0; y < 96 && !mismatch; y++) {
-            for (let x = 0; x < 160 && !mismatch; x++) {
-                const a = masks[0][160 * y + x];
-                const b = masks[1][160 * y + x];
-                const address = bitmapAddress(x, y) - 0xa000;
-                const shift = 6 - 2 * (x & 3);
-                for (let line = 0; line < 2 && !mismatch; line++) {
-                    const expected = a && b ? 1 + ((x ^ y) & 1) : a ? 1 : b ? 2 : (under[address + line] >> shift) & 3;
-                    const actual = (picture[address + line] >> shift) & 3;
-                    const gleam = a !== b && actual === 3;  // The light edge of a body.
-                    const bare = !a && !b && !actual && touched.has(40 * (y >> 2) + (x >> 2));
-                    if (actual !== expected && !gleam && !bare) {
-                        mismatch = `pixel ${x},${y} expected ${expected}, found ${actual}`;
-                    }
-                }
-            }
-        }
+        const mismatch = fieldMismatch();
         ok("field matches live segments " + sample, !invalid && !mismatch, [invalid, mismatch].filter(Boolean).join("; "));
         const spriteY = bytes(0xd000, 14);
         const enabled = sprites();
@@ -514,11 +546,15 @@ function extendedRules() {
             }
         }
         // The cells of a serpent are lit and show no floor.
-        const lit = (bytes(LABELS.arenaLight, 1)[0] & 15) === 1 ? 15 : 1;
-        for (const cell of new Set(trails.flat().flatMap((segment) => footprint(segment)).map(cellOf))) {
+        const lights = [lightColour(0), lightColour(1)];
+        const cells = trails.map((trail) => new Set(trail.flatMap((segment) => footprint(segment)).map(cellOf)));
+        const colours = new Map();
+        [1, 0].forEach((p) => cells[p].forEach((cell) => colours.set(cell, lights[p])));
+        colours.forEach((colour, cell) => {
             picture.fill(0, 8 * cell, 8 * cell + 8);
-            poke(0xd800 + cell, lit);
-        }
+            poke(0xd800 + cell, colour);
+        });
+        poke(CONST.windowRight, new Uint8Array(CONST.windowCount));
         for (let y = minY - 1; y <= maxY + 1; y++) {
             const counts = new Uint8Array(80);
             for (let x = 0; x < 160; x++) {
@@ -528,7 +564,7 @@ function extendedRules() {
                 if (!a && !b) {
                     continue;
                 }
-                const value = a && b ? 1 + ((x ^ y) & 1) : a ? 1 : 2;
+                const value = lookOf(masks, x, y, colours.get(cellOf([x, y])), lights);
                 const address = bitmapAddress(x, y) - 0xa000;
                 const shift = 6 - 2 * (x & 3);
                 for (let line = 0; line < 2; line++) {
@@ -1028,9 +1064,11 @@ function extendedRules() {
     // The hum target is a fixed function of the head gap.
     function checkApproachTone() {
         poke(LABELS.musicOn, 0);  // The hum sounds without music only.
+        poke(LABELS.jingleTime, 0);  // This fixture cuts the banner short, and the intro would still sound.
         for (const gap of [130, 100, 99, 80, 40, 12]) {
             place([22, 20], [22 + gap, 20]);
-            run(2);
+            const before = get("frame");  // On NTSC two frames can hold a single tick.
+            run(8, () => ((get("frame") - before) & 255) >= 2);
             ok("approach tone level at gap " + gap,
                 get("headGap") === gap && peek(LABELS.padLevel) === Math.max(0, CONST.approachRange - gap),
                 [get("headGap"), peek(LABELS.padLevel)]);
@@ -1429,40 +1467,41 @@ function extendedRules() {
                 poke(LABELS.starRating, 0);
                 poke(LABELS.starTile, 45);
             }],
-            ["new round", 4, () => {
-                place([20, 30], [120, 60]);
-                set("turn", 1);
-                poke(LABELS.catchTime, 1);
-            }],
-            ["gold", 5, () => { place([20, 30], [120, 60]); head(); }],
-            ["bite", 6, () => contactFixture(68, 29)],
-            ["star", 7, () => {
+            ["gold", 4, () => { place([20, 30], [120, 60]); head(); }],
+            ["bite", 5, () => contactFixture(68, 29)],
+            ["star", 6, () => {
                 place([20, 30], [120, 60]);
                 set("goldPositionX", 20, 2);
                 set("goldPositionY", 30, 2);
                 set("starTime", 100);
+                poke(LABELS.starFlight, 0);  // The star of an earlier case may still fly in.
             }],
-            ["freeze", 8, haunted],
-            ["catch", 9, () => contactFixture(69, 33)],
-            ["escape", 10, () => clock(29)],
+            ["freeze", 7, haunted],
+            ["catch", 8, () => contactFixture(69, 33)],
         ];
-        // A catch has the chant, an escape the fanfare, and against the computer its escape a sigh.
-        for (const [rival, chaser, byClock, effect] of [[null, 0, false, 9], [null, 0, true, 10],
-            [0, 1, true, 10], [0, 0, true, 8], [0, 0, false, 9]]) {
+        // A catch has a blow, and its jingle tells who made it. An escape has the cadence, and against the computer
+        // its escape the walk down the stairs.
+        for (const [rival, chaser, byClock, jingle] of [[null, 0, false, CONST.wonJingle],
+            [null, 1, false, CONST.caughtJingle], [null, 0, true, CONST.passedJingle],
+            [0, 1, true, CONST.passedJingle], [0, 0, true, CONST.slowJingle], [0, 0, false, CONST.wonJingle],
+            [0, 1, false, CONST.caughtJingle]]) {
             start(rival);
             set("computerControlled", 0, 1);
             if (byClock) clock(29);
             else catchFixture(chaser);
             set("chaser", chaser);
             poke(LABELS.effectWait, 0);
+            poke(LABELS.effectPriority, 0);
             run(1);
-            ok("effect of " + (byClock ? "an escape" : "a catch") + " by chaser " + (chaser + 1) + " against " + rival,
-                peek(LABELS.effectPriority) === effect, peek(LABELS.effectPriority));
+            ok("jingle of " + (byClock ? "an escape" : "a catch") + " by chaser " + (chaser + 1) + " against " + rival,
+                (peek(LABELS.jinglePlays) & 3) === jingle && peek(LABELS.jingleTime) > 0 &&
+                (peek(LABELS.effectPriority) === CONST.tagEffect) === !byClock,
+                [peek(LABELS.jinglePlays), peek(LABELS.jingleTime), peek(LABELS.effectPriority)]);
         }
         start();
         for (const [name, priority, prepare] of events) {
             for (const [sounding, wins] of [[priority + 1, false], [priority, true], [priority - 1, true]]) {
-                if (sounding < 0 || sounding > 10) continue;
+                if (sounding < 0 || sounding > CONST.tagEffect) continue;
                 // One match serves all cases; the fixtures restore the state they need.
                 set("danger", 0);
                 set("roundIndex", 0);
@@ -1478,8 +1517,7 @@ function extendedRules() {
                 const priorityStart = peek(LABELS.effectLow + priority) + 256 * peek(LABELS.effectHigh + priority);
                 ok(name + (wins ? " replaces " : " yields to ") + "priority " + sounding,
                     wins ? got[0] === priority && (got[1] === priorityStart || got[1] === priorityStart + 6)
-                        : got[0] === sounding && got[1] === soundingStart && got[2] <= 30 &&
-                            got[2] >= (name === "new round" ? 1 : 28), got);
+                        : got[0] === sounding && got[1] === soundingStart && got[2] <= 30 && got[2] >= 28, got);
             }
         }
     }
@@ -1756,6 +1794,12 @@ function extendedRules() {
                 const trails = [trail(0), trail(1)];
                 fixture([trails[0][0], trails[1][0]], trails, [64, 64], true);
             };
+            // The painter may leave a part for the next tick.
+            const waiting = (x, y) => {
+                const [left, top, right, bottom] = ["Left", "Top", "Right", "Bottom"]
+                    .map((side) => bytes(CONST["window" + side], CONST.windowCount));
+                return right.some((edge, w) => edge && x >= left[w] && x <= edge && y >= top[w] && y <= bottom[w]);
+            };
             full();
             let safe = true;
             let samples = 0;
@@ -1787,8 +1831,10 @@ function extendedRules() {
                     if (samples % 11 === 0) {
                         safe =
                             safe &&
-                            trail.every((segment) =>
-                                footprint(segment).some(([x, y]) => [p + 1, 3].includes(bitmap(x, y))),
+                            trail.slice(1, -1).every((segment) =>  // What is left of the last one can be a round corner.
+                                footprint(segment).some(
+                                    ([x, y]) => [p + 1, 3].includes(bitmap(x, y)) || waiting(x, y),
+                                ),
                             );
                     }
                 }
@@ -2335,26 +2381,7 @@ function extendedRules() {
 
     // The field alone, while the lower row holds a notice.
     function checkFieldOnly(sample) {
-        const walls = wallMap();
-        const wanted = background(walls);
-        const masks = new Uint8Array(16000);
-        for (let p = 0; p < 2; p++) {
-            for (const [x, y] of bodyPixels(p)) masks[160 * y + x] |= 1 << p;
-        }
-        const picture = bytes(0xa000, 8000);
-        const touched = touchedCells();
-        let mismatch;
-        for (let y = 4; y < 92 && !mismatch; y++) {
-            for (let x = 0; x < 160 && !mismatch; x++) {
-                const address = bitmapAddress(x, y) - 0xa000;
-                const shift = 6 - 2 * (x & 3);
-                const mask = masks[160 * y + x];
-                const value = mask === 3 ? 1 + ((x ^ y) & 1) : mask || (wanted[address] >> shift) & 3;
-                const actual = (picture[address] >> shift) & 3;
-                if (actual !== value && !(mask && mask !== 3 && actual === 3) &&
-                    !(!mask && !actual && touched.has(cellOf([x, y])))) mismatch = `pixel ${x},${y} expected ${value}, found ${actual}`;
-            }
-        }
+        const mismatch = fieldMismatch(4, 92);
         ok("field matches live segments " + sample, !mismatch, mismatch ?? "");
     }
 
@@ -2524,6 +2551,17 @@ function extendedRules() {
             run(2);
             ok("ghost visibility at danger " + danger, sprites() === (danger < 2 ? 31 : 63), sprites());
         }
+        // Every step of the ghost and the gold needs a picture: an empty one makes the figure blink.
+        const pixels = [[], []];
+        for (let tick = 0; tick < 40; tick++) {
+            run(1);
+            [5, 3].forEach((sprite, index) => {
+                const image = peek(CONST.fieldScreen + CONST.spritePointerOffset + sprite);
+                pixels[index].push(bytes(0x8000 + 64 * image, 63).filter(Boolean).length);
+            });
+        }
+        ok("the ghost has a picture in every tick", Math.min(...pixels[0]) >= 35, pixels[0]);
+        ok("the gold has a picture in every tick", Math.min(...pixels[1]) >= 25, pixels[1]);
         // A runner in one corner of the open field, the chaser far off, the ghost placed by hand.
         const haunt = (runner, level, ghost, at_ = [40, 40], rest = 0) => {
             const heads = [[144, 80], [144, 80]];
