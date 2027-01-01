@@ -11,7 +11,8 @@ import yaml
 
 NAMES = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 CHORDS = {"": (0, 4, 7), "m": (0, 3, 7), "dim": (0, 3, 6), "sus2": (0, 2, 7), "sus4": (0, 5, 7), "6": (4, 9, 7, 0), "m6": (9, 3, 7, 0),
-          "7": (4, 10, 7, 0), "maj7": (4, 11, 7, 0), "m7": (3, 10, 7, 0), "dim7": (0, 3, 6, 9), "m7b5": (0, 3, 6, 10), "5": (0, 7, 12), "add9": (0, 4, 7, 14)}
+          "7": (4, 10, 7, 0), "maj7": (4, 11, 7, 0), "m7": (3, 10, 7, 0), "dim7": (0, 3, 6, 9), "m7b5": (0, 3, 6, 10), "5": (0, 7, 12), "add9": (0, 4, 7, 14),
+          "maj": (0, 0, 0, 7, 7, 7, 16, 16, 16), "min": (0, 0, 0, 7, 7, 7, 15, 15, 15)}   # Open voicings: root, fifth, tenth, three ticks each.
 # A chord starts with the tones that colour it, because a short note may end before the last one.
 WAVES = {"tri": 0x10, "saw": 0x20, "pulse": 0x40, "noise": 0x80, "tri+pulse": 0x50, "saw+pulse": 0x60, "tri+saw": 0x30}
 REST, HOLD, LAST_NOTE, GLIDE, TIE, END = 0x61, 0x60, 0x5f, 0xd0, 0xd1, 0xff
