@@ -110,7 +110,8 @@ function checkEnd(name, setup, { jingle, resumes, musicOn = true }) {
     const places = three("resumeStep");
     step(CONST.celebrationTicks - 4);
     const all = attacks.filter((a) => !a.song);
-    ok(`${name}: it starts at once`, all[0].tick <= 3, all[0].tick);
+    // Ticks of sound before the decision count as well: one on PAL, up to two on NTSC, where a spare frame has one.
+    ok(`${name}: it starts at once`, all[0].tick <= (peek(ZP.videoStandard) ? 3 : 4), all[0].tick);
     ok(`${name}: three voices on the grid`, onGrid(all, 5) && new Set(all.map((a) => a.voice)).size === 3, show(all));
     const song = attacks.filter((a) => a.song && a.tick >= all[0].tick);
     if (resumes && musicOn) {
