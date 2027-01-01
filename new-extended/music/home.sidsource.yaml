@@ -1,4 +1,5 @@
 # On the Run: Home Before Dark. The calm song of the score tables, in C major: a bass that rocks on the beats.
+# Hook: E5 G5 A5, G5 E5 D5: three notes up, three notes down, slow enough to sing in one breath.
 # Voice 1: bass and drums. Voice 2: chords, hats and the follower. Voice 3: the lead, which effects may borrow.
 sidsource: 1.8
 title: "On the Run: Home Before Dark"
@@ -74,14 +75,14 @@ voices:
       slow:
         length: 0.25
         groove: >-
-          D3:min@arp ~ ~ ~ ~ ~ ~ ~ D3:min@arp ~ ~ ~ ~ ~ ~ ~ |
-          G2:maj@arp ~ ~ ~ ~ ~ ~ ~ G2:maj@arp ~ ~ ~ ~ ~ ~ ~ |
-          C3:maj@arp ~ ~ ~ ~ ~ ~ ~ C3:maj@arp ~ ~ ~ ~ ~ ~ ~ |
-          A2:maj@arp ~ ~ ~ ~ ~ ~ ~ A2:maj@arp ~ ~ ~ ~ ~ ~ ~ |
-          D3:min@arp ~ ~ ~ ~ ~ ~ ~ D3:min@arp ~ ~ ~ ~ ~ ~ ~ |
-          G2:maj@arp ~ ~ ~ ~ ~ ~ ~ G2:maj@arp ~ ~ ~ ~ ~ ~ ~ |
-          F2:maj@arp ~ ~ ~ ~ ~ ~ ~ F2:maj@arp ~ ~ ~ ~ ~ ~ ~ |
-          C3:maj@arp ~ ~ ~ ~ ~ ~ ~ C3:maj@arp ~ ~ ~ ~ ~ ~ ~
+          F3:6@arp ~ ~ ~ ~ ~ F3:6@arp ~ F3:6@arp ~ ~ ~ ~ ~ F3:6@arp ~ |
+          G3:7@arp ~ ~ ~ ~ ~ G3:7@arp ~ G3:7@arp ~ ~ ~ ~ ~ G3:7@arp ~ |
+          C3:maj7@arp ~ ~ ~ ~ ~ C3:maj7@arp ~ C3:maj7@arp ~ ~ ~ ~ ~ C3:maj7@arp ~ |
+          A3:7@arp ~ ~ ~ ~ ~ A3:7@arp ~ A3:7@arp ~ ~ ~ ~ ~ A3:7@arp ~ |
+          F3:6@arp ~ ~ ~ ~ ~ F3:6@arp ~ F3:6@arp ~ ~ ~ ~ ~ F3:6@arp ~ |
+          G3:7@arp ~ ~ ~ ~ ~ G3:7@arp ~ G3:7@arp ~ ~ ~ ~ ~ G3:7@arp ~ |
+          F3:maj7@arp ~ ~ ~ ~ ~ F3:maj7@arp ~ F3:maj7@arp ~ ~ ~ ~ ~ F3:maj7@arp ~ |
+          C3:6@arp ~ ~ ~ ~ ~ C3:6@arp ~ C3:6@arp ~ ~ ~ ~ ~ C3:6@arp ~
       sway:
         length: 0.25
         groove: >-
@@ -91,7 +92,7 @@ voices:
           A3@mallet ~ C#4@mallet ~ G4@mallet ~ C#4@mallet ~ A3@mallet ~ C#4@mallet ~ G4@mallet ~ C#4@mallet ~ |
           A3@mallet ~ D4@mallet ~ F4@mallet ~ D4@mallet ~ A3@mallet ~ D4@mallet ~ F4@mallet ~ D4@mallet ~ |
           B3@mallet ~ D4@mallet ~ F4@mallet ~ D4@mallet ~ B3@mallet ~ D4@mallet ~ F4@mallet ~ D4@mallet ~ |
-          A3@mallet ~ C4@mallet ~ F4@mallet ~ C4@mallet ~ A3@mallet ~ C4@mallet ~ F4@mallet ~ C4@mallet ~ |
+          A3@mallet ~ C4@mallet ~ E4@mallet ~ C4@mallet ~ A3@mallet ~ C4@mallet ~ E4@mallet ~ C4@mallet ~ |
           G3@mallet ~ C4@mallet ~ E4@mallet ~ C4@mallet ~ G3@mallet ~ C4@mallet ~ E4@mallet ~ C4@mallet ~
       canon:
         length: 0.25
@@ -158,22 +159,22 @@ voices:
         groove: >-
           F5 ~ ~ ~ A5 ~ ~ ~ D6 ~ ~ ~ ~ ~ C6 ~ |
           B5 ~ ~ ~ ~ ~ A5 ~ G5 ~ ~ ~ D5 ~ ~ ~ |
-          C5 ~ ~ ~ E5 ~ ~ ~ G5 ~ ~ ~ ~ ~ E5 ~ |
-          C#5 ~ ~ ~ E5 ~ ~ ~ A5 ~ ~ ~ ~ ~ ~ ~ |
+          E5 ~ ~ ~ G5 ~ ~ ~ B5 ~ ~ ~ ~ ~ A5 ~ |
+          G5 ~ ~ ~ E5 ~ ~ ~ C#5 ~ ~ ~ ~ ~ ~ ~ |
           F5 ~ ~ ~ E5 ~ ~ ~ D5 ~ ~ ~ ~ ~ ~ ~ |
           D5 ~ ~ ~ B4 ~ ~ ~ D5 ~ ~ ~ F5 ~ ~ ~ |
-          A5 ~ ~ ~ ~ ~ G5 ~ F5 ~ ~ ~ C5 ~ ~ ~ |
+          A5 ~ ~ ~ ~ ~ G5 ~ E5 ~ ~ ~ C5 ~ ~ ~ |
           E5 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
       starb:
         length: 0.25
         groove: >-
           F5 ~ ~ ~ A5 ~ ~ ~ D6 ~ ~ ~ ~ ~ C6 ~ |
           B5 ~ ~ ~ ~ ~ A5 ~ G5 ~ ~ ~ D5 ~ ~ ~ |
-          C5 ~ ~ ~ E5 ~ ~ ~ G5 ~ ~ ~ ~ ~ E5 ~ |
-          C#5 ~ ~ ~ E5 ~ ~ ~ G5 ~ ~ ~ A5 ~ ~ ~ |
-          F5 ~ ~ ~ A5 ~ ~ ~ D6 ~ ~ ~ ~ ~ ~ ~ |
+          E5 ~ ~ ~ G5 ~ ~ ~ B5 ~ ~ ~ ~ ~ A5 ~ |
+          G5 ~ ~ ~ A5 ~ ~ ~ C#6 ~ ~ ~ ~ ~ ~ ~ |
+          D6 ~ ~ ~ ~ ~ C6 ~ A5 ~ ~ ~ F5 ~ ~ ~ |
           B5 ~ ~ ~ G5 ~ ~ ~ F5 ~ ~ ~ D5 ~ ~ ~ |
-          C5 ~ ~ ~ F5 ~ ~ ~ A5 ~ ~ ~ ~ ~ G5 ~ |
+          C5 ~ ~ ~ E5 ~ ~ ~ A5 ~ ~ ~ ~ ~ G5 ~ |
           E5 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
       canon:
         length: 0.25
