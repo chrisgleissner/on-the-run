@@ -89,7 +89,7 @@ int main(int n, char **a) {
             if (c.m[state] == 2 || t > 150000 || (spare && c.m[roundIndex] >= spare)) break;
             step(&c);
         }
-        printf("%d %s %s %d round %d ghost %d %d gold %d bites %d gap %.0f near %.2f secs %.0f slow %d :%s\n", who, k->name, a[g], (bcd(c.m[scoreHundreds]) * 100 + bcd(c.m[score])) * 10, c.m[roundIndex] + 1,
-            ghosted[0], ghosted[1], c.m[goldCount], c.m[biteCount], (double)gapSum / freeTicks, (double)near / freeTicks, t / 50.0, slow, log); fflush(stdout);
+        printf("%d %s %s %d round %d ghost %d %d gold %d bites %d gap %.0f near %.2f secs %.0f slow %d of %d :%s\n", who, k->name, a[g], (bcd(c.m[scoreHundreds]) * 100 + bcd(c.m[score])) * 10, c.m[roundIndex] + 1,
+            ghosted[0], ghosted[1], c.m[goldCount], c.m[biteCount], (double)gapSum / freeTicks, (double)near / freeTicks, t / 50.0, slow, freeTicks, log); fflush(stdout);
     }
 }

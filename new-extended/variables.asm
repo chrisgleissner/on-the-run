@@ -36,7 +36,8 @@ bestDistance            .fill 1
 directionIndex          .fill 1
 candidateNode           .fill 1
 originNode              .fill 1
-searchBudget            .fill 1
+headNode                .fill 1   ; Tile of the other head.
+escapeTarget            .fill 1   ; Best tile of the search for an escape so far.
 sightLeft               .fill 1
 sightWidth              .fill 1
 sightBottom             .fill 1
@@ -109,6 +110,7 @@ nodeCentreX             .fill 1
 nodeCentreY             .fill 1
         ; strategy.asm
 starAllowance           .fill 1
+escapeRating            .fill 1
         ; relocation.asm
 relocateIndex           .fill 1
 originalX               .fill 1

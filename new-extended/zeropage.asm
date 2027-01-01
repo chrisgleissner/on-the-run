@@ -124,3 +124,7 @@ publishedDistances = screenPointer
 workingDistances = colourPointer
 searchQueue = sourcePointer
 distanceScratch = scratchByte
+queueNext = moveAxis
+queueEnd = outlineEdge
+openWays = headDeltaX
+nodeDistance = headDeltaY

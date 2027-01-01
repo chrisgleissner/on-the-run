@@ -121,7 +121,7 @@ goalDistance
 ; A long runner values the safe route more, especially on medium and hard.
 
 ; Pick gold, a double-back route or a safer landmark.
-; In: X runner and cached opponent and separation. Out: A target node.
+; In: X runner and cached opponent and separation. Out: A target node, or noRouteNode to search for one.
 ; Clobbers: A, Y.
 fleeGoal
                 lda separation
@@ -193,7 +193,11 @@ _double         lda separation
                 cmp separation
                 bcs _escape
                 jmp positionToNode
-_escape         lda #0
+_escape         jsr looksAhead
+                bcc +
+                lda #noRouteNode
+                rts
++               lda #0
                 sta bestDistance
                 sta candidate
                 lda playerNode
@@ -267,6 +271,19 @@ _next           inc candidate
                 jmp _loop
 +               lda chosenEscapeNode
                 rts
+
+; Tell whether a runner searches for its way out at present. Strong rivals do so as long as they follow
+; plan 1, so the plans of a rival also set how often it is careless.
+; In: X runner. Out: carry set if it does. Clobbers: A, Y.
+looksAhead      ldy rival
+                lda rivalSkills,y
+                and #farsightSkill
+                beq +
+                lda computerStyle,x
+                lsr
+                beq _done                     ; Plan 1 leaves its bit in the carry.
++               clc
+_done           rts
 
 ; Go for the star when it can be reached in time.
 ; In: A signed allowance added to the opponent's distance or zero to ignore the star, X player.

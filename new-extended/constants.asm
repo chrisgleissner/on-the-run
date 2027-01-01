@@ -50,8 +50,6 @@ starSearchTries = 48
 warningSeconds = 5
 ; Distance travelled before appending a new stamp, in half-step units.
 trailSampleDistance = 6
-; Number of queued route nodes expanded per game tick.
-searchNodesPerTick = 7
 
 ; Collection radius per axis, in two-pixel units.
 goldContactRadius = 3
@@ -65,9 +63,11 @@ goldRelaxTries = 24                ; Then the other piece may be close.
 goldDesperateTries = 60            ; Then any open tile will do.
 
 ; Budget deadlines are raster lines before the next video tick.
-computerWorkDeadline = 98
-computerWorkDeadlineNtsc = 62
-statusRefreshDeadline = 122
+computerWorkDeadline = 98           ; No new goal is chosen after this line.
+searchDeadline = 145                ; A search stops here and goes on in the next tick.
+steeringDeadline = 170              ; After this line the last stick is kept.
+statusRefreshDeadline = 170
+decorationDeadline = 205            ; After this line neither the walls nor the status are drawn.
 ; Level construction paints at most this many character rows per tick.
 wallRowsPerTick = 1
 ; Cooldown for a stationary target to override an indirect chase plan.
