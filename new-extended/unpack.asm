@@ -21,7 +21,11 @@ unpackBlock     sei
                 sta decoderOutput+1
                 ldx #0
                 stx decoderOffset
-                stx decoderOutput
+                cpy #firstSongBlock
+                bcc +
+                ldx #<songHeader              ; The songs do not begin at a page.
++               stx decoderOutput
+                .cerror (<fieldBitmap) != 0, "the other blocks begin at a page"
                 lda #$80
                 sta decoderBits
                 lda #$ff

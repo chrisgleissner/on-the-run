@@ -642,7 +642,7 @@ function extendedRules() {
     // starts from the same title fixture and can also run on its own.
     // RULE_ARENA (0..39) narrows the layout and corner groups to one arena, RULE_ARENAS names a list.
     const group = typeof RULE_GROUP === "undefined" ? "all" : RULE_GROUP;
-    const groups = ["all", "core", "points", "ends", "walk", "dash", "movement", "rounds", "tables", "effects", "star", "arenas", "layouts", "corners",
+    const groups = ["all", "core", "bites", "points", "ends", "walk", "dash", "movement", "rounds", "tables", "effects", "star", "arenas", "layouts", "corners",
         "timing", "cadence", "computer", "ghost", "catch", "messages", "boundaries", "contact"];
     if (!groups.includes(group)) {
         throw new Error("unknown rule group: " + group);
@@ -653,7 +653,6 @@ function extendedRules() {
     const playerColours = checkTitleAndStart();
     if (selected("core")) {
         checkGold();
-        checkBitesAndTags(playerColours);
         checkOverlappingTrails();
         checkSpriteImages();
         checkApproachTone();
@@ -661,6 +660,7 @@ function extendedRules() {
         quiet();
         checkPadResponse(20);
     }
+    if (selected("bites")) checkBitesAndTags(playerColours);
     if (selected("walk")) checkSpeeds([false]);
     if (selected("dash")) checkSpeeds([true]);
     if (selected("movement")) {
