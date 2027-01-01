@@ -421,6 +421,8 @@ function extendedRules() {
         let spriteIntrusions = false;
         for (let slot = 0; slot < 7; slot++) {
             if (!(enabled & (1 << slot))) continue;
+            // A burst borrows a sprite and shows its own images.
+            if (peek(LABELS.burstTime) && slot === peek(LABELS.burstSprite)) continue;
             const image = images[slot];
             const field = image < 16 ? image : image + 16;
             const data = bytes(0x8000 + 64 * fieldPointers[slot], 63);
@@ -804,10 +806,10 @@ function extendedRules() {
             );
         }
         for (const [age, x, y, chaserLength] of [
-            [7, 53, 29, 8],
-            [4, 62, 29, 8],
-            [2, 68, 29, 8],
-            [4, 62, 29, 62],
+            [7, 50, 29, 8],
+            [4, 59, 29, 8],
+            [2, 65, 29, 8],
+            [4, 59, 29, 62],
         ]) {
             contactFixture(x, y, chaserLength);
             clearScores();
