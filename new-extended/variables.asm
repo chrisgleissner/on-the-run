@@ -257,7 +257,13 @@ effectFrequencyHigh     .fill 3
 previousMusicKey        .fill 1
 musicHeld               .fill 1   ; The song stands still.
 musicOpen               .fill 1   ; How far the bass filter is opened by the chase.
+jingleTime              .fill 1   ; Ticks left of an intro or a jingle.
+jinglePlays             .fill 1   ; 0 an intro, which leads into its song, $c0-$c3 a jingle to start, else a jingle.
         ; player.asm
+resumeStep              .fill 3   ; Places in the lists of bars where the song goes on.
+resumeKey               .fill 3
+songShift               .fill 1   ; Semitones that are added to every note.
+activeHeader            .fill activeHeaderSize
 playerState
 rowTick                 .fill 1   ; Ticks left of the row.
 rowHalf                 .fill 1

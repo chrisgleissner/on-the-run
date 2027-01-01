@@ -251,6 +251,7 @@ function checkPadResponse(y) {
         return peek(LABELS.padLevel);
     };
     poke(LABELS.musicOn, 0);  // The hum sounds without music only.
+    poke(LABELS.jingleTime, 0);  // This fixture cuts the banner short, and the intro would still sound.
     const levels = [130, 80, 40, 12, 130].map(atDistance);
     ok("approach tone is silent far away and grows as the heads close",
         levels[0] === 0 && levels[1] > 0 && levels[2] > levels[1] && levels[3] > levels[2] &&
@@ -1063,6 +1064,7 @@ function extendedRules() {
     // The hum target is a fixed function of the head gap.
     function checkApproachTone() {
         poke(LABELS.musicOn, 0);  // The hum sounds without music only.
+        poke(LABELS.jingleTime, 0);  // This fixture cuts the banner short, and the intro would still sound.
         for (const gap of [130, 100, 99, 80, 40, 12]) {
             place([22, 20], [22 + gap, 20]);
             run(2);
@@ -1464,40 +1466,41 @@ function extendedRules() {
                 poke(LABELS.starRating, 0);
                 poke(LABELS.starTile, 45);
             }],
-            ["new round", 4, () => {
-                place([20, 30], [120, 60]);
-                set("turn", 1);
-                poke(LABELS.catchTime, 1);
-            }],
-            ["gold", 5, () => { place([20, 30], [120, 60]); head(); }],
-            ["bite", 6, () => contactFixture(68, 29)],
-            ["star", 7, () => {
+            ["gold", 4, () => { place([20, 30], [120, 60]); head(); }],
+            ["bite", 5, () => contactFixture(68, 29)],
+            ["star", 6, () => {
                 place([20, 30], [120, 60]);
                 set("goldPositionX", 20, 2);
                 set("goldPositionY", 30, 2);
                 set("starTime", 100);
+                poke(LABELS.starFlight, 0);  // The star of an earlier case may still fly in.
             }],
-            ["freeze", 8, haunted],
-            ["catch", 9, () => contactFixture(69, 33)],
-            ["escape", 10, () => clock(29)],
+            ["freeze", 7, haunted],
+            ["catch", 8, () => contactFixture(69, 33)],
         ];
-        // A catch has the chant, an escape the fanfare, and against the computer its escape a sigh.
-        for (const [rival, chaser, byClock, effect] of [[null, 0, false, 9], [null, 0, true, 10],
-            [0, 1, true, 10], [0, 0, true, 8], [0, 0, false, 9]]) {
+        // A catch has a blow, and its jingle tells who made it. An escape has the cadence, and against the computer
+        // its escape the walk down the stairs.
+        for (const [rival, chaser, byClock, jingle] of [[null, 0, false, CONST.wonJingle],
+            [null, 1, false, CONST.caughtJingle], [null, 0, true, CONST.passedJingle],
+            [0, 1, true, CONST.passedJingle], [0, 0, true, CONST.slowJingle], [0, 0, false, CONST.wonJingle],
+            [0, 1, false, CONST.caughtJingle]]) {
             start(rival);
             set("computerControlled", 0, 1);
             if (byClock) clock(29);
             else catchFixture(chaser);
             set("chaser", chaser);
             poke(LABELS.effectWait, 0);
+            poke(LABELS.effectPriority, 0);
             run(1);
-            ok("effect of " + (byClock ? "an escape" : "a catch") + " by chaser " + (chaser + 1) + " against " + rival,
-                peek(LABELS.effectPriority) === effect, peek(LABELS.effectPriority));
+            ok("jingle of " + (byClock ? "an escape" : "a catch") + " by chaser " + (chaser + 1) + " against " + rival,
+                (peek(LABELS.jinglePlays) & 3) === jingle && peek(LABELS.jingleTime) > 0 &&
+                (peek(LABELS.effectPriority) === CONST.tagEffect) === !byClock,
+                [peek(LABELS.jinglePlays), peek(LABELS.jingleTime), peek(LABELS.effectPriority)]);
         }
         start();
         for (const [name, priority, prepare] of events) {
             for (const [sounding, wins] of [[priority + 1, false], [priority, true], [priority - 1, true]]) {
-                if (sounding < 0 || sounding > 10) continue;
+                if (sounding < 0 || sounding > CONST.tagEffect) continue;
                 // One match serves all cases; the fixtures restore the state they need.
                 set("danger", 0);
                 set("roundIndex", 0);
@@ -1513,8 +1516,7 @@ function extendedRules() {
                 const priorityStart = peek(LABELS.effectLow + priority) + 256 * peek(LABELS.effectHigh + priority);
                 ok(name + (wins ? " replaces " : " yields to ") + "priority " + sounding,
                     wins ? got[0] === priority && (got[1] === priorityStart || got[1] === priorityStart + 6)
-                        : got[0] === sounding && got[1] === soundingStart && got[2] <= 30 &&
-                            got[2] >= (name === "new round" ? 1 : 28), got);
+                        : got[0] === sounding && got[1] === soundingStart && got[2] <= 30 && got[2] >= 28, got);
             }
         }
     }

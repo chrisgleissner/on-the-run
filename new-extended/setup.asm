@@ -72,6 +72,16 @@ start           sei
                 .endfor
                 inx
                 bne -
+                ldx #jingleTablesSize-1       ; Parts of the jingles lie in free memory of the system.
+-               lda jingleTablesSource,x
+                sta jingleTables,x
+                dex
+                bpl -
+                ldx #jingleLowSize-1
+-               lda jingleLowSource,x
+                sta jingleLow,x
+                dex
+                bpl -
                 jsr findSecondChip
                 lda videoStandard
                 bne +
@@ -287,3 +297,20 @@ stepSource      .binary "../build/steps.bin",starSteps*spriteBytes
 pitchOf         .sfunction n, int(440.0*2.0**((n-57)/12.0)*16777216.0/985248.0+0.5)
 pitchSource     .byte <pitchOf(range(pitchCount))
                 .byte >pitchOf(range(pitchCount))
+
+; Parts of the jingles: one behind the hall of fame in the cassette buffer, one below the stack, which the
+; game fills by less than a third.
+jingleTablesSource
+                .logical careerSum+1
+jingleTables
+                .include "../build/jingle-tables.asm"
+jingleTablesSize = *-jingleTables
+                .cerror * > $0400, "the jingles overlap the screen"
+                .here
+jingleLowSource
+                .logical $0100
+jingleLow
+                .include "../build/jingle-bars.asm"
+jingleLowSize   = *-jingleLow
+                .cerror * > $0160, "the jingles leave the stack too little room"
+                .here
