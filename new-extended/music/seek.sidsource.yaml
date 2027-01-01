@@ -1,5 +1,6 @@
 # On the Run: Hide and Seek. A jig on tiptoe in C minor: three even steps to every beat.
 # The taunt, and a peek an octave higher.
+# Hook: G4 G4 D#4, G#4 G4 D#4: a skipping rhyme said twice, one step higher the second time.
 # Voice 1: bass and drums. Voice 2: chords, hats and the follower. Voice 3: the lead, which effects may borrow.
 sidsource: 1.8
 title: "On the Run: Hide and Seek"
@@ -81,8 +82,10 @@ voices:
       stop:
         length: 0.25
         groove: >-
-          k - - s - - k - - s - - |
-          k - - s - - s s s t t t
+          k&G1 - G1 s - G1 k&G1 - G1 s - G1 |
+          k&G#1 - G#1 s - G#1 k&G#1 - G#1 s - G#1 |
+          k&G1 - G1 s - G1 k&G1 - G1 s - G1 |
+          k&G1 - G1 s - G1 s s s t t t
   - id: 2
     name: keys
     instrument: clav
@@ -149,8 +152,10 @@ voices:
       stop:
         length: 0.25
         groove: >-
-          h h h h h h h h h h h h |
-          h h h h h h h h h h h h
+          h h G3:7 h h G3:7 h h G3:7 h h G3:7 |
+          h h G#3: h h G#3: h h G#3: h h G#3: |
+          h h G3:7 h h G3:7 h h G3:7 h h G3:7 |
+          h h G3:7 h h G3:7 h h G3:7 h h G3:7
   - id: 3
     name: lead
     instrument: flute
@@ -183,6 +188,17 @@ voices:
           - - E5 F5 ~ ~ - - A#4 B4 ~ ~ |
           C5 ~ C5 G4 ~ ~ D#5 ~ C5 G4 ~ ~ |
           - - D5 D#5 ~ ~ - - G#5 A5 ~ ~ |
+          G#5 ~ G5 F5 ~ D#5 D5 ~ D5 B4 ~ D5 |
+          C5 ~ ~ - - G4 C5 ~ ~ - - -
+      peekc:
+        length: 0.25
+        groove: >-
+          G4 ~ G4 D#4 ~ ~ G#5 ~ G5 D#5 ~ ~ |
+          - - F#5 G5 ~ ~ D#5 ~ D5 C5 ~ ~ |
+          G#4 ~ G#4 F4 ~ ~ C6 ~ G#5 F5 ~ ~ |
+          - - E5 F5 ~ ~ D5 ~ C5 B4 ~ ~ |
+          C6 ~ C6 G5 ~ ~ D#6 ~ C6 G5 ~ ~ |
+          - - D5 D#5 ~ ~ C6 ~ D#6 A5 ~ ~ |
           G#5 ~ G5 F5 ~ D#5 D5 ~ D5 B4 ~ D5 |
           C5 ~ ~ - - G4 C5 ~ ~ - - -
       found:
@@ -243,8 +259,10 @@ voices:
       stop:
         length: 0.25
         groove: >-
-          - - - - - - G5 ~ G5 D#5 ~ ~ |
-          G4 ~ G4 D#4 ~ ~ - - - - - -
+          D5 ~ D5 B4 ~ ~ F5 ~ D5 B4 ~ ~ |
+          D#5 ~ D#5 C5 ~ ~ G#5 ~ D#5 C5 ~ ~ |
+          F5 ~ F5 D5 ~ ~ B5 ~ F5 D5 ~ ~ |
+          G5 ~ ~ B5 ~ ~ D6 ~ ~ - - -
 timeline:
   - { section: tip, bars: 4, layers: { v1: "tip", v2: "tip", v3: "tease" } }
   - { section: peek, bars: 8, layers: { v1: "walk", v2: "peep", v3: "peek" } }
@@ -252,8 +270,8 @@ timeline:
   - { section: peek2, bars: 8, layers: { v1: "walk", v2: "tick", v3: "peekb" } }
   - { section: canon, bars: 8, layers: { v1: "tip tipl", v2: "follow", v3: "canon" } }
   - { section: sun, bars: 8, layers: { v1: "sun", v2: "sun", v3: "sun" } }
-  - { section: stop, bars: 2, layers: { v1: "stop", v2: "stop", v3: "stop" } }
+  - { section: stop, bars: 4, layers: { v1: "stop", v2: "stop", v3: "stop" } }
   - { section: solo, bars: 8, layers: { v1: "walk", v2: "tick", v3: "solo" } }
   - { section: found2, bars: 8, layers: { v1: "dash", v2: "chase", v3: "found" } }
-  - { section: peek3, bars: 8, layers: { v1: "walk", v2: "peep", v3: "peekb" }, transpose: 2 }
+  - { section: peek3, bars: 8, layers: { v1: "walk", v2: "peep", v3: "peekc" }, transpose: 2 }
   - { section: found3, bars: 8, layers: { v1: "dash", v2: "chase", v3: "foundb" }, transpose: 2 }
