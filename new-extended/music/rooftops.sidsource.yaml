@@ -1,11 +1,12 @@
 # On the Run: Rooftops. A night ride in E minor: the gallop never stops under the tune.
 # The taunt ends in a leap that grows from a fifth to an octave.
+# Hook: B4 B4 G4 C5, B4 C5 G5: four slow calls and then a leap, which grows at every return.
 # Voice 1: bass and drums. Voice 2: chords, hats and the follower. Voice 3: the lead, which effects may borrow.
 sidsource: 1.8
 title: "On the Run: Rooftops"
 author: "C. Gleissner"
 mode: PAL
-tempo: { frames: [5, 5], row: 0.25 }
+tempo: { frames: [6, 6], row: 0.25 }
 sids:
   - { id: sid1, address: "$D400", model: "8580", filter: { owner: v1, route: [1] } }
 kit: { k: kick, s: snare, h: hat, t: tom }
@@ -49,6 +50,13 @@ voices:
           k&C2 ~ C2 C2 s - C2 C3 k&C2 ~ C2 C2 s - C2 G1 |
           k&A1 ~ A1 A1 s - A1 A2 k&B1 ~ B1 B1 s - B1 D2 |
           k&E2 ~ E2 E2 s - E2 E3 k&E2 ~ E2 E2 s s t t
+      lift2:
+        length: 0.25
+        groove: >-
+          k&F1 ~ ~ - s - F1 - k&F1 ~ ~ - s - F2 - |
+          k&B1 ~ ~ - s - B1 - k&B1 ~ ~ - s - B2 - |
+          k&E2 ~ ~ - s - E2 - k&E2 ~ ~ - s - E3 - |
+          k&B1 ~ ~ - s - B1 - k&B1 - s - s s s s
       lift:
         length: 0.25
         groove: >-
@@ -66,18 +74,22 @@ voices:
           k&E2 ~ E2 E2 s - E2 E3 k&E2 ~ E2 E2 s - E2 D2 |
           k&E2 ~ E2 E2 s - E2 E3 k&E2 ~ E2 E2 s - E2 B1 |
           k&C2 ~ C2 C2 s - C2 C3 k&C2 ~ C2 C2 s - C2 C2 |
-          k&D2 ~ D2 D2 s - D2 D3 k&D2 ~ D2 D2 s - D2 D2
+          k&D2 ~ D2 D2 s - D2 D3 k&D2 ~ D2 D2 s - D2 D2 |
+          k&E2 ~ E2 E2 s - E2 E3 k&E2 ~ E2 E2 s - E2 D2 |
+          k&E2 ~ E2 E2 s - E2 E3 k&E2 ~ E2 E2 s - E2 B1 |
+          k&C2 ~ C2 C2 s - C2 C3 k&C2 ~ C2 C2 s - C2 C2 |
+          k&D2 ~ D2 D2 s - D2 D3 k&D2 ~ D2 D2 s s t t
       glide:
         length: 0.25
         groove: >-
-          k&E2 ~ ~ ~ h ~ ~ ~ k&E2 ~ ~ ~ h ~ ~ ~ |
-          k&C2 ~ ~ ~ h ~ ~ ~ k&C2 ~ ~ ~ h ~ ~ ~ |
-          k&A1 ~ ~ ~ h ~ ~ ~ k&A1 ~ ~ ~ h ~ ~ ~ |
-          k&B1 ~ ~ ~ h ~ ~ ~ k&B1 ~ ~ ~ h ~ ~ ~ |
-          k&C2 ~ ~ ~ h ~ ~ ~ k&C2 ~ ~ ~ h ~ ~ ~ |
-          k&D2 ~ ~ ~ h ~ ~ ~ k&D2 ~ ~ ~ h ~ ~ ~ |
-          k&E2 ~ ~ ~ h ~ ~ ~ k&E2 ~ ~ ~ h ~ ~ ~ |
-          k&B1 ~ ~ ~ h ~ ~ ~ k&B1 ~ ~ ~ s s t t
+          k&E2 ~ E2 E2 h - E2 E2 k&E2 ~ E2 E2 h - E2 B1 |
+          k&C2 ~ C2 C2 h - C2 C2 k&C2 ~ C2 C2 h - C2 G1 |
+          k&A1 ~ A1 A1 h - A1 A1 k&A1 ~ A1 A1 h - A1 A1 |
+          k&B1 ~ B1 B1 h - B1 B1 k&B1 ~ B1 B1 h - B1 B1 |
+          k&C2 ~ C2 C2 h - C2 C2 k&C2 ~ C2 C2 h - C2 C2 |
+          k&D2 ~ D2 D2 h - D2 D2 k&D2 ~ D2 D2 h - D2 D2 |
+          k&E2 ~ E2 E2 h - E2 E2 k&E2 ~ E2 E2 h - E2 A1 |
+          k&B1 ~ B1 B1 h - B1 B1 k&B1 ~ B1 B1 s s t t
   - id: 2
     name: keys
     instrument: arp
@@ -111,6 +123,13 @@ voices:
           F#3:m7b5@clav h F#3:m7b5@clav h F#3:m7b5@clav h F#3:m7b5@clav h F#3:m7b5@clav h F#3:m7b5@clav h F#3:m7b5@clav h F#3:m7b5@clav h |
           G3:@clav h G3:@clav h G3:@clav h G3:@clav h G3:@clav h G3:@clav h G3:@clav h G3:@clav h |
           C4:@clav h C4:@clav h C4:@clav h C4:@clav h C4:@clav h C4:@clav h C4:@clav h C4:@clav h |
+          F3:@clav h F3:@clav h F3:@clav h F3:@clav h F3:@clav h F3:@clav h F3:@clav h F3:@clav h |
+          B3:7@clav h B3:7@clav h B3:7@clav h B3:7@clav h B3:7@clav h B3:7@clav h B3:7@clav h B3:7@clav h |
+          G3:6@clav h G3:6@clav h G3:6@clav h G3:6@clav h G3:6@clav h G3:6@clav h G3:6@clav h G3:6@clav h |
+          B3:7@clav h B3:7@clav h B3:7@clav h B3:7@clav h B3:7@clav h B3:7@clav h B3:7@clav h B3:7@clav h
+      near2:
+        length: 0.25
+        groove: >-
           F3:@clav h F3:@clav h F3:@clav h F3:@clav h F3:@clav h F3:@clav h F3:@clav h F3:@clav h |
           B3:7@clav h B3:7@clav h B3:7@clav h B3:7@clav h B3:7@clav h B3:7@clav h B3:7@clav h B3:7@clav h |
           G3:6@clav h G3:6@clav h G3:6@clav h G3:6@clav h G3:6@clav h G3:6@clav h G3:6@clav h G3:6@clav h |
@@ -162,6 +181,22 @@ voices:
           D5 ~ ~ ~ A5 ~ ~ ~ ~ ~ ~ ~ F#5 ~ ~ ~ |
           B4 ~ ~ ~ ~ ~ B4 ~ G4 ~ ~ ~ B4 ~ ~ ~ |
           C5 ~ ~ ~ C6 ~ ~ ~ ~ ~ ~ ~ G5 ~ ~ ~
+      leapb:
+        length: 0.25
+        groove: >-
+          B4 ~ ~ ~ ~ ~ B4 ~ G4 ~ ~ ~ C5 ~ ~ ~ |
+          B4 ~ C5 ~ G5 ~ ~ ~ A5 ~ G5 ~ D5 ~ ~ ~ |
+          B4 ~ ~ ~ ~ ~ B4 ~ G4 ~ ~ ~ D5 ~ ~ ~ |
+          D5 ~ ~ ~ A5 ~ ~ ~ B5 ~ A5 ~ F#5 ~ ~ ~ |
+          B4 ~ ~ ~ ~ ~ B4 ~ G4 ~ ~ ~ B4 ~ ~ ~ |
+          C5 ~ ~ ~ C6 ~ ~ ~ B5 ~ C6 ~ G5 ~ ~ ~
+      near2:
+        length: 0.25
+        groove: >-
+          - - - - A4@fiddle ~ C5@fiddle ~ F5@fiddle ~ ~ ~ A5@fiddle ~ ~ ~ |
+          D#5@fiddle ~ ~ ~ F#5@fiddle ~ ~ ~ A5@fiddle ~ ~ ~ B5@fiddle ~ ~ ~ |
+          G5@fiddle ~ ~ ~ ~ ~ F#5@fiddle ~ G5@fiddle ~ ~ ~ B5@fiddle ~ ~ ~ |
+          A5@fiddle ~ ~ ~ B5@fiddle ~ ~ ~ D#6@fiddle ~ ~ ~ - - - -
       half:
         length: 0.25
         groove: >-
@@ -235,6 +270,6 @@ timeline:
   - { section: canon, bars: 8, layers: { v1: "chase", v2: "follow", v3: "canon" } }
   - { section: solo, bars: 8, layers: { v1: "pulse half", v2: "stab", v3: "solo" } }
   - { section: far, bars: 8, layers: { v1: "glide", v2: "open", v3: "far" } }
-  - { section: leap2, bars: 8, layers: { v1: "pulse half", v2: "run runhalf", v3: "leap half" }, transpose: 3 }
-  - { section: near2, bars: 8, layers: { v1: "lift", v2: "near", v3: "near" }, transpose: 3 }
+  - { section: leap2, bars: 8, layers: { v1: "pulse half", v2: "run runhalf", v3: "leapb half" }, transpose: 3 }
+  - { section: near2, bars: 4, layers: { v1: "lift2", v2: "near2", v3: "near2" }, transpose: 3 }
   - { section: land2, bars: 8, layers: { v1: "pulse full", v2: "run runfull", v3: "landb" }, transpose: 3 }
