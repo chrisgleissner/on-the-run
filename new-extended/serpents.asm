@@ -82,17 +82,8 @@ _distance
 _done           rts
 _sample         sbc #trailSampleDistance
                 sta trailDistance,x
-                lda visibleLength,x
-                cmp serpentLength,x
-                bcc _grow
-                ldy trailTail,x
-                stx restSlot
-                jsr eraseSegment
-                jsr nextTrailIndex
-                sty trailTail,x
-                jmp _append
-_grow           inc visibleLength,x
-_append         ldy trailHead,x
+                inc visibleLength,x           ; shrinkTail takes the last stamp away in the next tick.
+                ldy trailHead,x
                 jsr nextTrailIndex
                 sty trailHead,x
                 lda playerX,x
@@ -119,6 +110,20 @@ drawSegment     lda #1
                 sta rectY
                 jsr changeRectangle
                 jmp lightCells
+
+; Take the last stamp away once the trail is longer than it may be. Drawing and erasing fall on different
+; ticks, which keeps both serpents within the time of one frame.
+; In: X owner. Clobbers: A, Y.
+shrinkTail      lda serpentLength,x
+                cmp visibleLength,x
+                bcs _done
+                ldy trailTail,x
+                stx restSlot
+                jsr eraseSegment
+                jsr nextTrailIndex
+                sty trailTail,x
+                dec visibleLength,x
+_done           rts
 
 ; Advance a circular index without changing owners.
 ; In: Y combined ring index, X owner. Out: Y next combined index.

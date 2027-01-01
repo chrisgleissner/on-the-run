@@ -160,9 +160,10 @@ _leaveDemo      jsr endDemo
 _play           jsr updatePause
                 lda state
                 cmp #matchState
-                bne _completeTick
+                bne _idle
                 lda paused
-                bne _completeTick
+                beq _run
+_idle           jmp _completeTick
 _run            lda catchTime
                 beq +
                 jsr catchFrame
@@ -191,6 +192,10 @@ _checkLevelTransition
                 jsr relightSerpents
                 jmp _completeTick
 _moveSerpents   jsr eraseCut
+                ldx #1
+-               jsr shrinkTail
+                dex
+                bpl -
                 ldx chaser
                 txa
                 eor #1

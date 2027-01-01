@@ -510,20 +510,21 @@ _own            clc
                 and #1
                 eor #1
                 ora savedIndex
-                pha
+                ldx state                     ; The field and the other screens have a bank each.
+                cpx #matchState
+                beq _field
                 clc
                 adc #spriteGraphics/spriteBytes
                 jsr imageAddress
-                sty screenPointer+1
-                lda scratchByte
-                sta screenPointer
-                sta colourPointer
-                pla
-                jsr fieldImage
+                jmp _write
+_field          jsr fieldImage
                 jsr imageAddress
                 tya
                 ora #>fieldSprites
-                sta colourPointer+1
+                tay
+_write          sty screenPointer+1
+                lda scratchByte
+                sta screenPointer
                 lda animationTick
                 and #1
                 beq +
@@ -533,7 +534,6 @@ _own            clc
 -               .for column := 0, column < 4, column += 1
                 lda (sourcePointer),y
                 sta (screenPointer),y
-                sta (colourPointer),y
                 iny
                 .endfor
                 dex
