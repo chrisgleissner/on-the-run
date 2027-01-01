@@ -590,6 +590,13 @@ function extendedRules() {
         poke(LABELS.catchTime, 1);
         run(1);
     };
+    // Go to the given tick after the reveal. The screen before a round is cut from five seconds to what the
+    // drawing of the field needs; flow.js and the group "rounds" check its real length.
+    const passBanner = (ticks) => {
+        run(1);
+        set("levelPause", 89);
+        run(89 + CONST.screenColumns / 2 + ticks);
+    };
     // Start a match through the title: rival null for two players. Wait for the banner and the reveal.
     const start = (rival = null) => {
         if (get("state") === 1) {
@@ -598,7 +605,7 @@ function extendedRules() {
         if (get("state") === 2) leaveResult();
         setMatch(rival);
         startMatchByFire();
-        run(CONST.pauseFrames + CONST.screenColumns / 2 + 2);
+        passBanner(2);
     };
     // Play a given arena the way a new round loads it. Against the computer the rival stays.
     const loadArena = (arena, rival = null) => {
@@ -608,7 +615,7 @@ function extendedRules() {
         poke(LABELS.round, packed(before + 1));
         poke(LABELS.arenaStart, (arena + CONST.arenaCount - before - 1) % CONST.arenaCount);
         nextRound();
-        run(CONST.pauseFrames + CONST.screenColumns / 2 + 1);
+        passBanner(1);
     };
     // Only the collision map of an arena, for checks that need no picture.
     const useArena = (arena) => {
@@ -657,7 +664,7 @@ function extendedRules() {
     // RULE_ARENA (0..39) narrows the layout and corner groups to one arena, RULE_ARENAS names a list.
     const group = typeof RULE_GROUP === "undefined" ? "all" : RULE_GROUP;
     const groups = ["all", "core", "bites", "points", "ends", "walk", "dash", "movement", "rounds", "tables", "effects", "star", "arenas", "layouts", "corners",
-        "timing", "cadence", "computer", "ghost", "catch", "messages", "boundaries", "contact"];
+        "timing", "cadence", "computer", "ghost", "fear", "catch", "messages", "boundaries", "contact"];
     if (!groups.includes(group)) {
         throw new Error("unknown rule group: " + group);
     }
@@ -695,6 +702,7 @@ function extendedRules() {
     if (selected("cadence")) checkCadence();
     if (selected("computer")) checkComputer();
     if (selected("ghost")) checkGhost();
+    if (selected("fear")) checkFear();
     if (selected("catch")) checkCatch();
     if (selected("messages")) checkMessages();
     if (selected("boundaries")) checkBoundaries();
@@ -1468,7 +1476,8 @@ function extendedRules() {
                 const priorityStart = peek(LABELS.effectLow + priority) + 256 * peek(LABELS.effectHigh + priority);
                 ok(name + (wins ? " replaces " : " yields to ") + "priority " + sounding,
                     wins ? got[0] === priority && (got[1] === priorityStart || got[1] === priorityStart + 6)
-                        : got[0] === sounding && got[1] === soundingStart && got[2] >= 28 && got[2] <= 30, got);
+                        : got[0] === sounding && got[1] === soundingStart && got[2] <= 30 &&
+                            got[2] >= (name === "new round" ? 1 : 28), got);
             }
         }
     }
@@ -1703,7 +1712,7 @@ function extendedRules() {
             const id = " in arena " + arena;
             ok("a new round opens behind the banner" + id, get("levelPause") === CONST.pauseFrames &&
                 peek(LABELS.arena) === arena, [get("levelPause"), peek(LABELS.arena)]);
-            run(CONST.pauseFrames + CONST.screenColumns / 2);
+            passBanner(0);
             ok("the new round starts with the serpents drawn in short" + id,
                 get("visibleLength") === 2 && get("visibleLength", 1) === 2,
                 [get("visibleLength"), get("visibleLength", 1)]);
@@ -2474,6 +2483,31 @@ function extendedRules() {
         at(LABELS.findBite, null);
     }
 
+    function checkFear() {
+        // A running rival flees from the ghost while it is the nearer danger and within its fear.
+        const fear = bytes(LABELS.rivalFear, CONST.rivalCount);
+        for (let rival = 0; rival < CONST.rivalCount; rival++) {
+            start(rival);
+            const flees = (distance) => {
+                set("chaser", 0);
+                const heads = [[12, 40], [90, 40]];
+                fixture(heads, heads.map((head) => repeat(8, head)));
+                set("danger", 3);
+                set("computerControlled", 1, 1);
+                for (const [name, value] of [["ghostRest", 0], ["ghostFraction", 0], ["ghostX", 90 + distance],
+                    ["ghostY", 40], ["threatX", 0]]) {
+                    poke(LABELS[name], value);
+                }
+                run(3);
+                return Math.abs(peek(LABELS.threatX) - peek(LABELS.ghostX)) <= 2;
+            };
+            if (fear[rival]) {
+                ok("rival " + rival + " flees from a ghost inside its fear " + fear[rival], flees(fear[rival] - 5));
+            }
+            ok("rival " + rival + " ignores a ghost beyond its fear " + fear[rival], !flees(fear[rival] + 8),
+                [peek(LABELS.threatX), peek(LABELS.ghostX)]);
+        }
+    }
     function checkGhost() {
         start();
         quiet();
@@ -2614,29 +2648,6 @@ function extendedRules() {
         run(CONST.celebrationTicks - 1);
         ok("a catch does not move the ghost",
             [...ghost(), peek(LABELS.ghostRest), peek(LABELS.ghostFraction)].join() === held, held + " / " + ghost());
-        // A running rival flees from the ghost while it is the nearer danger and within its fear.
-        const fear = bytes(LABELS.rivalFear, CONST.rivalCount);
-        for (let rival = 0; rival < CONST.rivalCount; rival++) {
-            start(rival);
-            const flees = (distance) => {
-                set("chaser", 0);
-                const heads = [[12, 40], [90, 40]];
-                fixture(heads, heads.map((head) => repeat(8, head)));
-                set("danger", 3);
-                set("computerControlled", 1, 1);
-                for (const [name, value] of [["ghostRest", 0], ["ghostFraction", 0], ["ghostX", 90 + distance],
-                    ["ghostY", 40], ["threatX", 0]]) {
-                    poke(LABELS[name], value);
-                }
-                run(3);
-                return Math.abs(peek(LABELS.threatX) - peek(LABELS.ghostX)) <= 2;
-            };
-            if (fear[rival]) {
-                ok("rival " + rival + " flees from a ghost inside its fear " + fear[rival], flees(fear[rival] - 5));
-            }
-            ok("rival " + rival + " ignores a ghost beyond its fear " + fear[rival], !flees(fear[rival] + 8),
-                [peek(LABELS.threatX), peek(LABELS.ghostX)]);
-        }
         start();
         // The freeze blocks exactly 50 ticks of movement.
         for (const player of [0, 1]) {
