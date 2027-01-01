@@ -28,6 +28,13 @@ voices:
     instrument: drive
     role: bass
     patterns:
+      start:
+        length: 0.25
+        groove: >-
+          k&B1 B2 B1 B2 s B2 B1 B2 k&B1 B2 B1 B2 s B2 B1 B2 |
+          k&G1 G2 G1 G2 s G2 G1 G2 k&G1 G2 G1 G2 s G2 G1 G2 |
+          k&B1 B2 B1 B2 s B2 B1 B2 k&B1 B2 B1 B2 s B2 B1 B2 |
+          k&F#1 F#2 F#1 F#2 s F#2 F#1 F#2 k&F#1 F#2 s - s s t t
       motor:
         length: 0.25
         groove: >-
@@ -66,6 +73,13 @@ voices:
     instrument: arp
     role: arp
     patterns:
+      start:
+        length: 0.25
+        groove: >-
+          B3@drop F#4@drop D4@drop F#4@drop B3@drop F#4@drop D4@drop F#4@drop B3@drop F#4@drop D4@drop F#4@drop B3@drop F#4@drop D4@drop F#4@drop |
+          B3@drop G4@drop D4@drop G4@drop B3@drop G4@drop D4@drop G4@drop B3@drop G4@drop D4@drop G4@drop B3@drop G4@drop D4@drop G4@drop |
+          B3@drop F#4@drop D4@drop F#4@drop B3@drop F#4@drop D4@drop F#4@drop B3@drop F#4@drop D4@drop F#4@drop B3@drop F#4@drop D4@drop F#4@drop |
+          A#3@drop F#4@drop E4@drop F#4@drop A#3@drop F#4@drop E4@drop F#4@drop A#3@drop F#4@drop E4@drop F#4@drop A#3@drop F#4@drop E4@drop F#4@drop
       organ:
         length: 0.25
         groove: >-
@@ -124,19 +138,26 @@ voices:
       canon:
         length: 0.25
         groove: >-
-          - - - - - - - - F#4@hunt ~ F#4@hunt ~ D4@hunt ~ ~ ~ |
-          - - - - - - - - E4@hunt ~ E4@hunt ~ G#4@hunt ~ ~ ~ |
-          - - - - - - - - E4@hunt ~ E4@hunt ~ C#4@hunt ~ ~ ~ |
-          - - - - - - - - D4@hunt ~ D4@hunt ~ A4@hunt ~ ~ ~ |
-          - - - - - - - - D4@hunt ~ D4@hunt ~ B3@hunt ~ ~ ~ |
-          - - - - - - - - E4@hunt ~ E4@hunt ~ G4@hunt ~ ~ ~ |
-          - - - - A#3@hunt ~ C#4@hunt ~ - - - - E4@hunt ~ F#4@hunt ~ |
-          A#4@hunt ~ ~ ~ F#4@hunt ~ ~ ~ C#4@hunt ~ ~ ~ - - - -
+          h - h - h - h - F#4@hunt ~ F#4@hunt ~ D4@hunt ~ h - |
+          h - h - h - h - E4@hunt ~ E4@hunt ~ G#4@hunt ~ h - |
+          h - h - h - h - E4@hunt ~ E4@hunt ~ C#4@hunt ~ h - |
+          h - h - h - h - D4@hunt ~ D4@hunt ~ A4@hunt ~ h - |
+          h - h - h - h - D4@hunt ~ D4@hunt ~ B3@hunt ~ h - |
+          h - h - h - h - E4@hunt ~ E4@hunt ~ G4@hunt ~ h - |
+          h - h - A#3@hunt ~ C#4@hunt ~ h - h - E4@hunt ~ F#4@hunt ~ |
+          A#4@hunt ~ h - F#4@hunt ~ h - C#4@hunt ~ h - h - h -
   - id: 3
     name: lead
     instrument: fiddle
     role: lead
     patterns:
+      start:
+        length: 0.25
+        groove: >-
+          - - - - - - - - - - - - - - - - |
+          - - - - - - - - - - - - - - - - |
+          F#5@lead ~ ~ ~ F#5@lead ~ D5@lead ~ G5@lead ~ F#5@lead ~ D5@lead ~ - - |
+          C#5@lead ~ ~ ~ F#5@lead ~ ~ ~ E5@lead ~ C#5@lead ~ A#4@lead ~ - -
       fugue:
         length: 0.25
         groove: >-
@@ -226,7 +247,7 @@ voices:
           B5@lead ~ ~ ~ ~ ~ ~ ~ G5@lead ~ ~ ~ D5@lead ~ ~ ~ |
           A#5@lead ~ ~ ~ C#6@lead ~ ~ ~ E6@lead ~ ~ ~ - - - -
 timeline:
-  - { section: in, bars: 4, layers: { v1: "motor", v2: "organ", v3: "-" } }
+  - { section: in, bars: 4, layers: { v1: "start", v2: "start", v3: "start" } }
   - { section: fugue, bars: 8, layers: { v1: "motor", v2: "organ", v3: "fugue" } }
   - { section: cry, bars: 8, layers: { v1: "fifth", v2: "fifth", v3: "cry" } }
   - { section: fugue2, bars: 8, layers: { v1: "motor", v2: "answer", v3: "entry" } }
