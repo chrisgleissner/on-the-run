@@ -20,6 +20,7 @@ instruments:
   pluck: { waveform: pulse, adsr: [0, 8, 0, 5], pulsetable: { steps: [{ set: 0.22 }, { add: 48, frames: 12 }] } }
   drive: { waveform: saw, adsr: [0, 9, 11, 2], filtertable: [{ cutoff: 560, resonance: 11 }, { add: -40, frames: 10 }] }
   arp: { waveform: pulse, adsr: [0, 9, 5, 5], wavetable: [{ note: chord }], pulsetable: { loop: 1, steps: [{ set: 0.2 }, { add: 16, frames: 50 }, { add: -16, frames: 50 }] } }
+  clav: { waveform: pulse, adsr: [0, 6, 0, 1], pulse_width: 0.2, wavetable: [{ note: chord }], pulsetable: { steps: [{ set: 0.2 }, { add: 60, frames: 12 }] } }
 voices:
   - id: 1
     name: bass
@@ -101,14 +102,14 @@ voices:
       near:
         length: 0.25
         groove: >-
-          A3:m - h A3:m - h A3:m - A3:m - h A3:m - h A3:m h |
-          A3:m6 - h A3:m6 - h A3:m6 - A3:m6 - h A3:m6 - h A3:m6 h |
-          B3:m - h B3:m - h B3:m - B3:m - h B3:m - h B3:m h |
-          G3:6 - h G3:6 - h G3:6 - G3:6 - h G3:6 - h G3:6 h |
-          A3:m - h A3:m - h A3:m - A3:m - h A3:m - h A3:m h |
-          A3:dim7 - h A3:dim7 - h A3:dim7 - A3:dim7 - h A3:dim7 - h A3:dim7 h |
-          G3: - h G3: - h G3: - G3: - h G3: - h G3: h |
-          A3:dim7 - h A3:dim7 - h A3:dim7 - A3:dim7 - h A3:dim7 - h A3:dim7 h
+          A3:m@clav - h A3:m@clav - h A3:m@clav - A3:m@clav - h A3:m@clav - h A3:m@clav h |
+          A3:m6@clav - h A3:m6@clav - h A3:m6@clav - A3:m6@clav - h A3:m6@clav - h A3:m6@clav h |
+          B3:m@clav - h B3:m@clav - h B3:m@clav - B3:m@clav - h B3:m@clav - h B3:m@clav h |
+          G3:6@clav - h G3:6@clav - h G3:6@clav - G3:6@clav - h G3:6@clav - h G3:6@clav h |
+          A3:m@clav - h A3:m@clav - h A3:m@clav - A3:m@clav - h A3:m@clav - h A3:m@clav h |
+          A3:dim7@clav - h A3:dim7@clav - h A3:dim7@clav - A3:dim7@clav - h A3:dim7@clav - h A3:dim7@clav h |
+          G3:@clav - h G3:@clav - h G3:@clav - G3:@clav - h G3:@clav - h G3:@clav h |
+          A3:dim7@clav - h A3:dim7@clav - h A3:dim7@clav - A3:dim7@clav - h A3:dim7@clav - h A3:dim7@clav h
       stab:
         length: 0.25
         groove: >-
@@ -117,20 +118,20 @@ voices:
           G3:6 - - G3:6 - - G3:6 h G3:6 - - G3:6 - - G3:6 h |
           A3:sus4 - - A3:sus4 - - A3:sus4 h A3:sus4 - - A3:sus4 - - A3:sus4 h |
           G3:6 - - G3:6 - - G3:6 h G3:6 - - G3:6 - - G3:6 h |
-          G3:6 - - G3:6 - - G3:6 h G3:6 - - G3:6 - - G3:6 h |
+          C4: - - C4: - - C4: h C4: - - C4: - - C4: h |
           A3:m - - A3:m - - A3:m h A3:m - - A3:m - - A3:m h |
           A3:dim7 - - A3:dim7 - - A3:dim7 h A3:dim7 - - A3:dim7 - - A3:dim7 h
       open:
         length: 0.25
         groove: >-
-          E3:min ~ ~ ~ ~ ~ E3:min ~ ~ ~ ~ ~ E3:min ~ ~ ~ |
-          C3:maj ~ ~ ~ ~ ~ C3:maj ~ ~ ~ ~ ~ C3:maj ~ ~ ~ |
-          A2:min ~ ~ ~ ~ ~ A2:min ~ ~ ~ ~ ~ A2:min ~ ~ ~ |
-          B2:min ~ ~ ~ ~ ~ B2:min ~ ~ ~ ~ ~ B2:min ~ ~ ~ |
-          C3:maj ~ ~ ~ ~ ~ C3:maj ~ ~ ~ ~ ~ C3:maj ~ ~ ~ |
-          D3:maj ~ ~ ~ ~ ~ D3:maj ~ ~ ~ ~ ~ D3:maj ~ ~ ~ |
-          E3:min ~ ~ ~ ~ ~ E3:min ~ ~ ~ ~ ~ E3:min ~ ~ ~ |
-          B2:maj ~ ~ ~ ~ ~ B2:maj ~ ~ ~ ~ ~ B2:maj ~ ~ ~
+          E3:min ~ ~ ~ E3:min ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          C3:maj ~ ~ ~ C3:maj ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          A2:min ~ ~ ~ A2:min ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          B2:min ~ ~ ~ B2:min ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          C3:maj ~ ~ ~ C3:maj ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          D3:maj ~ ~ ~ D3:maj ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          E3:min ~ ~ ~ E3:min ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          B2:maj ~ ~ ~ B2:maj ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
       follow:
         length: 0.25
         groove: >-
@@ -174,7 +175,7 @@ voices:
           - - - B4@fiddle D5@fiddle ~ F#5@fiddle ~ ~ ~ ~ ~ D5@fiddle F#5@fiddle G5@fiddle ~ |
           E5@fiddle ~ ~ ~ ~ ~ C5@fiddle ~ D5@fiddle ~ ~ ~ - - - - |
           - - - A4@fiddle C5@fiddle ~ E5@fiddle ~ ~ ~ ~ ~ A5@fiddle ~ C6@fiddle ~ |
-          B5@fiddle ~ ~ ~ ~ ~ A5@fiddle ~ F#5@fiddle ~ ~ ~ D#5@fiddle ~ ~ ~ |
+          A5@fiddle ~ ~ ~ ~ ~ B5@fiddle ~ F#5@fiddle ~ ~ ~ D#5@fiddle ~ ~ ~ |
           G5@fiddle ~ ~ F#5@fiddle ~ ~ G5@fiddle ~ ~ ~ B5@fiddle ~ ~ ~ ~ ~ |
           C6@fiddle ~ ~ A5@fiddle ~ ~ F#5@fiddle ~ D#5@fiddle ~ ~ ~ ~ ~ - -
       canon:
@@ -195,10 +196,10 @@ voices:
           - - ( G5 E5 ) ( C5 E5 ) G5 ~ ~ ~ ( A5 G5 ) E5 ~ D5 ~ |
           B5 ~ ~ B5 G5 ~ ~ ~ D6 ~ B5 G5 ~ ~ - - |
           - - ( A5 F#5 ) ( D5 F#5 ) A5 ~ ~ ~ ( B5 A5 ) F#5 ~ E5 ~ |
-          ( E5 G5 B5 ) ( E5 G5 B5 ) ( E5 G5 ) ( E5 G5 B5 ) ( E5 G5 B5 ) ( D6 B5 ) |
-          ( E5 G5 C6 ) ( E5 G5 C6 ) ( E5 G5 ) B5 ~ ~ ~ ~ ~ - - |
-          ( C6 B5 A5 G5 ) E5 ~ - C5 ( A5 G5 E5 D5 ) C5 ~ - A4 |
-          ( B4 D#5 F#5 A5 ) B5 ~ ~ ~ ~ ~ A5 ~ F#5 ~ D#5 ~
+          ( E5 G5 ) B5 ~ ~ ( E5 G5 ) B5 ~ ~ D6 ~ ~ B5 ~ - |
+          ( E5 G5 ) C6 ~ ~ ( E5 G5 ) C6 ~ ~ B5 ~ ~ ~ - - |
+          C6 ~ ~ B5 ~ ~ A5 ~ E5 ~ ~ ~ C5 ~ E5 ~ |
+          ( B4 D#5 F#5 A5 ) C6 ~ ~ ~ ~ ~ A5 ~ F#5 ~ D#5 ~
       far:
         length: 0.25
         groove: >-
@@ -210,6 +211,17 @@ voices:
           C5@flute ~ ~ ~ B4@flute ~ ~ ~ A5@flute ~ ~ ~ ~ ~ ~ ~ |
           G5@flute ~ ~ ~ F#5@flute ~ ~ ~ E5@flute ~ ~ ~ B4@flute ~ ~ ~ |
           D#5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
+      landb:
+        length: 0.25
+        groove: >-
+          B4 ~ ~ B4 ~ ~ G4 ~ C5 ~ ~ B4 ~ ~ G5 ~ |
+          ~ ~ ~ ~ A5 ~ G5 ~ E5 ~ ~ ~ - - - - |
+          B4 ~ ~ B4 ~ ~ A4 ~ D5 ~ ~ B4 ~ ~ A5 ~ |
+          ~ ~ ~ ~ B5 ~ A5 ~ F#5 ~ ~ ~ - - - - |
+          B4 ~ ~ B4 ~ ~ G4 ~ C5 ~ ~ B4 ~ ~ B5 ~ |
+          ~ ~ ~ ~ D6 ~ B5 ~ G5 ~ ~ ~ A5 ~ B5 ~ |
+          C6 ~ ~ ~ E6 ~ C6 ~ B5 ~ ~ A5 ~ ~ F#5 ~ |
+          G5 ~ ~ F#5 ~ ~ E5 ~ ~ ~ ~ ~ - - - -
 timeline:
   - { section: drive, bars: 4, layers: { v1: "pulse", v2: "run", v3: "-" } }
   - { section: leap, bars: 8, layers: { v1: "pulse half", v2: "run runhalf", v3: "leap half" } }
@@ -218,6 +230,6 @@ timeline:
   - { section: canon, bars: 8, layers: { v1: "chase", v2: "follow", v3: "canon" } }
   - { section: solo, bars: 8, layers: { v1: "pulse half", v2: "stab", v3: "solo" } }
   - { section: far, bars: 8, layers: { v1: "glide", v2: "open", v3: "far" } }
-  - { section: leap2, bars: 8, layers: { v1: "pulse half", v2: "run runhalf", v3: "leap half" }, transpose: 3 }
+  - { section: leap2, bars: 8, layers: { v1: "pulse half", v2: "stab", v3: "leap half" }, transpose: 3 }
   - { section: near2, bars: 8, layers: { v1: "lift", v2: "near", v3: "near" }, transpose: 3 }
-  - { section: land2, bars: 8, layers: { v1: "pulse full", v2: "run runfull", v3: "leap full" }, transpose: 3 }
+  - { section: land2, bars: 8, layers: { v1: "pulse full", v2: "run runfull", v3: "landb" }, transpose: 3 }

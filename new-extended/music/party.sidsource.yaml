@@ -16,12 +16,11 @@ instruments:
   open: { waveform: noise, adsr: [0, 7, 0, 2], wavetable: [{ wave: noise, note: G7 }] }
   bass: { waveform: pulse, adsr: [0, 9, 11, 2], pulsetable: { steps: [{ set: 0.48 }, { add: -32, frames: 12 }] }, filtertable: [{ cutoff: 560, resonance: 11 }, { add: -40, frames: 10 }] }
   clav: { waveform: pulse, adsr: [0, 6, 0, 1], pulse_width: 0.2, wavetable: [{ note: chord }], pulsetable: { steps: [{ set: 0.2 }, { add: 60, frames: 12 }] } }
-  arp: { waveform: pulse, adsr: [0, 9, 5, 5], wavetable: [{ note: chord }], pulsetable: { loop: 1, steps: [{ set: 0.2 }, { add: 16, frames: 50 }, { add: -16, frames: 50 }] } }
-  pluck: { waveform: pulse, adsr: [0, 8, 0, 5], pulsetable: { steps: [{ set: 0.22 }, { add: 48, frames: 12 }] } }
   flute: { waveform: tri, adsr: [1, 7, 11, 5], wavetable: [{ wave: noise, note: A#7 }, { wave: tri, note: "+0" }], vibrato: { depth: 0.25, rate: 6, delay: 9, fade: 8 } }
   fiddle: { waveform: saw, adsr: [0, 8, 10, 4], wavetable: [{ wave: pulse, note: "+12" }, { wave: saw, note: "+0" }], vibrato: { depth: 0.25, rate: 6, delay: 8, fade: 8 } }
-  hunt: { waveform: saw, adsr: [0, 6, 7, 3], wavetable: [{ note: "+12" }, { note: "+0" }] }
   mallet: { waveform: tri, adsr: [0, 8, 0, 6], wavetable: [{ note: "+12", frames: 2 }, { note: "+0" }] }
+  lead: { waveform: pulse, adsr: [0, 7, 9, 4], pulsetable: { loop: 1, steps: [{ set: 0.3 }, { add: 24, frames: 30 }, { add: -24, frames: 30 }] }, vibrato: { depth: 0.25, rate: 6, delay: 8, fade: 8 } }
+  drop: { waveform: pulse, pulse_width: 0.15, adsr: [0, 5, 0, 3], pulsetable: { steps: [{ set: 0.12 }, { add: 40, frames: 10 }] } }
 voices:
   - id: 1
     name: bass
@@ -81,14 +80,14 @@ voices:
       bounce:
         length: 0.25
         groove: >-
-          G3@pluck - D4@pluck G4@pluck h D4@pluck G4@pluck - G3@pluck - D4@pluck G4@pluck h D4@pluck G4@pluck h |
-          C3@pluck - G3@pluck C4@pluck h G3@pluck C4@pluck - C3@pluck - G3@pluck C4@pluck h G3@pluck C4@pluck h |
-          G3@pluck - D4@pluck G4@pluck h D4@pluck G4@pluck - G3@pluck - D4@pluck G4@pluck h D4@pluck G4@pluck h |
-          A3@pluck - E4@pluck A4@pluck h E4@pluck A4@pluck - D3@pluck - A3@pluck D4@pluck h A3@pluck D4@pluck h |
-          G3@pluck - D4@pluck G4@pluck h D4@pluck G4@pluck - G3@pluck - D4@pluck G4@pluck h D4@pluck G4@pluck h |
-          C3@pluck - G3@pluck C4@pluck h G3@pluck C4@pluck - C3@pluck - G3@pluck C4@pluck h G3@pluck C4@pluck h |
-          A3@pluck - E4@pluck A4@pluck h E4@pluck A4@pluck - D3@pluck - A3@pluck D4@pluck h A3@pluck D4@pluck h |
-          G3@pluck - D4@pluck G4@pluck h D4@pluck G4@pluck - G3@pluck - D4@pluck G4@pluck h D4@pluck G4@pluck h
+          G3@drop - D4@drop G4@drop h D4@drop G4@drop - G3@drop - D4@drop G4@drop h D4@drop G4@drop h |
+          C3@drop - G3@drop C4@drop h G3@drop C4@drop - C3@drop - G3@drop C4@drop h G3@drop C4@drop h |
+          G3@drop - D4@drop G4@drop h D4@drop G4@drop - G3@drop - D4@drop G4@drop h D4@drop G4@drop h |
+          A3@drop - E4@drop A4@drop h E4@drop A4@drop - D3@drop - A3@drop D4@drop h A3@drop D4@drop h |
+          G3@drop - D4@drop G4@drop h D4@drop G4@drop - G3@drop - D4@drop G4@drop h D4@drop G4@drop h |
+          C3@drop - G3@drop C4@drop h G3@drop C4@drop - C3@drop - G3@drop C4@drop h G3@drop C4@drop h |
+          A3@drop - E4@drop A4@drop h E4@drop A4@drop - D3@drop - A3@drop D4@drop h A3@drop D4@drop h |
+          G3@drop - D4@drop G4@drop h D4@drop G4@drop - G3@drop - D4@drop G4@drop h D4@drop G4@drop h
       turn:
         length: 0.25
         groove: >-
@@ -103,10 +102,10 @@ voices:
       open:
         length: 0.25
         groove: >-
-          E3:min@arp ~ ~ ~ ~ ~ E3:min@arp ~ ~ ~ ~ ~ E3:min@arp ~ h ~ |
-          C3:maj@arp ~ ~ ~ ~ ~ C3:maj@arp ~ ~ ~ ~ ~ C3:maj@arp ~ h ~ |
-          A2:min@arp ~ ~ ~ ~ ~ A2:min@arp ~ ~ ~ ~ ~ A2:min@arp ~ h ~ |
-          D3:maj@arp ~ ~ ~ ~ ~ D3:maj@arp ~ ~ ~ ~ ~ D3:maj@arp ~ h ~
+          E3:min ~ ~ E3:min ~ ~ ~ ~ ~ ~ E3:min ~ ~ ~ h ~ |
+          C3:maj ~ ~ C3:maj ~ ~ ~ ~ ~ ~ C3:maj ~ ~ ~ h ~ |
+          A2:min ~ ~ A2:min ~ ~ ~ ~ ~ ~ A2:min ~ ~ ~ h ~ |
+          D3:maj ~ ~ D3:maj ~ ~ ~ ~ ~ ~ D3:maj ~ ~ ~ h ~
       follow:
         length: 0.25
         groove: >-
@@ -175,24 +174,46 @@ voices:
       solo:
         length: 0.25
         groove: >-
-          - - D5@hunt G5@hunt - B5@hunt - A5@hunt G5@hunt - E5@hunt D5@hunt ~ ~ - - |
-          - - E5@hunt G5@hunt - C6@hunt - B5@hunt A5@hunt - G5@hunt E5@hunt ~ ~ - - |
-          B5@hunt B5@hunt G5@hunt - B5@hunt B5@hunt G5@hunt - D5@hunt E5@hunt G5@hunt A5@hunt B5@hunt ~ - - |
-          C6@hunt A5@hunt E5@hunt - C6@hunt A5@hunt E5@hunt - A5@hunt F#5@hunt D5@hunt - A5@hunt ~ F#5@hunt ~ |
-          G4@hunt B4@hunt D5@hunt E5@hunt G5@hunt - E5@hunt G5@hunt - A5@hunt - G5@hunt ~ ~ - - |
-          C5@hunt E5@hunt G5@hunt A5@hunt C6@hunt - A5@hunt C6@hunt - D6@hunt - C6@hunt ~ ~ - - |
-          A5@hunt - G5@hunt E5@hunt - C5@hunt - E5@hunt F#5@hunt - A5@hunt F#5@hunt - D5@hunt - F#5@hunt |
-          G5@hunt ~ D5@hunt ~ ~ B4@hunt ~ ~ G5@hunt ~ - - - - - -
+          - - D5@lead G5@lead - B5@lead - A5@lead G5@lead - E5@lead D5@lead ~ ~ - - |
+          - - E5@lead G5@lead - C6@lead - B5@lead A5@lead - G5@lead E5@lead ~ ~ - - |
+          B5@lead B5@lead G5@lead - B5@lead B5@lead G5@lead - D5@lead E5@lead G5@lead A5@lead B5@lead ~ - - |
+          C6@lead A5@lead E5@lead - C6@lead A5@lead E5@lead - A5@lead F#5@lead D5@lead - A5@lead ~ F#5@lead ~ |
+          G4@lead B4@lead D5@lead E5@lead G5@lead - E5@lead G5@lead - A5@lead - G5@lead ~ ~ - - |
+          C5@lead E5@lead G5@lead A5@lead C6@lead - A5@lead C6@lead - D6@lead - C6@lead ~ ~ - - |
+          A5@lead - G5@lead E5@lead - C5@lead - E5@lead F#5@lead - A5@lead F#5@lead - D5@lead - F#5@lead |
+          G5@lead ~ D5@lead ~ ~ B4@lead ~ ~ G5@lead ~ - - - - - -
+      tuneb:
+        length: 0.25
+        groove: >-
+          D5 - D5 B4 - E5 - D5 ~ ~ B4 ~ - - A4 B4 |
+          C5 - C5 E5 - G5 - A5 ~ ~ G5 ~ E5 ~ - - |
+          D5 - D5 B4 - E5 - D5 ~ ~ G5 ~ - - A4 B4 |
+          C5 - E5 A5 - C6 - A5 ~ ~ F#5 ~ D5 ~ - - |
+          G5 - G5 D5 - A5 - G5 ~ ~ B5 ~ - - A5 B5 |
+          C6 - C6 G5 - D6 - C6 ~ ~ G5 ~ ~ ~ - - |
+          C6 ~ ~ A5 ~ ~ E5 ~ F#5 ~ ~ A5 ~ ~ C6 ~ |
+          B5 - G5 - D5 - B4 - G4 - - - G5 - - -
+      turnb:
+        length: 0.25
+        groove: >-
+          B5@fiddle ~ ~ ~ ~ ~ G5@fiddle ~ ~ ~ E5@fiddle ~ ~ ~ F#5@fiddle G5@fiddle |
+          F#5@fiddle ~ ~ ~ ~ ~ D5@fiddle ~ ~ ~ B4@fiddle ~ - - - - |
+          G5@fiddle ~ ~ ~ ~ ~ E5@fiddle ~ ~ ~ C5@fiddle ~ ~ ~ D5@fiddle E5@fiddle |
+          D5@fiddle ~ ~ ~ ~ ~ B4@fiddle ~ ~ ~ G4@fiddle ~ - - - - |
+          B5@fiddle ~ ~ A5@fiddle ~ ~ B5@fiddle ~ ~ ~ E5@fiddle ~ - - - - |
+          C#6@fiddle ~ ~ B5@fiddle ~ ~ G5@fiddle ~ ~ ~ E5@fiddle ~ - - - - |
+          E5@fiddle ~ G5@fiddle ~ C6@fiddle ~ ~ ~ E6@fiddle ~ ~ ~ D6@fiddle ~ C6@fiddle ~ |
+          A5@fiddle ~ ~ ~ ~ ~ F#5@fiddle ~ D5@fiddle ~ ~ ~ - - A4@fiddle B4@fiddle
 timeline:
   - { section: open, bars: 4, layers: { v1: "shade", v2: "turn", v3: "-" } }
   - { section: tune, bars: 8, layers: { v1: "street", v2: "steel", v3: "tune" } }
   - { section: turn, bars: 8, layers: { v1: "turn", v2: "turn", v3: "turn" } }
-  - { section: tune2, bars: 8, layers: { v1: "street", v2: "bounce", v3: "tune" } }
+  - { section: tune2, bars: 8, layers: { v1: "street", v2: "bounce", v3: "tuneb" } }
   - { section: canon, bars: 8, layers: { v1: "street", v2: "follow", v3: "canon" } }
   - { section: roll, bars: 4, layers: { v1: "shade", v2: "open", v3: "roll" } }
   - { section: samba, bars: 2, layers: { v1: "samba", v2: "samba", v3: "samba" } }
   - { section: solo, bars: 8, layers: { v1: "street", v2: "steel", v3: "solo" } }
   - { section: turn2, bars: 8, layers: { v1: "turn", v2: "turn", v3: "turn" } }
   - { section: tune3, bars: 8, layers: { v1: "street", v2: "steel", v3: "tune" }, transpose: 2 }
-  - { section: turn3, bars: 8, layers: { v1: "turn", v2: "turn", v3: "turn" }, transpose: 2 }
-  - { section: tune4, bars: 8, layers: { v1: "street", v2: "bounce", v3: "tune" }, transpose: 2 }
+  - { section: turn3, bars: 8, layers: { v1: "turn", v2: "turn", v3: "turnb" }, transpose: 2 }
+  - { section: tune4, bars: 8, layers: { v1: "street", v2: "bounce", v3: "tuneb" }, transpose: 2 }
