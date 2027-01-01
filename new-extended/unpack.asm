@@ -10,10 +10,10 @@ decoderOutput   = decoder+4
 decoderBits     = decoder+6
 decoderMatch    = decoder+7
 
-; Unpack a block of the store with interrupts off. The blocks are numbered in build/store.asm.
+; Unpack a block of the store. The raster interrupt goes on, so a picture stays steady meanwhile.
+; The blocks are numbered in build/store.asm.
 ; In: Y block. Out: block unpacked. Clobbers: A, X, Y.
-unpackBlock     sei
-                lda blockLow,y
+unpackBlock     lda blockLow,y
                 sta decoderInput
                 lda blockHigh,y
                 sta decoderInput+1

@@ -112,11 +112,6 @@ _moved          cmp #1
                 sec
                 sbc previousY
                 sta headStepY,x
-                beq +
-                lda headStepX,x
-                eor #1
-                and #1
-+               sta stampUpright
                 jmp advanceTrail
 
 ; Head for the nearest opening when a wall blocks a single requested direction.

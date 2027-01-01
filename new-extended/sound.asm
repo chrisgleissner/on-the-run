@@ -49,11 +49,13 @@ selectSong      lda songKey,x
                 clc
                 adc #firstSongBlock
                 tay
+                inc songLoading               ; The interrupt must not play a song in pieces.
                 jsr unpackBlock
                 lda musicOn
                 beq +
                 jsr startSong
-+               rts
++               dec songLoading
+                rts
 
 ; Turn the music on or off. Without it a match has the hum and the other screens are silent.
 ; Clobbers: A, X, Y.
@@ -104,7 +106,9 @@ _done           rts
 
 ; Play one tick of sound from the raster interrupt of a match. So the beat stays exact, however long the
 ; game works on a tick. The interrupted code gets its pointers back. Clobbers: A, X, Y.
-soundOfMatch    lda videoStandard
+soundOfMatch    lda songLoading
+                bne _quiet
+                lda videoStandard
                 bne +
                 inc soundPhase                ; Five ticks in six frames of an NTSC machine.
                 lda soundPhase
@@ -112,7 +116,7 @@ soundOfMatch    lda videoStandard
                 bcc +
                 lda #0
                 sta soundPhase
-                rts
+_quiet          rts
 +
         .for byte in songPointer, songPointer+1, chipPointer, chipPointer+1, scratchByte, secondScratchByte
                 lda byte

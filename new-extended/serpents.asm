@@ -82,6 +82,23 @@ _distance
 _done           rts
 _sample         sbc #trailSampleDistance
                 sta trailDistance,x
+                ldy trailHead,x               ; Upright or level, by the way since the last sample.
+                lda playerX,x
+                sec
+                sbc trailX,y
+                jsr absoluteDifference
+                sta scratchByte
+                lda playerY,x
+                sec
+                sbc trailY,y
+                jsr absoluteDifference
+                cmp scratchByte
+                beq +                         ; Exactly between both: as before.
+                lda #0
+                rol
+                sta bodyUpright,x
++               lda bodyUpright,x
+                sta stampUpright
                 inc visibleLength,x           ; shrinkTail takes the last stamp away in the next tick.
                 ldy trailHead,x
                 jsr nextTrailIndex
@@ -108,8 +125,8 @@ drawSegment     lda #1
                 sec
                 sbc #stampTop
                 sta rectY
-                jsr changeRectangle
-                jmp lightCells
+                jsr lightCells
+                jmp changeRectangle
 
 ; Take the last stamp away once the trail is longer than it may be. Drawing and erasing fall on different
 ; ticks, which keeps both serpents within the time of one frame.
@@ -368,17 +385,6 @@ _row            ldy stampRow
                 lda bitmapHigh,y
                 adc pictureBase+1
                 sta bitmapPointer+1
-                tya                           ; The same row in the pattern of the floor.
-                asl
-                eor #8                        ; Tiles start one character below the top.
-                tay
-                and #7
-                sta floorRow
-                tya
-                and #8
-                asl
-                ora floorRow
-                sta floorRow
                 lda stampBase
                 clc
                 adc rectWidth
@@ -460,26 +466,13 @@ _removed        sta counterByte
 +               lda counterByte
                 and otherMask,x
                 bne _other
-                lda floorColumn,x             ; Put the floor back.
-                ora floorRow
-                tay
-                lda clearMask,x
-                eor #255
-                sta stampInk
-                and floorCells,y
-                sta scratchByte
-                lda floorCells+1,y
-                and stampInk
-                sta secondScratchByte
-                ldy pictureOffset,x
+                ldy pictureOffset,x           ; darkenCells puts the floor back once the cell is free.
                 lda (bitmapPointer),y
                 and clearMask,x
-                ora scratchByte
                 sta (bitmapPointer),y
                 iny
                 lda (bitmapPointer),y
                 and clearMask,x
-                ora secondScratchByte
                 sta (bitmapPointer),y
                 jmp _next
 
@@ -623,7 +616,8 @@ _far            ldx recountLeft
                 sec
                 jmp _next
 
-; Give the cells of a new stamp the light colour of its serpent, for the bright edge and the floor around.
+; Give the cells of a new stamp the light colour of its serpent for the bright edge. The floor in them
+; would take that colour too, so it goes until the body has left the cell.
 ; In: X owner, target. X, Y preserved. Clobbers: A.
 lightCells      stx savedOwner
                 sty savedIndex
@@ -631,22 +625,83 @@ lightCells      stx savedOwner
                 tax
                 lda lightOf,x
                 sta cellColour
+                eor arenaLight                ; The colour tells lit cells from others, so it must differ.
+                and #15
+                bne _differs
+                lda #whiteColour
+                cmp cellColour
+                bne +
+                lda #lightGreyColour
++               sta cellColour
+_differs
                 ldx #3
 _cell           jsr pointToCell
+                lda (colourPointer),y
+                eor cellColour
+                and #15
+                beq _lit
                 lda cellColour
                 sta (colourPointer),y
+                jsr pointToFloor              ; Empty a cell that shows nothing but floor.
+-               lda floorCells,x
+                cmp (bitmapPointer),y
+                bne +
                 dex
+                dey
+                bpl -
+                ldy #7
+                lda #0
+-               sta (bitmapPointer),y
+                dey
+                bpl -
++               ldx cellCorner
+_lit            dex
                 bpl _cell
                 ldx savedOwner
                 ldy savedIndex
                 rts
 
-; Put the colour of the floor back in the cells that the removed stamp was the last to touch.
+; In: X corner, Y column and cellLine as pointToCell leaves them. Out: bitmapPointer at the cell, Y 7,
+; X at the last byte of its floor in floorCells; the corner in cellCorner. Clobbers: A.
+pointToFloor    stx cellCorner
+                ldx #0
+                tya
+                asl
+                asl
+                asl
+                bcc +
+                inx
++               ldy cellLine
+                clc
+                adc fieldRowLow,y
+                sta bitmapPointer
+                txa
+                adc fieldRowHigh,y
+                sta bitmapPointer+1
+                lda bitmapPointer             ; Tiles have two by two cells and start one cell below the top.
+                and #8
+                ora #7
+                sta cellRow
+                tya
+                lsr
+                lda cellRow
+                bcs +
+                ora #16
++               tax
+                ldy #7
+                rts
+
+; Put the floor and its colour back in the cells that the removed stamp was the last to touch.
 ; In: target. X, Y preserved. Clobbers: A.
 darkenCells     stx savedOwner
                 sty savedIndex
                 ldx #3
-_cell           lda targetY
+_cell           jsr pointToCell
+                lda (colourPointer),y
+                eor arenaLight
+                and #15
+                beq _used                     ; It shows the floor already.
+                lda targetY
                 clc
                 adc cornerRow,x
                 and #$fc                      ; First row of the cell, or the first one with counts.
@@ -677,6 +732,13 @@ _row            lda coverageLow,y
                 jsr pointToCell
                 lda arenaLight
                 sta (colourPointer),y
+                jsr pointToFloor
+-               lda floorCells,x
+                sta (bitmapPointer),y
+                dex
+                dey
+                bpl -
+                ldx cellCorner
 _used           dex
                 bpl _cell
                 ldx savedOwner
@@ -690,6 +752,7 @@ pointToCell     lda targetY
                 lsr
                 lsr
                 tay
+                sty cellLine
                 lda fieldRowLow,y             ; Eight bytes of the bitmap belong to one cell.
                 sta colourPointer
                 lda fieldRowHigh,y
@@ -785,8 +848,6 @@ ownInk          .perColumn inkOf
 inkOf           .sfunction column, owner, (owner+1) << (6-2*(column & 3))
 otherInk        .perColumn otherInkOf
 otherInkOf      .sfunction column, owner, inkOf(column, 1-owner)
-floorColumn     .perColumn floorAt
-floorAt         .sfunction column, owner, (column & 4)*2
 
 ; The rows lie one behind the other in the RAM below the KERNAL.
 firstCoverageRow = fieldMinY-1

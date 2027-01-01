@@ -191,10 +191,10 @@ _checkLevelTransition
                 jsr relightSerpents
                 jmp _completeTick
 _moveSerpents   jsr eraseCut
-                ldx #1
--               jsr shrinkTail
-                dex
-                bpl -
+                lda frame                     ; The serpents take turns, for at a crossing this is long work.
+                and #1
+                tax
+                jsr shrinkTail
                 ldx chaser
                 txa
                 eor #1

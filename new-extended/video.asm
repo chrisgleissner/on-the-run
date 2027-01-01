@@ -24,6 +24,10 @@ hardwareRasterIrq
 ; In: registers already stacked. Out: VIC registers and next raster line.
 ; Clobbers: none on return.
 kernalRasterIrq
+                lda cpuMemoryPort             ; The unpacker hides the I/O registers.
+                pha
+                lda #gameRamMapping
+                sta cpuMemoryPort
                 lda #vicRasterInterrupt
                 sta vicInterruptStatus
                 lda state
@@ -77,6 +81,8 @@ _text           lda #vicBlackControlY         ; An invalid mode stays black duri
                 lda #vicTextControlY
                 sta vicControlY
 _done           pla
+                sta cpuMemoryPort
+                pla
                 tay
                 pla
                 tax
