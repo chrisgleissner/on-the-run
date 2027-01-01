@@ -46,7 +46,7 @@ voices:
           C2 ~ ~ C3 ~ ~ G2 ~ C2 ~ ~ ~ k ~ h ~
   - id: 2
     name: keys
-    instrument: arp
+    instrument: flute
     role: arp
     patterns:
       rain:
@@ -63,14 +63,14 @@ voices:
       slow:
         length: 0.25
         groove: >-
-          D3:min ~ ~ ~ ~ ~ ~ ~ D3:min ~ ~ ~ ~ ~ ~ ~ |
-          G3:maj ~ ~ ~ ~ ~ ~ ~ G3:maj ~ ~ ~ ~ ~ ~ ~ |
-          C3:maj ~ ~ ~ ~ ~ ~ ~ C3:maj ~ ~ ~ ~ ~ ~ ~ |
-          A2:maj ~ ~ ~ ~ ~ ~ ~ A2:maj ~ ~ ~ ~ ~ ~ ~ |
-          D3:min ~ ~ ~ ~ ~ ~ ~ D3:min ~ ~ ~ ~ ~ ~ ~ |
-          G2:maj ~ ~ ~ ~ ~ ~ ~ G2:maj ~ ~ ~ ~ ~ ~ ~ |
-          F2:maj ~ ~ ~ ~ ~ ~ ~ F2:maj ~ ~ ~ ~ ~ ~ ~ |
-          C3:maj ~ ~ ~ ~ ~ ~ ~ C3:maj ~ ~ ~ ~ ~ ~ ~
+          D3:min@arp ~ ~ ~ ~ ~ ~ ~ D3:min@arp ~ ~ ~ ~ ~ ~ ~ |
+          G3:maj@arp ~ ~ ~ ~ ~ ~ ~ G3:maj@arp ~ ~ ~ ~ ~ ~ ~ |
+          C3:maj@arp ~ ~ ~ ~ ~ ~ ~ C3:maj@arp ~ ~ ~ ~ ~ ~ ~ |
+          A2:maj@arp ~ ~ ~ ~ ~ ~ ~ A2:maj@arp ~ ~ ~ ~ ~ ~ ~ |
+          D3:min@arp ~ ~ ~ ~ ~ ~ ~ D3:min@arp ~ ~ ~ ~ ~ ~ ~ |
+          G2:maj@arp ~ ~ ~ ~ ~ ~ ~ G2:maj@arp ~ ~ ~ ~ ~ ~ ~ |
+          F2:maj@arp ~ ~ ~ ~ ~ ~ ~ F2:maj@arp ~ ~ ~ ~ ~ ~ ~ |
+          C3:maj@arp ~ ~ ~ ~ ~ ~ ~ C3:maj@arp ~ ~ ~ ~ ~ ~ ~
       sway:
         length: 0.25
         groove: >-
@@ -85,52 +85,52 @@ voices:
       canon:
         length: 0.25
         groove: >-
-          - - - - - - - - A4@mallet ~ ~ ~ ~ ~ G4@mallet ~ |
-          E4@mallet ~ ~ ~ ~ ~ ~ ~ G4@mallet ~ ~ ~ ~ ~ E4@mallet ~ |
-          D4@mallet ~ ~ ~ ~ ~ ~ ~ F4@mallet ~ ~ ~ ~ ~ E4@mallet ~ |
-          C4@mallet ~ ~ ~ ~ ~ ~ ~ E4@mallet ~ ~ ~ ~ ~ D4@mallet ~ |
+          - - - - - - - - A4@mallet ~ ~ A4@mallet ~ ~ G4@mallet ~ |
+          E4@mallet ~ ~ ~ E4@mallet ~ ~ ~ G4@mallet ~ ~ G4@mallet ~ ~ E4@mallet ~ |
+          D4@mallet ~ ~ ~ D4@mallet ~ ~ ~ F4@mallet ~ ~ F4@mallet ~ ~ E4@mallet ~ |
+          C4@mallet ~ ~ ~ C4@mallet ~ ~ ~ E4@mallet ~ ~ E4@mallet ~ ~ D4@mallet ~ |
           ~ ~ ~ ~ ~ ~ C4@mallet ~ ~ ~ E4@mallet ~ ~ ~ A4@mallet ~ |
-          ~ ~ ~ ~ ~ ~ B4@mallet ~ ~ ~ G4@mallet ~ ~ ~ E4@mallet ~ |
-          ~ ~ ~ ~ C5@mallet ~ ~ ~ ~ ~ B4@mallet ~ A4@mallet ~ ~ ~ |
-          G4@mallet ~ ~ ~ D4@mallet ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
+          ~ ~ A4@mallet ~ ~ ~ B4@mallet ~ ~ ~ G4@mallet ~ ~ ~ E4@mallet ~ |
+          ~ ~ E4@mallet ~ C5@mallet ~ ~ C5@mallet ~ ~ B4@mallet ~ A4@mallet ~ ~ ~ |
+          G4@mallet ~ ~ ~ D4@mallet ~ ~ ~ G4@mallet ~ ~ ~ D4@mallet ~ ~ ~
       duet:
         length: 0.25
         groove: >-
-          C4@reed ~ ~ ~ ~ ~ A3@reed ~ E4@reed ~ ~ ~ ~ ~ ~ ~ |
-          D4@reed ~ ~ ~ ~ ~ B3@reed ~ G4@reed ~ ~ ~ ~ ~ ~ ~ |
-          A3@reed ~ ~ ~ ~ ~ F4@reed ~ C4@reed ~ ~ ~ ~ ~ ~ ~ |
-          B3@reed ~ ~ ~ ~ ~ G4@reed ~ E4@reed ~ ~ ~ ~ ~ ~ ~ |
-          C4@reed ~ ~ ~ ~ ~ A3@reed ~ E4@reed ~ ~ ~ A4@reed ~ ~ ~ |
-          G4@reed ~ ~ ~ ~ ~ E4@reed ~ B4@reed ~ ~ ~ ~ ~ ~ ~ |
-          A4@reed ~ ~ ~ E4@reed ~ ~ ~ C4@reed ~ ~ ~ ~ ~ ~ ~ |
-          B3@reed ~ ~ ~ ~ ~ C4@reed ~ D4@reed ~ ~ ~ F4@reed ~ ~ ~
+          C4 ~ ~ ~ ~ ~ A3 ~ E4 ~ ~ ~ ~ ~ ~ ~ |
+          D4 ~ ~ ~ ~ ~ B3 ~ G4 ~ ~ ~ ~ ~ ~ ~ |
+          A3 ~ ~ ~ ~ ~ F4 ~ C4 ~ ~ ~ ~ ~ ~ ~ |
+          B3 ~ ~ ~ ~ ~ G4 ~ E4 ~ ~ ~ ~ ~ ~ ~ |
+          C4 ~ ~ ~ ~ ~ A3 ~ E4 ~ ~ ~ A4 ~ ~ ~ |
+          G4 ~ ~ ~ ~ ~ E4 ~ B4 ~ ~ ~ ~ ~ ~ ~ |
+          A4 ~ ~ ~ E4 ~ ~ ~ C4 ~ ~ ~ ~ ~ ~ ~ |
+          B3 ~ ~ ~ ~ ~ C4 ~ D4 ~ ~ ~ F4 ~ ~ ~
   - id: 3
     name: lead
-    instrument: flute
+    instrument: reed
     role: lead
     patterns:
       dusk:
         length: 0.25
         groove: >-
           - - - - - - - - - - - - - - - - |
-          - - - - - - - - G4 ~ ~ ~ G4 ~ ~ ~ |
-          E4 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - - |
-          - - - - - - - - A4 ~ ~ ~ G4 ~ ~ ~ |
-          E4 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - - |
+          - - - - - - - - G5@flute ~ ~ ~ G5@flute ~ ~ ~ |
+          E5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - - |
+          - - - - - - - - A5@flute ~ ~ ~ G5@flute ~ ~ ~ |
+          E5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - - |
           - - - - - - - - - - - - - - - - |
-          - - - - - - - - C5 ~ ~ ~ A4 ~ ~ ~ |
-          G4 ~ ~ ~ ~ ~ ~ ~ ~ ~ - - C5 ~ D5 ~
+          - - - - - - - - C5@flute ~ ~ ~ E5@flute ~ ~ ~ |
+          D5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ - - C5@flute ~ D5@flute ~
       lull:
         length: 0.25
         groove: >-
-          E5 ~ ~ G5 ~ ~ A5 ~ ~ ~ ~ ~ ~ ~ ~ ~ |
-          E5 ~ ~ G5 ~ ~ G5 ~ ~ ~ D5 ~ ~ ~ ~ ~ |
-          C5 ~ ~ E5 ~ ~ F5 ~ ~ ~ ~ ~ E5 ~ D5 ~ |
-          E5 ~ ~ D5 ~ ~ G4 ~ ~ ~ ~ ~ ~ ~ - - |
-          E5 ~ ~ G5 ~ ~ A5 ~ ~ ~ ~ ~ C6 ~ ~ ~ |
-          B5 ~ ~ ~ ~ ~ A5 ~ G5 ~ ~ ~ D5 ~ ~ ~ |
-          E5 ~ ~ G5 ~ ~ C6 ~ ~ ~ ~ ~ A5 ~ G5 ~ |
-          D5 ~ ~ ~ ~ ~ ~ ~ ~ ~ - - C5 ~ D5 ~
+          E5@flute ~ ~ G5@flute ~ ~ A5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          E5@flute ~ ~ G5@flute ~ ~ G5@flute ~ ~ ~ D5@flute ~ ~ ~ ~ ~ |
+          C5@flute ~ ~ E5@flute ~ ~ F5@flute ~ ~ ~ ~ ~ E5@flute ~ D5@flute ~ |
+          E5@flute ~ ~ D5@flute ~ ~ G4@flute ~ ~ ~ ~ ~ ~ ~ - - |
+          E5@flute ~ ~ G5@flute ~ ~ A5@flute ~ ~ ~ ~ ~ C6@flute ~ ~ ~ |
+          B5@flute ~ ~ ~ ~ ~ A5@flute ~ G5@flute ~ ~ ~ D5@flute ~ ~ ~ |
+          E5@flute ~ ~ G5@flute ~ ~ C6@flute ~ ~ ~ ~ ~ A5@flute ~ G5@flute ~ |
+          D5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ - - C5@flute ~ D5@flute ~
       lullb:
         length: 0.25
         groove: >-
@@ -145,25 +145,25 @@ voices:
       star:
         length: 0.25
         groove: >-
-          - - A5@reed ~ C6@reed ~ ~ ~ ~ ~ A5@reed ~ F5@reed ~ ~ ~ |
-          - - G5@reed ~ B5@reed ~ ~ ~ ~ ~ F5@reed ~ D5@reed ~ ~ ~ |
-          - - E5@reed ~ G5@reed ~ ~ ~ ~ ~ B5@reed ~ A5@reed ~ G5@reed ~ |
-          E5@reed ~ ~ ~ ~ ~ ~ ~ ~ ~ - - C#5@reed ~ E5@reed ~ |
-          F5@reed ~ ~ ~ ~ ~ E5@reed ~ D5@reed ~ ~ ~ A4@reed ~ ~ ~ |
-          B4@reed ~ ~ ~ ~ ~ D5@reed ~ F5@reed ~ ~ ~ ~ ~ - - |
-          E5@reed ~ ~ G5@reed ~ ~ A5@reed ~ ~ ~ ~ ~ G5@reed ~ F5@reed ~ |
-          /E5@reed ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
+          - - A5 ~ C6 ~ ~ ~ ~ ~ A5 ~ F5 ~ ~ ~ |
+          - - G5 ~ B5 ~ ~ ~ ~ ~ F5 ~ D5 ~ ~ ~ |
+          - - E5 ~ G5 ~ ~ ~ ~ ~ B5 ~ A5 ~ G5 ~ |
+          E5 ~ ~ ~ ~ ~ ~ ~ ~ ~ - - C#5 ~ E5 ~ |
+          F5 ~ ~ ~ ~ ~ E5 ~ D5 ~ ~ ~ A4 ~ ~ ~ |
+          B4 ~ ~ ~ ~ ~ D5 ~ F5 ~ ~ ~ ~ ~ - - |
+          E5 ~ ~ G5 ~ ~ A5 ~ ~ ~ ~ ~ G5 ~ F5 ~ |
+          /E5 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
       canon:
         length: 0.25
         groove: >-
-          A5 ~ ~ ~ ~ ~ G5 ~ E5 ~ ~ ~ ~ ~ ~ ~ |
-          G5 ~ ~ ~ ~ ~ E5 ~ D5 ~ ~ ~ ~ ~ ~ ~ |
-          F5 ~ ~ ~ ~ ~ E5 ~ C5 ~ ~ ~ ~ ~ ~ ~ |
-          E5 ~ ~ ~ ~ ~ D5 ~ B4 ~ ~ ~ ~ ~ ~ ~ |
-          C5 ~ ~ ~ E5 ~ ~ ~ A5 ~ ~ ~ ~ ~ ~ ~ |
-          B5 ~ ~ ~ G5 ~ ~ ~ E5 ~ ~ ~ ~ ~ ~ ~ |
-          C6 ~ ~ ~ ~ ~ B5 ~ A5 ~ ~ ~ G5 ~ ~ ~ |
-          D5 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
+          A5@flute ~ ~ ~ ~ ~ G5@flute ~ E5@flute ~ ~ ~ ~ ~ ~ ~ |
+          G5@flute ~ ~ ~ ~ ~ E5@flute ~ D5@flute ~ ~ ~ ~ ~ ~ ~ |
+          F5@flute ~ ~ ~ ~ ~ E5@flute ~ C5@flute ~ ~ ~ ~ ~ ~ ~ |
+          E5@flute ~ ~ ~ ~ ~ D5@flute ~ B4@flute ~ ~ ~ ~ ~ ~ ~ |
+          C5@flute ~ ~ ~ E5@flute ~ ~ ~ A5@flute ~ ~ ~ ~ ~ ~ ~ |
+          B5@flute ~ ~ ~ G5@flute ~ ~ ~ E5@flute ~ ~ ~ ~ ~ ~ ~ |
+          C6@flute ~ ~ ~ ~ ~ B5@flute ~ A5@flute ~ ~ ~ G5@flute ~ ~ ~ |
+          D5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
 timeline:
   - { section: dusk, bars: 8, layers: { v1: "porch", v2: "rain", v3: "dusk" } }
   - { section: lull, bars: 8, layers: { v1: "porch", v2: "rain", v3: "lull" } }

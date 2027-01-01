@@ -168,13 +168,13 @@ voices:
       found:
         length: 0.25
         groove: >-
-          G5@lead ~ ~ ~ ~ F5@lead D#5@lead ~ D5@lead C5@lead ~ D#5@lead |
-          D5@lead ~ ~ A#4@lead ~ ~ - - A#4@lead C5@lead D5@lead F5@lead |
-          D#5@lead ~ ~ ~ ~ D5@lead C5@lead ~ A#4@lead G#4@lead ~ C5@lead |
-          B4@lead ~ ~ G4@lead ~ ~ - - G4@lead A4@lead B4@lead D5@lead |
-          G5@lead ~ ~ ~ ~ F5@lead D#5@lead ~ F5@lead G5@lead ~ A5@lead |
-          A#5@lead ~ ~ F5@lead ~ ~ - - D5@lead F5@lead G5@lead A#5@lead |
-          C6@lead ~ ~ ~ ~ A#5@lead G#5@lead ~ G5@lead F5@lead ~ D#5@lead |
+          G5@lead ~ ~ C6@lead ~ ~ ~ ~ A#5@lead G5@lead ~ ~ |
+          F5@lead ~ D5@lead F5@lead ~ ~ - - - D5@lead ~ F5@lead |
+          D#5@lead ~ ~ G#5@lead ~ ~ ~ ~ G5@lead D#5@lead ~ ~ |
+          D5@lead ~ B4@lead D5@lead ~ ~ - - - G4@lead ~ B4@lead |
+          C5@lead ~ D#5@lead G5@lead ~ ~ ~ ~ D#5@lead G5@lead ~ C6@lead |
+          A#5@lead ~ ~ F5@lead ~ ~ - - D5@lead F5@lead ~ A#5@lead |
+          D#6@lead ~ ~ ~ ~ C6@lead G#5@lead ~ G5@lead F5@lead ~ D#5@lead |
           D5@lead - D5@lead D5@lead - D5@lead B4@lead ~ ~ ~ - -
       canon:
         length: 0.25
@@ -214,6 +214,17 @@ voices:
         groove: >-
           - - - - - - G5 - G5 D#5 - - |
           - - - - - - - - - - - -
+      peekb:
+        length: 0.25
+        groove: >-
+          G4 ~ G4 D#4 ~ - G#5 ~ G5 D#5 ~ - |
+          - - F#5 G5 ~ - - - F#4 G4 ~ ~ |
+          G#4 ~ G#4 F4 ~ - C6 ~ G#5 F5 ~ - |
+          - - E5 F5 ~ - - - A#4 B4 ~ ~ |
+          C5 ~ C5 G4 ~ - D#5 ~ C5 G4 ~ - |
+          - - D5 D#5 ~ - - - G#5 A5 ~ ~ |
+          G#5 ~ G5 F5 ~ D#5 D5 ~ C5 B4 ~ D5 |
+          C5 - - - - B4 C5 - - - - -
 timeline:
   - { section: tip, bars: 4, layers: { v1: "tip", v2: "tip", v3: "tease" } }
   - { section: peek, bars: 8, layers: { v1: "walk", v2: "peep", v3: "peek" } }
@@ -224,5 +235,5 @@ timeline:
   - { section: stop, bars: 2, layers: { v1: "stop", v2: "stop", v3: "stop" } }
   - { section: solo, bars: 8, layers: { v1: "walk", v2: "tick", v3: "solo" } }
   - { section: found2, bars: 8, layers: { v1: "dash", v2: "chase", v3: "found" } }
-  - { section: peek3, bars: 8, layers: { v1: "walk", v2: "peep", v3: "peek" }, transpose: 2 }
+  - { section: peek3, bars: 8, layers: { v1: "walk", v2: "peep", v3: "peekb" }, transpose: 2 }
   - { section: found3, bars: 8, layers: { v1: "dash", v2: "chase", v3: "found" }, transpose: 2 }

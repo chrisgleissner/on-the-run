@@ -129,14 +129,14 @@ voices:
       drive:
         length: 0.25
         groove: >-
-          F4@drop D4@drop h&A3@drop F4@drop D4@drop A3@drop h&F4@drop D4@drop A3@drop F4@drop h&D4@drop A3@drop F4@drop D4@drop h&F4@drop A4@drop |
-          F4@drop D4@drop h&A3@drop F4@drop D4@drop A3@drop h&F4@drop D4@drop A3@drop F4@drop h&D4@drop A3@drop F4@drop D4@drop h&F4@drop A4@drop |
-          F4@drop D4@drop h&A#3@drop F4@drop D4@drop A#3@drop h&F4@drop D4@drop A#3@drop F4@drop h&D4@drop A#3@drop F4@drop D4@drop h&F4@drop A#4@drop |
-          E4@drop C4@drop h&G3@drop E4@drop C4@drop G3@drop h&E4@drop C4@drop G3@drop E4@drop h&C4@drop G3@drop E4@drop C4@drop h&E4@drop G4@drop |
-          F4@drop D4@drop h&A3@drop F4@drop D4@drop A3@drop h&F4@drop D4@drop A3@drop F4@drop h&D4@drop A3@drop F4@drop D4@drop h&F4@drop A4@drop |
-          F4@drop C4@drop h&A3@drop F4@drop C4@drop A3@drop h&F4@drop C4@drop A3@drop F4@drop h&C4@drop A3@drop F4@drop C4@drop h&F4@drop A4@drop |
-          G4@drop D4@drop h&A#3@drop G4@drop D4@drop A#3@drop h&G4@drop D4@drop A#3@drop G4@drop h&D4@drop A#3@drop G4@drop D4@drop h&G4@drop A#4@drop |
-          E4@drop C#4@drop h&A3@drop E4@drop C#4@drop A3@drop h&E4@drop C#4@drop A3@drop E4@drop h&C#4@drop A3@drop E4@drop C#4@drop h&E4@drop A4@drop
+          A3@drop D4@drop h&F4@drop A4@drop - F4@drop h&D4@drop - A3@drop D4@drop h&F4@drop - F4@drop D4@drop h&A3@drop D4@drop |
+          A3@drop D4@drop h&F4@drop A4@drop - F4@drop h&D4@drop - A3@drop D4@drop h&F4@drop - F4@drop D4@drop h&A3@drop D4@drop |
+          A#3@drop D4@drop h&F4@drop A#4@drop - F4@drop h&D4@drop - A#3@drop D4@drop h&F4@drop - F4@drop D4@drop h&A#3@drop D4@drop |
+          G3@drop C4@drop h&E4@drop G4@drop - E4@drop h&C4@drop - G3@drop C4@drop h&E4@drop - E4@drop C4@drop h&G3@drop C4@drop |
+          A3@drop D4@drop h&F4@drop A4@drop - F4@drop h&D4@drop - A3@drop D4@drop h&F4@drop - F4@drop D4@drop h&A3@drop D4@drop |
+          A3@drop C4@drop h&F4@drop A4@drop - F4@drop h&C4@drop - A3@drop C4@drop h&F4@drop - F4@drop C4@drop h&A3@drop C4@drop |
+          A#3@drop D4@drop h&G4@drop A#4@drop - G4@drop h&D4@drop - A#3@drop D4@drop h&G4@drop - G4@drop D4@drop h&A#3@drop D4@drop |
+          A3@drop C#4@drop h&E4@drop A4@drop - E4@drop h&C#4@drop - A3@drop C#4@drop h&E4@drop - E4@drop C#4@drop h&A3@drop C#4@drop
       drive2:
         length: 0.25
         groove: >-
@@ -163,12 +163,12 @@ voices:
         length: 0.25
         groove: >-
           A#2:maj@arp ~ ~ ~ ~ ~ A#2:maj@arp ~ ~ ~ ~ ~ A#2:maj@arp ~ ~ ~ |
-          A2:min@arp ~ ~ ~ ~ ~ A2:min@arp ~ ~ ~ ~ ~ A2:min@arp ~ ~ ~ |
-          G2:min@arp ~ ~ ~ ~ ~ G2:min@arp ~ ~ ~ ~ ~ G2:min@arp ~ ~ ~ |
+          C3:maj@arp ~ ~ ~ ~ ~ C3:maj@arp ~ ~ ~ ~ ~ C3:maj@arp ~ ~ ~ |
+          A#2:maj@arp ~ ~ ~ ~ ~ A#2:maj@arp ~ ~ ~ ~ ~ A#2:maj@arp ~ ~ ~ |
           D3:min@arp ~ ~ ~ ~ ~ D3:min@arp ~ ~ ~ ~ ~ D3:min@arp ~ ~ ~ |
           A#2:maj@arp ~ ~ ~ ~ ~ A#2:maj@arp ~ ~ ~ ~ ~ A#2:maj@arp ~ ~ ~ |
           C3:maj@arp ~ ~ ~ ~ ~ C3:maj@arp ~ ~ ~ ~ ~ C3:maj@arp ~ ~ ~ |
-          G2:min@arp ~ ~ ~ ~ ~ G2:min@arp ~ ~ ~ ~ ~ G2:min@arp ~ ~ ~ |
+          A#2:maj@arp ~ ~ ~ ~ ~ A#2:maj@arp ~ ~ ~ ~ ~ A#2:maj@arp ~ ~ ~ |
           A2:maj@arp ~ ~ ~ ~ ~ A2:maj@arp ~ ~ ~ ~ ~ A2:maj@arp ~ ~ ~
       sixths:
         length: 0.25
@@ -181,13 +181,13 @@ voices:
         length: 0.25
         groove: >-
           - - - - - - - - A3@hunt A3@hunt F4@hunt ~ A#4@hunt A4@hunt F4@hunt ~ |
-          D4@hunt ~ E4@hunt F4@hunt D4@hunt ~ A3@hunt ~ A3@hunt A3@hunt F4@hunt ~ C5@hunt A#4@hunt A4@hunt ~ |
-          G4@hunt A4@hunt F4@hunt ~ D4@hunt ~ A#3@hunt A#3@hunt F4@hunt ~ A#4@hunt A4@hunt F4@hunt ~ D4@hunt ~ |
-          F4@hunt G4@hunt F4@hunt ~ D4@hunt ~ A#3@hunt A#3@hunt G4@hunt ~ D5@hunt C5@hunt A#4@hunt ~ A4@hunt ~ |
-          D4@hunt ~ F4@hunt ~ D4@hunt D4@hunt A#4@hunt ~ A4@hunt G4@hunt D4@hunt ~ G4@hunt ~ A4@hunt A#4@hunt |
-          G4@hunt ~ D4@hunt ~ D4@hunt D4@hunt D5@hunt ~ C5@hunt A#4@hunt G4@hunt ~ A#4@hunt ~ A4@hunt G4@hunt |
-          G4@hunt ~ C#4@hunt E4@hunt A4@hunt E4@hunt G4@hunt E4@hunt C#4@hunt E4@hunt A4@hunt C#5@hunt A4@hunt G4@hunt E4@hunt G4@hunt |
-          A4@hunt ~ C#5@hunt ~ E5@hunt ~ A5@hunt ~ E5@hunt ~ ~ ~ B3@hunt ~ B3@hunt ~
+          D4@hunt ~ ~ ~ ~ ~ - - A3@hunt A3@hunt F4@hunt ~ C5@hunt A#4@hunt A4@hunt ~ |
+          F4@hunt ~ ~ ~ D4@hunt ~ A#3@hunt A#3@hunt F4@hunt ~ A#4@hunt A4@hunt F4@hunt ~ D4@hunt ~ |
+          ~ ~ ~ ~ ~ ~ A#3@hunt A#3@hunt G4@hunt ~ D5@hunt C5@hunt A#4@hunt ~ A4@hunt ~ |
+          F4@hunt ~ D4@hunt ~ D4@hunt D4@hunt A#4@hunt ~ A4@hunt G4@hunt D4@hunt ~ G4@hunt ~ ~ ~ |
+          A4@hunt ~ A#4@hunt ~ D4@hunt D4@hunt D5@hunt ~ C5@hunt A#4@hunt G4@hunt ~ A#4@hunt ~ A4@hunt ~ |
+          G4@hunt ~ C#4@hunt ~ E4@hunt ~ A4@hunt ~ ~ ~ E4@hunt ~ A4@hunt ~ C#5@hunt ~ |
+          ~ ~ A4@hunt ~ C#5@hunt ~ E5@hunt ~ ~ ~ A4@hunt ~ B3@hunt ~ B3@hunt ~
       counter:
         length: 0.25
         groove: >-
@@ -206,6 +206,11 @@ voices:
           h - A3:7 h h - A3:7 - A3:7 - - - - - - - |
           D3:min@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
           D3:min@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
+      hush:
+        length: 0.25
+        groove: >-
+          - - - - A3@drop - A3@drop F3@drop - - A#3@drop - A3@drop F3@drop - - |
+          D3@drop - - - - - - - - - - - - - - -
   - id: 3
     name: lead
     instrument: fiddle
@@ -247,14 +252,14 @@ voices:
       run:
         length: 0.25
         groove: >-
-          A5 - A5 F5 ~ A5 D6 ~ ~ ~ - - ( C6 A5 ) ( G5 F5 ) |
-          F5 - F5 D5 ~ F5 A#5 ~ ~ ~ - - ( A5 G5 ) ( F5 D5 ) |
-          G5 - G5 E5 ~ G5 C6 ~ ~ ~ - - ( D6 C6 ) ( G5 E5 ) |
-          ( C#5 E5 ) ( G5 A5 ) ( A#5 A5 ) ( G5 E5 ) C#5 ~ E5 ~ A5 ~ ~ ~ |
-          D6 ~ ~ A5 ~ ~ F5 ~ ( E5 F5 ) ( G5 A5 ) F5 ~ D5 ~ |
-          A#5 ~ ~ G5 ~ ~ D5 ~ ( A4 A#4 ) ( C5 D5 ) G5 ~ ~ ~ |
-          A5 - A5 E5 ~ A5 C#6 ~ ~ ~ - - ( E6 C#6 ) ( A#5 G5 ) |
-          ( F5 E5 ) D5 ~ ~ ~ - - D6 ~ - - - - - -
+          A5 ~ ~ A5 ~ F5 A5 ~ D6 ~ ~ ~ ~ ~ C6 ~ |
+          A#5 ~ ~ A5 ~ F5 D5 ~ F5 ~ ~ ~ - - F5 ~ |
+          G5 ~ ~ G5 ~ E5 G5 ~ C6 ~ ~ ~ ~ ~ A#5 ~ |
+          A5 ~ ~ G5 ~ E5 C#5 ~ E5 ~ ~ ~ - - A5 ~ |
+          D6 ~ ~ D6 ~ C6 D6 ~ F6 ~ ~ ~ ~ ~ E6 ~ |
+          D6 ~ ~ C6 ~ A#5 G5 ~ A#5 ~ ~ ~ - - G5 ~ |
+          A5 ~ ~ C#6 ~ ~ E6 ~ ~ ~ ~ ~ C#6 ~ A5 ~ |
+          F5 ~ ~ E5 ~ ~ D5 ~ ~ ~ ~ ~ - - - -
       skip:
         length: 0.25
         groove: >-
@@ -280,14 +285,14 @@ voices:
       canon:
         length: 0.25
         groove: >-
-          A4 A4 F5 ~ A#5 A5 F5 ~ D5 ~ E5 F5 D5 ~ A4 ~ |
-          A4 A4 F5 ~ C6 A#5 A5 ~ F5 ~ G5 A5 F5 ~ D5 ~ |
-          A#4 A#4 F5 ~ A#5 A5 F5 ~ D5 ~ F5 G5 F5 ~ D5 ~ |
-          A#4 A#4 G5 ~ D6 C6 A#5 ~ A5 ~ G5 F5 D5 ~ F5 ~ |
-          D5 D5 A#5 ~ A5 G5 D5 ~ G5 ~ A5 A#5 G5 ~ D5 ~ |
-          D5 D5 D6 ~ C6 A#5 G5 ~ A#5 ~ A5 G5 D5 ~ G5 ~ |
-          C#5 E5 A5 E5 G5 E5 C#5 E5 A5 C#6 A5 G5 E5 G5 E5 C#5 |
-          C#5 ~ E5 ~ A5 ~ C#6 ~ A5 ~ ~ ~ B4 ~ B4 ~
+          A4 A4 F5 ~ A#5 A5 F5 ~ D5 ~ ~ ~ ~ ~ - - |
+          A4 A4 F5 ~ C6 A#5 A5 ~ F5 ~ ~ ~ D5 ~ ~ ~ |
+          A#4 A#4 F5 ~ A#5 A5 F5 ~ D5 ~ ~ ~ ~ ~ - - |
+          A#4 A#4 G5 ~ D6 C6 A#5 ~ A5 ~ F5 ~ D5 ~ ~ ~ |
+          D5 D5 A#5 ~ A5 G5 D5 ~ G5 ~ ~ ~ A5 ~ A#5 ~ |
+          D5 D5 D6 ~ C6 A#5 G5 ~ A#5 ~ ~ ~ A5 ~ G5 ~ |
+          C#5 ~ E5 ~ A5 ~ ~ ~ E5 ~ A5 ~ C#6 ~ ~ ~ |
+          A5 ~ C#6 ~ E6 ~ ~ ~ A5 ~ ~ ~ B4 ~ B4 ~
       end:
         length: 0.25
         groove: >-
@@ -303,7 +308,7 @@ timeline:
   - { section: skip, bars: 8, layers: { v1: "bounce", v2: "skip", v3: "skip" } }
   - { section: sing, bars: 8, layers: { v1: "sail", v2: "glow", v3: "sing" } }
   - { section: echo, bars: 4, layers: { v1: "sail", v2: "sixths", v3: "sing" } }
-  - { section: hush, bars: 2, layers: { v1: "hush", v2: "-", v3: "-" } }
+  - { section: hush, bars: 2, layers: { v1: "hush", v2: "hush", v3: "-" } }
   - { section: hunt, bars: 8, layers: { v1: "hunt", v2: "canon", v3: "canon" } }
   - { section: hero2, bars: 8, layers: { v1: "gallop", v2: "counter", v3: "herob" }, transpose: 2 }
   - { section: run2, bars: 8, layers: { v1: "race", v2: "drive2", v3: "run" }, transpose: 2 }
