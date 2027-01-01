@@ -100,11 +100,11 @@ setupVideo
                 sta fieldSpritesHigh,x
                 inx
                 bne -
-                lda #0                        ; The notice starts blank.
-                ldx #spriteBytes-1
+                lda #0                        ; The notice and the bursts start blank.
+                ldx #0
 -               sta popupImage,x
                 dex
-                bpl -
+                bne -
                 ldx #spriteCount-1
 _configureSpriteSlot
                 lda figureColour,x

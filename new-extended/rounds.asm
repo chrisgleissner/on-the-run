@@ -144,6 +144,7 @@ endTurn         stx turnWinner
                 eor #1                        ; Caught: the body bursts.
                 tax
                 jsr burstSerpent
+                jsr startCatchBurst
                 ldx turnWinner
 +               lda #0
                 sta tagArmed

@@ -79,6 +79,8 @@ prepareLevel
                 sta levelPause
                 lda #0
                 sta bannerSkipped
+                sta burstTime
+                sta starFlight
                 sta cutCount
                 sta popupTime
                 sta catchTime

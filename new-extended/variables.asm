@@ -166,6 +166,15 @@ fineY                   .fill spriteCount+1
 animationTick           .fill 1
 newStick                .fill 1   ; Joystick bits pressed since the last tick of a match.
 bannerSkipped           .fill 1
+burstTime               .fill 1   ; Ticks left of a burst.
+burstStep               .fill 1
+burstSprite             .fill 1
+burstBit                .fill 1   ; Its bit in the sprite registers, 0 without a burst.
+burstPair               .fill 1   ; First of its two images.
+burstColour             .fill 1
+burstX                  .fill 1
+burstY                  .fill 1
+starFlight              .fill 1   ; Ticks until the star has arrived.
 rectX                   .fill 1   ; The part of a stamp that is drawn or removed.
 rectY                   .fill 1
 rectWidth               .fill 1

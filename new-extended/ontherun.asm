@@ -55,6 +55,7 @@ storeOne
         .include "strategy.asm"
         .include "relocation.asm"
         .include "player.asm"
+        .include "bursts.asm"
         .include "paint.asm"
 starImages      .binary "../build/steps.bin",0,starSteps*spriteBytes
 gameEnd
