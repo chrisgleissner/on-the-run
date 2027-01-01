@@ -44,12 +44,11 @@ main            lda #frameRaster
 gameFrame
                 inc frame
                 jsr readMusicKey
-                jsr updateSound               ; First, so that the beat does not depend on the work of the tick.
                 lda state
                 cmp #matchState
                 bne +
-                jmp updateMatch
-+
+                jmp updateMatch               ; The raster interrupt plays the sound of a match.
++               jsr updateSound
                 jsr readMenuStick
                 tax
                 eor previousMenuStick
@@ -160,9 +159,10 @@ _leaveDemo      jsr endDemo
 _play           jsr updatePause
                 lda state
                 cmp #matchState
-                bne _completeTick
+                bne _idle
                 lda paused
-                bne _completeTick
+                beq _run
+_idle           jmp _completeTick
 _run            lda catchTime
                 beq +
                 jsr catchFrame
@@ -191,6 +191,10 @@ _checkLevelTransition
                 jsr relightSerpents
                 jmp _completeTick
 _moveSerpents   jsr eraseCut
+                lda frame                     ; The serpents take turns, for at a crossing this is long work.
+                and #1
+                tax
+                jsr shrinkTail
                 ldx chaser
                 txa
                 eor #1

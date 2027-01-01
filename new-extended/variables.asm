@@ -168,6 +168,17 @@ fineY                   .fill spriteCount+1
 animationTick           .fill 1
 newStick                .fill 1   ; Joystick bits pressed since the last tick of a match.
 bannerSkipped           .fill 1
+songLoading             .fill 1   ; A song is being unpacked, flag 0 or 1.
+soundPhase              .fill 1   ; Divides the frames of an NTSC machine, 0..5.
+burstTime               .fill 1   ; Ticks left of a burst.
+burstStep               .fill 1
+burstSprite             .fill 1
+burstBit                .fill 1   ; Its bit in the sprite registers, 0 without a burst.
+burstPair               .fill 1   ; First of its two images.
+burstColour             .fill 1
+burstX                  .fill 1
+burstY                  .fill 1
+starFlight              .fill 1   ; Ticks until the star has arrived.
 rectX                   .fill 1   ; The part of a stamp that is drawn or removed.
 rectY                   .fill 1
 rectWidth               .fill 1
@@ -184,6 +195,9 @@ savedOwner              .fill 1
 savedIndex              .fill 1
 cellColour              .fill 1
 cellRow                 .fill 1
+cellLine                .fill 1
+cellCorner              .fill 1
+bodyUpright             .fill 2   ; The newest part of each body is upright.
         ; rounds.asm
 round                   .fill 1   ; Round from 1 on in packed decimal.
 chosenRival             .fill 1
@@ -211,7 +225,6 @@ wallPair                .fill 1
 wallInk                 .fill 1
 floorPair               .fill 1
 floorInk                .fill 1
-floorRow                .fill 1
 themeBuffer             .fill 192 ; Cells of the current theme.
         ; sound.asm
 effectPointer           .fill 2   ; Next step of the effect.

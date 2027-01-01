@@ -67,14 +67,22 @@ python3 -B new-extended/art/music.py build base=0xb40 new-extended/music/*.sidso
 # The first pass tells where the parts of the store begin.
 assemble ontherun-new-extended new-extended/ontherun.asm 1
 64tass -q -b -a -C -o build/arenas.bin new-extended/art/arenas.asm
+python3 - build/ontherun-new-extended.sym <<'END'
+import re, sys
+text = open(sys.argv[1]).read()
+at = {name: int(re.search(rf"^{name}\s*= \$([0-9a-f]+)$", text, re.M)[1], 16) for name in ("imageStart", "frontStart", "frontEnd")}
+code = open("build/game.bin", "rb").read()
+open("build/front.bin", "wb").write(code[at["frontStart"] - at["imageStart"]:at["frontEnd"] - at["imageStart"]])
+END
 songs="catch party seek rooftops seven breath anthem home"
-for name in title arenas $(printf "song-%s " $songs); do
+for name in title arenas front $(printf "song-%s " $songs); do
     pack "build/$name.bin" "build/$name.zx02" &
 done
 wait
 # The order is that of the block numbers in constants.asm.
 python3 tools/store.py build/ontherun-new-extended.sym picture=build/title.zx02@0xa000 \
     arenas=build/arenas.zx02@0xa000 \
+    front=build/front.zx02@0xe000 \
     $(for name in $songs; do echo "$name=build/song-$name.zx02@0xb40"; done)
 build_packed ontherun-new-extended new-extended/ontherun.asm 1 51199
 python3 tools/make_d64.py build/ontherun-new-extended.prg build/ontherun-new-extended.d64 "on the run" "on the run"

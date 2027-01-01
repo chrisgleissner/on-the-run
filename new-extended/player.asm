@@ -67,17 +67,13 @@ playSong        dec rowTick
                 cmp #1
                 bne +
                 jsr readEvent
-+               ldx rowTick                   ; Voice 2 closes one tick before its note, so that a short
-                dex                           ; chord sounds all of its tones. The others close two ticks before.
-                beq _close
-                cpx #restartTicks-1
++               ldx rowTick                   ; Two ticks empty every envelope. With one the attack would
+                cpx #restartTicks             ; come late by up to 13 ms, and by another time for each note.
                 bne _tables
                 ldx #2
-                jsr closeDue
-                ldx #0
-                .byte $2c                     ; BIT skips the next instruction.
-_close          ldx #1
-                jsr closeDue
+-               jsr closeDue
+                dex
+                bpl -
                 jmp _tables
 _row            lda rowHalf
                 eor #1
@@ -301,8 +297,12 @@ _hit            ldy nextHit,x
                 bmi _ready
                 lda waveStep,x                ; The note follows the drum's attack.
                 sta waveAfter,x
-                lda drumWaves,y
-                sta waveStep,x
+                lda nextNote,x
+                beq +
+                lda drumShortWaves,y          ; Only the stroke: the note must come with the beat.
+                bne ++
++               lda drumWaves,y
++               sta waveStep,x
                 cpx #0
                 bne +
                 lda #drumCutoff
@@ -492,5 +492,5 @@ _quiet          lda #1
                 rts
 
 voiceRegister   .byte 0,7,14
-readVoice       .byte 1,2,0,$ff               ; Voice that reads, by ticks left before the row.
+readVoice       .byte $ff,1,2,0               ; Voice that reads, by ticks left before the row.
 vibratoShape    .byte 0,1,2,1,0,$ff,$fe,$ff

@@ -78,6 +78,8 @@ _skip           iny
                 ldx #0
 -               lda rivalTraits,y
                 sta bannerScreen+18*screenColumns+12,x
+                lda #lightGreyColour
+                sta colourRam+18*screenColumns+12,x
                 iny
                 inx
                 cpx #16

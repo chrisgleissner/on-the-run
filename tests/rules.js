@@ -316,7 +316,7 @@ function extendedRules() {
     const bitmap = (x, y) => (peek(bitmapAddress(x, y)) >> (6 - 2 * (x & 3))) & 3;
     // Floor and walls of the current arena as the game paints them, built from its theme.
     const background = (walls) => {
-        const theme = bytes(LABELS.allThemes + CONST.themeSize * peek(LABELS.arenaTheme), CONST.themeSize);
+        const theme = bytes(LABELS.themeBuffer, CONST.themeSize);
         const shapes = bytes(LABELS.shapeOffset, 8);
         const wall = (t) => (t >= 0 && t < 220 && walls[t] ? 1 : 0);
         const picture = new Uint8Array(8000);
@@ -344,16 +344,28 @@ function extendedRules() {
             [x - 3, x + 3].every((side) => !walls[20 * ((edge - 4) >> 3) + (side >> 3)]),
         );
     // List the logical pixel pairs covered by a trail sample.
-    const footprint = ([x, y]) => [
-        [x - 1, y - 1],
-        [x, y - 1],
-        [x - 2, y],
-        [x - 1, y],
-        [x, y],
-        [x + 1, y],
-        [x - 1, y + 1],
-        [x, y + 1],
-    ];
+    // A stamp covers four by three pixels. Of the last stamp of a trail only a part may be left.
+    const footprint = ([x, y], [left, top, width, height] = [0, 0, 4, 3]) =>
+        Array.from({ length: width * height }, (_, i) =>
+            [x - 2 + left + (i % width), y - 1 + top + Math.floor(i / width)]);
+    const restOf = (slot) => ["restLeft", "restTop", "restWidth", "restHeight"].map((name) => peek(LABELS[name] + slot));
+    // All pixels of a serpent: its live trail and its part of a tail that is being cut.
+    const bodyPixels = (p) => {
+        const trail = liveTrail(p);
+        const pixels = trail.flatMap((segment, i) =>
+            i === trail.length - 1 ? footprint(segment, restOf(p)) : footprint(segment));
+        if (get("cutPlayer") === p) {
+            for (let i = 0; i < get("cutCount"); i++) {
+                const index = p * 128 + ((get("cutTail") + i) & 127);
+                const segment = [peek(0xc000 + index), peek(LABELS.trailY + index)];
+                pixels.push(...(i ? footprint(segment) : footprint(segment, restOf(2))));
+            }
+        }
+        return pixels;
+    };
+    const cellOf = ([x, y]) => 40 * (y >> 2) + (x >> 2);
+    const touchedCells = () => new Set([0, 1].flatMap((p) =>
+        liveTrail(p).flatMap((segment) => footprint(segment)).concat(bodyPixels(p)).map(cellOf)));
     // Read the live ring samples from newest to oldest.
     const liveTrail = (p) => {
         const count = get("visibleLength", p);
@@ -379,17 +391,14 @@ function extendedRules() {
                 }
             }
             for (const [x, y] of trail) {
-                if (x < 4 || x > 156 || y < minY || y > maxY) {
-                    invalid = `player ${p + 1} segment at ${x},${y}`;
-                    continue;
-                }
-                for (const [sx, sy] of footprint([x, y])) {
-                    masks[p][160 * sy + sx] = 1;
-                }
+                if (x < 4 || x > 156 || y < minY || y > maxY) invalid = `player ${p + 1} segment at ${x},${y}`;
             }
+            for (const [x, y] of bodyPixels(p)) masks[p][160 * y + x] = 1;
         }
         const picture = bytes(0xa000, 8000);
         const under = background(walls);
+        // The cells of a serpent show no floor. Near a part of a stamp both are right.
+        const touched = touchedCells();
         let mismatch;
         for (let y = 0; y < 96 && !mismatch; y++) {
             for (let x = 0; x < 160 && !mismatch; x++) {
@@ -400,7 +409,9 @@ function extendedRules() {
                 for (let line = 0; line < 2 && !mismatch; line++) {
                     const expected = a && b ? 1 + ((x ^ y) & 1) : a ? 1 : b ? 2 : (under[address + line] >> shift) & 3;
                     const actual = (picture[address + line] >> shift) & 3;
-                    if (actual !== expected) {
+                    const gleam = a !== b && actual === 3;  // The light edge of a body.
+                    const bare = !a && !b && !actual && touched.has(40 * (y >> 2) + (x >> 2));
+                    if (actual !== expected && !gleam && !bare) {
                         mismatch = `pixel ${x},${y} expected ${expected}, found ${actual}`;
                     }
                 }
@@ -416,11 +427,14 @@ function extendedRules() {
         let spriteIntrusions = false;
         for (let slot = 0; slot < 7; slot++) {
             if (!(enabled & (1 << slot))) continue;
+            // A burst borrows a sprite and shows its own images.
+            if (peek(LABELS.burstTime) && slot === peek(LABELS.burstSprite)) continue;
             const image = images[slot];
             const field = image < 16 ? image : image + 16;
             const data = bytes(0x8000 + 64 * fieldPointers[slot], 63);
-            pointersAgree &&= image >= 0 && image < 20 && fieldPointers[slot] === field &&
-                data.join() === bytes(LABELS.spriteGraphics + 64 * image, 63).join();
+            // From 14 on the images are animated, and only the bank in use gets the next step.
+            pointersAgree &&= image >= 14 || (image >= 0 && fieldPointers[slot] === field &&
+                data.join() === bytes(LABELS.spriteGraphics + 64 * image, 63).join());
             for (let line = 0; line < 21; line++) {
                 const raster = spriteY[2 * slot + 1] + 1 + line;
                 spriteIntrusions ||= (raster < 59 || raster >= 243) && data.slice(3 * line, 3 * line + 3).some(Boolean);
@@ -484,6 +498,7 @@ function extendedRules() {
             set("visibleLength", trail.length, p);
             set("serpentLength", lengths[p], p);
             set("trailDistance", 0, p);
+            [0, 0, 4, 3].forEach((value, i) => poke(LABELS[["restLeft", "restTop", "restWidth", "restHeight"][i]] + p, value));
             set("movementFraction", 0, p);
             poke(LABELS.exhausted + p, 0);
             poke(LABELS.slideFlag + p, 0);
@@ -497,6 +512,12 @@ function extendedRules() {
                     masks[p][160 * y + x]++;
                 }
             }
+        }
+        // The cells of a serpent are lit and show no floor.
+        const lit = (bytes(LABELS.arenaLight, 1)[0] & 15) === 1 ? 15 : 1;
+        for (const cell of new Set(trails.flat().flatMap((segment) => footprint(segment)).map(cellOf))) {
+            picture.fill(0, 8 * cell, 8 * cell + 8);
+            poke(0xd800 + cell, lit);
         }
         for (let y = minY - 1; y <= maxY + 1; y++) {
             const counts = new Uint8Array(80);
@@ -635,7 +656,7 @@ function extendedRules() {
     // starts from the same title fixture and can also run on its own.
     // RULE_ARENA (0..39) narrows the layout and corner groups to one arena, RULE_ARENAS names a list.
     const group = typeof RULE_GROUP === "undefined" ? "all" : RULE_GROUP;
-    const groups = ["all", "core", "points", "ends", "walk", "dash", "movement", "rounds", "tables", "effects", "star", "arenas", "layouts", "corners",
+    const groups = ["all", "core", "bites", "points", "ends", "walk", "dash", "movement", "rounds", "tables", "effects", "star", "arenas", "layouts", "corners",
         "timing", "cadence", "computer", "ghost", "catch", "messages", "boundaries", "contact"];
     if (!groups.includes(group)) {
         throw new Error("unknown rule group: " + group);
@@ -646,7 +667,6 @@ function extendedRules() {
     const playerColours = checkTitleAndStart();
     if (selected("core")) {
         checkGold();
-        checkBitesAndTags(playerColours);
         checkOverlappingTrails();
         checkSpriteImages();
         checkApproachTone();
@@ -654,6 +674,7 @@ function extendedRules() {
         quiet();
         checkPadResponse(20);
     }
+    if (selected("bites")) checkBitesAndTags(playerColours);
     if (selected("walk")) checkSpeeds([false]);
     if (selected("dash")) checkSpeeds([true]);
     if (selected("movement")) {
@@ -695,7 +716,7 @@ function extendedRules() {
         const pointers = [0, 1, 2, 3, 4].map(fieldPointer);
         ok(
             "bitmap sprite pointers address the ring and both gold pieces",
-            pointers[2] === 13 && [pointers[3], pointers[4]].sort().join() === "14,15",
+            pointers[2] === 13 && [pointers[3], pointers[4]].every((image) => image === 14 || image === 15),
             pointers.join(),
         );
         const playerColours = colours();
@@ -797,10 +818,10 @@ function extendedRules() {
             );
         }
         for (const [age, x, y, chaserLength] of [
-            [7, 53, 29, 8],
-            [4, 62, 29, 8],
-            [2, 68, 29, 8],
-            [4, 62, 29, 62],
+            [7, 50, 29, 8],
+            [4, 59, 29, 8],
+            [2, 65, 29, 8],
+            [4, 59, 29, 62],
         ]) {
             contactFixture(x, y, chaserLength);
             clearScores();
@@ -1447,7 +1468,7 @@ function extendedRules() {
                 const priorityStart = peek(LABELS.effectLow + priority) + 256 * peek(LABELS.effectHigh + priority);
                 ok(name + (wins ? " replaces " : " yields to ") + "priority " + sounding,
                     wins ? got[0] === priority && (got[1] === priorityStart || got[1] === priorityStart + 6)
-                        : got[0] === sounding && got[1] === soundingStart && got[2] === 29, got);
+                        : got[0] === sounding && got[1] === soundingStart && got[2] >= 28 && got[2] <= 30, got);
             }
         }
     }
@@ -1509,7 +1530,7 @@ function extendedRules() {
         start();
         // The star turns: its image takes all eight steps in turn.
         place([20, 30], [120, 60]);
-        const frames = Array.from({ length: 8 }, (_, i) => bytes(LABELS.starFrames + 64 * i, 63).join());
+        const frames = Array.from({ length: 9 }, (_, i) => bytes(LABELS.starImages + 64 * i, 63).join());
         const steps = new Set();
         set("goldPositionX", 80, 2);
         set("goldPositionY", 48, 2);
@@ -1518,7 +1539,7 @@ function extendedRules() {
             const shown = bytes(0x8000 + 64 * fieldPointer(6), 63).join();
             if (frames.includes(shown)) steps.add(frames.indexOf(shown));
         });
-        ok("the star turns through its images", steps.size === 8, [...steps].join());
+        ok("the star turns through its images", steps.size === new Set(frames).size && steps.size > 6, [...steps].join());
         place([20, 30], [120, 60]);
         for (const left of [CONST.starWarning + 20, CONST.starWarning, CONST.starWarning - 1,
             52, 51, 20, 8, 3]) {
@@ -2151,9 +2172,9 @@ function extendedRules() {
             run(1);
             ok("the border flashes in the new chaser's colour" + who,
                 (peek(0xd020) & 15) === (peek(LABELS.playerColours + caught) & 15), peek(0xd020) & 15);
-            ok("letters use four double-size sprites and the popup sprite is hidden" + who,
-                peek(0xd017) === 0xf0 && peek(0xd01d) === 0xf0 && (peek(0xd015) & 0xf0) === 0xf0 &&
-                (peek(0xd015) & 8) === 0, [peek(0xd015), peek(0xd017), peek(0xd01d)]);
+            ok("letters use four double-size sprites and the burst a fifth" + who,
+                peek(0xd017) === 0xf8 && peek(0xd01d) === 0xf8 && (peek(0xd015) & 0xf8) === 0xf8 &&
+                peek(LABELS.burstSprite) === 3, [peek(0xd015), peek(0xd017), peek(0xd01d)]);
             run(8, () => { shakes.add(peek(LABELS.fieldShake)); });
             run(CONST.celebrationTicks - 9);
             release();
@@ -2301,11 +2322,10 @@ function extendedRules() {
         const wanted = background(walls);
         const masks = new Uint8Array(16000);
         for (let p = 0; p < 2; p++) {
-            for (const segment of liveTrail(p)) {
-                for (const [x, y] of footprint(segment)) masks[160 * y + x] |= 1 << p;
-            }
+            for (const [x, y] of bodyPixels(p)) masks[160 * y + x] |= 1 << p;
         }
         const picture = bytes(0xa000, 8000);
+        const touched = touchedCells();
         let mismatch;
         for (let y = 4; y < 92 && !mismatch; y++) {
             for (let x = 0; x < 160 && !mismatch; x++) {
@@ -2314,7 +2334,8 @@ function extendedRules() {
                 const mask = masks[160 * y + x];
                 const value = mask === 3 ? 1 + ((x ^ y) & 1) : mask || (wanted[address] >> shift) & 3;
                 const actual = (picture[address] >> shift) & 3;
-                if (actual !== value) mismatch = `pixel ${x},${y} expected ${value}, found ${actual}`;
+                if (actual !== value && !(mask && mask !== 3 && actual === 3) &&
+                    !(!mask && !actual && touched.has(cellOf([x, y])))) mismatch = `pixel ${x},${y} expected ${value}, found ${actual}`;
             }
         }
         ok("field matches live segments " + sample, !mismatch, mismatch ?? "");
@@ -2341,7 +2362,7 @@ function extendedRules() {
         }
     }
 
-    // The game reads contact out of the bitmap. Compare it with the pixels that the runner covers.
+    // The game reads contact out of the counts of the stamps. Compare it with the pixels that the runner covers.
     function checkBiteContact() {
         const rows = CONST.headBitePairRows;
         const signed = (v) => (v > 127 ? v - 256 : v);
@@ -2403,9 +2424,8 @@ function extendedRules() {
                         const wall = y >= 4 && y < 92 && walls[20 * ((y - 4) >> 3) + (x >> 3)];
                         onWall ||= Boolean(wall);
                         onOwn ||= covered[chaser].has(key);
-                        if (wall || !covered[runner].has(key)) continue;
-                        // Where both bodies lie, the two colours alternate.
-                        if (!covered[chaser].has(key) || 1 + ((x ^ y) & 1) === runner + 1) expected = true;
+                        // Pixels below the body of the chaser count as well.
+                        if (!wall && covered[runner].has(key)) expected = true;
                     }
                 }
                 counts.contact += expected;

@@ -24,6 +24,10 @@ hardwareRasterIrq
 ; In: registers already stacked. Out: VIC registers and next raster line.
 ; Clobbers: none on return.
 kernalRasterIrq
+                lda cpuMemoryPort             ; The unpacker hides the I/O registers.
+                pha
+                lda #gameRamMapping
+                sta cpuMemoryPort
                 lda #vicRasterInterrupt
                 sta vicInterruptStatus
                 lda state
@@ -52,10 +56,14 @@ _bitmap         lda #$14                      ; Both banks show the character RO
                 sta vicControlX
                 lda #vicBitmapControlY
                 sta vicControlY
+                lda state
+                beq _done
+                jsr soundOfMatch
                 jmp _done
 _banner         lda #bannerVicMemory
                 sta vicMemory
-                bne _done
+                jsr soundOfMatch
+                jmp _done
 _bottom         inc framesPassed
                 lda #fieldTop
                 sta vicRaster
@@ -73,6 +81,8 @@ _text           lda #vicBlackControlY         ; An invalid mode stays black duri
                 lda #vicTextControlY
                 sta vicControlY
 _done           pla
+                sta cpuMemoryPort
+                pla
                 tay
                 pla
                 tax
@@ -172,13 +182,30 @@ _fine           ldy movementFraction,x
                 sta fineY+5
                 bcc +
                 dec spriteY+5
++               lda starFlight                ; The star zooms in from the far side and slows down.
+                beq _landed
+                tay
+                lda flightWay,y
+                ldy spriteX+6
+                cpy #80
+                bcc +
+                eor #255
+                adc #0                        ; Carry is set.
++               clc
+                adc spriteX+6
+                sta spriteX+6
+_landed         lda burstTime
+                beq +
+                jsr placeBurst
 +               jsr movePopup
                 jsr animateSprites
+                jsr animateBurst
                 lda catchTime
                 beq +
                 jsr moveCatch
                 lda #catchSprites
-+               sta vicSpriteDoubleWidth
++               ora burstBit
+                sta vicSpriteDoubleWidth
                 sta vicSpriteDoubleHeight
                 eor #255
                 and #fieldSpriteMulticolourMask
@@ -212,8 +239,10 @@ _writeSpritePosition
                 sta vicSpriteXHigh
                 lda #catchSprites | baseSprites & %111
                 ldx catchTime
+                beq +
+                ora burstBit
                 bne _write
-                lda #baseSprites
++               lda #baseSprites
                 ldx danger
                 cpx #2
                 bcc +
@@ -231,11 +260,17 @@ _writeSpritePosition
                 beq _enable
 +               ora #starSprite
                 bne _enable
-_enable         ldx popupTime
+_enable         ora burstBit
+                ldx popupTime
                 beq _write
                 ora #popupSprite
 _write          sta vicSpriteEnable
                 rts
+
+flightTicks     = 24
+flightWay       .for left := 0, left <= flightTicks, left += 1
+                .byte left*left/4
+                .endfor
 
 ; In: A step 255, 0 or 1, Y fraction of a unit. Out: A half unit 0 or 1, carry set if it lies one unit
 ; back. X preserved.
@@ -416,6 +451,8 @@ _setHead        jsr setImage
                 jsr animateImage
 +               lda starTime
                 beq +
+                lda catchTime                 ; The letters use its sprite, and a burst its images.
+                bne +
                 inx
                 ldy #starImage
                 jsr animateImage
@@ -483,20 +520,21 @@ _own            clc
                 and #1
                 eor #1
                 ora savedIndex
-                pha
+                ldx state                     ; The field and the other screens have a bank each.
+                cpx #matchState
+                beq _field
                 clc
                 adc #spriteGraphics/spriteBytes
                 jsr imageAddress
-                sty screenPointer+1
-                lda scratchByte
-                sta screenPointer
-                sta colourPointer
-                pla
-                jsr fieldImage
+                jmp _write
+_field          jsr fieldImage
                 jsr imageAddress
                 tya
                 ora #>fieldSprites
-                sta colourPointer+1
+                tay
+_write          sty screenPointer+1
+                lda scratchByte
+                sta screenPointer
                 lda animationTick
                 and #1
                 beq +
@@ -506,13 +544,21 @@ _own            clc
 -               .for column := 0, column < 4, column += 1
                 lda (sourcePointer),y
                 sta (screenPointer),y
-                sta (colourPointer),y
                 iny
                 .endfor
                 dex
                 bne -
                 ldx savedOwner
-_resting        pla
+_resting        lda savedIndex
+                cmp #starImage
+                bne +
+                lda animationTick             ; The face of the star is bright, its edge is darker.
+                lsr
+                and #15
+                tay
+                lda starShade,y
+                sta vicSpriteColour,x
++               pla
                 and #1
                 ora savedIndex
                 jmp setImage
@@ -561,6 +607,7 @@ baseSprites     = %0011111
 ghostSprite     = %0100000
 starSprite      = %1000000
 frozenColour    .byte 0,3
+starShade       .byte 1,1,7,7,7,7,8,8,8,8,8,7,7,7,7,1
 figureColour .byte 5,4,10,7,7,3,7,1
 
 ; Clear four pages at a time while the transition hides the old field.

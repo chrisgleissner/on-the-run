@@ -179,12 +179,14 @@ coverageBlocks = [$e000]
 ; Blocks of the store in the order of build.sh. The first six songs belong to the rounds.
 pictureBlock = 0
 arenaBlock = 1
-firstSongBlock = 2
+frontBlock = 2
+firstSongBlock = 3
 levelSongs = 6
 titleSong = 6
 resultSong = 7
 blockCount = firstSongBlock+8
-frontBase = $8a00                  ; The code of the title and the result.
+frontBase = $e000                  ; The code of the title and the result, where a match counts its stamps.
+careerBase = $8a00                 ; The code that calls the KERNAL cannot lie below its ROM.
 coverageLimits = [$fb00]
 .cerror maximumLength > trailMask + 1, "trail must fit its ring"
 

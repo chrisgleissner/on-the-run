@@ -100,11 +100,11 @@ setupVideo
                 sta fieldSpritesHigh,x
                 inx
                 bne -
-                lda #0                        ; The notice starts blank.
-                ldx #spriteBytes-1
+                lda #0                        ; The notice and the bursts start blank.
+                ldx #0
 -               sta popupImage,x
                 dex
-                bpl -
+                bne -
                 ldx #spriteCount-1
 _configureSpriteSlot
                 lda figureColour,x
@@ -198,7 +198,7 @@ findSecondChip  lda #$20
 _candidate      lda #0
                 sta sidRegisters+14           ; Hold the third wave of the first chip at zero.
                 sta sidRegisters+15
-                lda #$08
+                lda #$28                      ; Without a wave the last value would stay readable.
                 sta sidRegisters+18
                 ldy #15
                 lda #$ff                      ; Let the candidate's third wave run.
@@ -213,6 +213,7 @@ _candidate      lda #0
                 ldy #$1b
                 lda (chipPointer),y
                 sta secondScratchByte
+                dex                           ; 255 readings, so that the count cannot wrap to zero.
 _listen         lda sidRegisters+$1b
                 bne _next                     ; The first chip answered: the same one.
                 lda (chipPointer),y

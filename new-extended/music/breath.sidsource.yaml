@@ -4,7 +4,7 @@ sidsource: 1.8
 title: "On the Run: Last Breath"
 author: "C. Gleissner"
 mode: PAL
-tempo: { frames: [5, 4], row: 0.25 }
+tempo: { frames: [5, 5], row: 0.25 }
 sids:
   - { id: sid1, address: "$D400", model: "8580", filter: { owner: v1, route: [1] } }
 kit: { k: kick, s: snare, h: hat, t: tom }
@@ -22,6 +22,7 @@ instruments:
   reed: { waveform: pulse, pulse_width: 0.48, adsr: [1, 7, 10, 6], vibrato: { depth: 0.25, rate: 6, delay: 10, fade: 8 } }
   drop: { waveform: pulse, pulse_width: 0.15, adsr: [0, 5, 0, 3], pulsetable: { steps: [{ set: 0.12 }, { add: 40, frames: 10 }] } }
   clav: { waveform: pulse, adsr: [0, 6, 0, 1], pulse_width: 0.2, wavetable: [{ note: chord }], pulsetable: { steps: [{ set: 0.2 }, { add: 60, frames: 12 }] } }
+  lead: { waveform: pulse, adsr: [0, 7, 9, 4], pulsetable: { loop: 1, steps: [{ set: 0.3 }, { add: 24, frames: 30 }, { add: -24, frames: 30 }] }, vibrato: { depth: 0.25, rate: 6, delay: 8, fade: 8 } }
 voices:
   - id: 1
     name: bass
@@ -95,14 +96,14 @@ voices:
       wide:
         length: 0.25
         groove: >-
-          B2:min@arp ~ ~ ~ ~ ~ B2:min@arp ~ ~ ~ ~ ~ B2:min@arp ~ ~ ~ |
-          G2:maj@arp ~ ~ ~ ~ ~ G2:maj@arp ~ ~ ~ ~ ~ G2:maj@arp ~ ~ ~ |
-          E3:min@arp ~ ~ ~ ~ ~ E3:min@arp ~ ~ ~ ~ ~ E3:min@arp ~ ~ ~ |
-          F#2:maj@arp ~ ~ ~ ~ ~ F#2:maj@arp ~ ~ ~ ~ ~ F#2:maj@arp ~ ~ ~ |
-          B2:min@arp ~ ~ ~ ~ ~ B2:min@arp ~ ~ ~ ~ ~ B2:min@arp ~ ~ ~ |
-          A2:maj@arp ~ ~ ~ ~ ~ A2:maj@arp ~ ~ ~ ~ ~ A2:maj@arp ~ ~ ~ |
-          G2:maj@arp ~ ~ ~ ~ ~ G2:maj@arp ~ ~ ~ ~ ~ G2:maj@arp ~ ~ ~ |
-          F#2:maj@arp ~ ~ ~ ~ ~ F#2:maj@arp ~ ~ ~ ~ ~ F#2:maj@arp ~ ~ ~
+          B2:min@arp ~ ~ ~ ~ ~ ~ ~ ~ ~ B2:min@arp ~ ~ ~ ~ ~ |
+          G2:maj@arp ~ ~ ~ ~ ~ ~ ~ ~ ~ G2:maj@arp ~ ~ ~ ~ ~ |
+          E3:min@arp ~ ~ ~ ~ ~ ~ ~ ~ ~ E3:min@arp ~ ~ ~ ~ ~ |
+          F#3:maj@arp ~ ~ ~ ~ ~ ~ ~ ~ ~ F#3:maj@arp ~ ~ ~ ~ ~ |
+          B2:min@arp ~ ~ ~ ~ ~ ~ ~ ~ ~ B2:min@arp ~ ~ ~ ~ ~ |
+          A2:maj@arp ~ ~ ~ ~ ~ ~ ~ ~ ~ A2:maj@arp ~ ~ ~ ~ ~ |
+          G2:maj@arp ~ ~ ~ ~ ~ ~ ~ ~ ~ G2:maj@arp ~ ~ ~ ~ ~ |
+          F#2:maj@arp ~ ~ ~ ~ ~ ~ ~ ~ ~ F#2:maj@arp ~ ~ ~ ~ ~
       choir:
         length: 0.25
         groove: >-
@@ -148,25 +149,25 @@ voices:
       fugue:
         length: 0.25
         groove: >-
-          F#5 ~ ~ F#5 ~ ~ D5 ~ G5 ~ F#5 ~ D5 - - - |
-          B4 ~ ~ G5 ~ ~ F#5 ~ E5 D5 C#5 ~ D5 - - - |
-          G5 ~ ~ G5 ~ ~ E5 ~ A5 ~ G5 ~ E5 - - - |
-          A#4 ~ ~ G5 ~ ~ F#5 ~ E5 D5 C#5 ~ A#4 ~ - - |
-          B5 ~ ~ B5 ~ ~ F#5 ~ D6 ~ B5 ~ F#5 - - - |
-          A5 ~ ~ A5 ~ ~ E5 ~ C#6 ~ A5 ~ E5 - - - |
-          ( B5 A5 ) ( G5 F#5 ) ( G5 F#5 ) ( E5 D5 ) ( E5 D5 ) ( C#5 B4 ) D5 ~ G5 ~ |
-          A#5 ~ ~ F#5 ~ ~ E5 ~ C#5 ~ A#4 ~ F#4 ~ - -
+          F#5@lead ~ ~ F#5@lead ~ ~ D5@lead ~ G5@lead ~ F#5@lead ~ D5@lead - - - |
+          B4@lead ~ ~ G5@lead ~ ~ F#5@lead ~ E5@lead D5@lead C#5@lead ~ D5@lead - - - |
+          G5@lead ~ ~ G5@lead ~ ~ E5@lead ~ A5@lead ~ G5@lead ~ E5@lead - - - |
+          A#4@lead ~ ~ G5@lead ~ ~ F#5@lead ~ E5@lead D5@lead C#5@lead ~ A#4@lead ~ - - |
+          B5@lead ~ ~ B5@lead ~ ~ F#5@lead ~ D6@lead ~ B5@lead ~ F#5@lead - - - |
+          A5@lead ~ ~ A5@lead ~ ~ E5@lead ~ C#6@lead ~ A5@lead ~ E5@lead - - - |
+          ( B5@lead A5@lead ) ( G5@lead F#5@lead ) ( G5@lead F#5@lead ) ( E5@lead D5@lead ) ( E5@lead D5@lead ) ( C#5@lead B4@lead ) D5@lead ~ G5@lead ~ |
+          A#5@lead ~ ~ F#5@lead ~ ~ E5@lead ~ C#5@lead ~ A#4@lead ~ F#4@lead ~ - -
       entry:
         length: 0.25
         groove: >-
           - - - - - - - - - - - - - - - - |
           - - - - - - - - - - - - - - - - |
-          G5 ~ ~ G5 ~ ~ E5 ~ A5 ~ G5 ~ E5 - - - |
-          A#4 ~ ~ G5 ~ ~ F#5 ~ E5 D5 C#5 ~ A#4 ~ - - |
-          B5 ~ ~ B5 ~ ~ F#5 ~ D6 ~ B5 ~ F#5 - - - |
-          A5 ~ ~ A5 ~ ~ E5 ~ C#6 ~ A5 ~ E5 - - - |
-          ( B5 A5 ) ( G5 F#5 ) ( G5 F#5 ) ( E5 D5 ) ( E5 D5 ) ( C#5 B4 ) D5 ~ G5 ~ |
-          A#5 ~ ~ F#5 ~ ~ E5 ~ C#5 ~ A#4 ~ F#4 ~ - -
+          G5@lead ~ ~ G5@lead ~ ~ E5@lead ~ A5@lead ~ G5@lead ~ E5@lead - - - |
+          A#4@lead ~ ~ G5@lead ~ ~ F#5@lead ~ E5@lead D5@lead C#5@lead ~ A#4@lead ~ - - |
+          B5@lead ~ ~ B5@lead ~ ~ F#5@lead ~ D6@lead ~ B5@lead ~ F#5@lead - - - |
+          A5@lead ~ ~ A5@lead ~ ~ E5@lead ~ C#6@lead ~ A5@lead ~ E5@lead - - - |
+          ( B5@lead A5@lead ) ( G5@lead F#5@lead ) ( G5@lead F#5@lead ) ( E5@lead D5@lead ) ( E5@lead D5@lead ) ( C#5@lead B4@lead ) D5@lead ~ G5@lead ~ |
+          A#5@lead ~ ~ F#5@lead ~ ~ E5@lead ~ C#5@lead ~ A#4@lead ~ F#4@lead ~ - -
       cry:
         length: 0.25
         groove: >-
@@ -192,14 +193,14 @@ voices:
       solo:
         length: 0.25
         groove: >-
-          B5 ~ ~ F#5 ( A5 F#5 ) D5 ~ - - ( B4 D5 ) ( F#5 A5 ) ( B5 C#6 ) |
-          D6 ~ ~ B5 ( A5 G5 ) D5 ~ - - ( B4 D5 ) ( G5 A5 ) ( B5 A5 ) |
-          G5 ~ ~ E5 ( F#5 E5 ) B4 ~ - - ( E5 F#5 ) ( G5 A5 ) ( B5 G5 ) |
-          A#5 ~ C#6 ~ E6 ~ ~ ~ ( D6 C#6 ) ( A#5 G5 ) F#5 ~ - - |
-          ( D5 F#5 ) B5 ~ ( F#5 B5 ) D6 ~ ( C#6 B5 ) F#5 ~ D5 ~ - - |
-          ( C#5 E5 ) A5 ~ ( E5 A5 ) C#6 ~ ( B5 A5 ) E5 ~ C#5 ~ - - |
-          ( B4 D5 ) G5 ~ ( D5 G5 ) B5 ~ ( A5 G5 ) D5 ~ B4 ~ - - |
-          ( A#4 C#5 ) ( E5 G5 ) ( F#5 E5 ) ( C#5 A#4 ) F#5 ~ ~ ~ A#5 ~ ~ ~
+          F#5 ~ ~ ~ ~ ~ ( G5 F#5 ) B5 ~ ~ ~ ~ ~ A5 ~ |
+          G5 ~ ~ ~ ~ ~ ( A5 G5 ) D6 ~ ~ ~ ~ ~ B5 ~ |
+          G5 ~ ~ ~ ~ ~ ( F#5 E5 ) B5 ~ ~ ~ G5 ~ E5 ~ |
+          C#5 ~ ~ E5 ~ ~ F#5 ~ A#5 ~ ~ ~ ~ ~ - - |
+          D6 ~ ~ C#6 ~ ~ B5 ~ F#5 ~ ~ ~ ( B5 C#6 ) ( D6 B5 ) |
+          C#6 ~ ~ B5 ~ ~ A5 ~ E5 ~ ~ ~ ( A5 B5 ) ( C#6 A5 ) |
+          B5 ~ ~ A5 ~ ~ G5 ~ D5 ~ ~ ~ ( G5 A5 ) ( B5 G5 ) |
+          A#5 ~ ~ ~ ~ ~ C#6 ~ E6 ~ ~ ~ ~ ~ - -
       canon:
         length: 0.25
         groove: >-
@@ -215,6 +216,17 @@ voices:
         length: 0.25
         groove: >-
           F#5 ~ ~ C#5 ~ ~ A#4 ~ E5 ~ C#5 ~ A#4 ~ F#4 ~
+      last:
+        length: 0.25
+        groove: >-
+          F#5@lead ~ ~ F#5@lead ~ ~ D5@lead ~ B5@lead ~ ~ ~ ~ ~ A5@lead ~ |
+          G5@lead ~ ~ G5@lead ~ ~ D5@lead ~ D6@lead ~ ~ ~ ~ ~ B5@lead ~ |
+          G5@lead ~ ~ G5@lead ~ ~ E5@lead ~ B5@lead ~ ~ ~ A5@lead ~ G5@lead ~ |
+          F#5@lead ~ ~ E5@lead ~ ~ C#5@lead ~ A#4@lead ~ ~ ~ - - F#5@lead ~ |
+          D6@lead ~ ~ ~ ~ ~ ~ ~ B5@lead ~ ~ ~ ~ ~ ~ ~ |
+          C#6@lead ~ ~ ~ ~ ~ ~ ~ A5@lead ~ ~ ~ ~ ~ ~ ~ |
+          B5@lead ~ ~ ~ ~ ~ ~ ~ G5@lead ~ ~ ~ ~ ~ ~ ~ |
+          A#5@lead ~ ~ ~ ~ ~ ~ ~ C#6@lead ~ ~ ~ E6@lead ~ - -
 timeline:
   - { section: in, bars: 4, layers: { v1: "break", v2: "organ", v3: "-" } }
   - { section: fugue, bars: 8, layers: { v1: "break", v2: "organ", v3: "fugue" } }
@@ -223,7 +235,7 @@ timeline:
   - { section: solo, bars: 8, layers: { v1: "break", v2: "wide", v3: "solo" } }
   - { section: lament, bars: 8, layers: { v1: "hold", v2: "choir", v3: "lament" } }
   - { section: canon, bars: 8, layers: { v1: "fifth", v2: "canon", v3: "canon" } }
-  - { section: fugue3, bars: 8, layers: { v1: "break", v2: "organ", v3: "fugue" }, transpose: 3 }
-  - { section: cry2, bars: 8, layers: { v1: "fifth", v2: "fifth", v3: "cry" }, transpose: 3 }
-  - { section: solo2, bars: 8, layers: { v1: "break", v2: "wide", v3: "solo" }, transpose: 3 }
+  - { section: fugue3, bars: 8, layers: { v1: "break", v2: "answer", v3: "fugue" }, transpose: 3 }
+  - { section: cry2, bars: 8, layers: { v1: "fifth", v2: "canon", v3: "cry" }, transpose: 3 }
+  - { section: last, bars: 8, layers: { v1: "break", v2: "organ", v3: "last" }, transpose: 3 }
   - { section: back, bars: 1, layers: { v1: "back", v2: "back", v3: "back" } }

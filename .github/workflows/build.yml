@@ -17,7 +17,7 @@ jobs:
       - name: Install the assembler and the packer
         run: |
           sudo apt-get update -q
-          sudo apt-get install -yq 64tass
+          sudo apt-get install -yq 64tass python3-yaml
           git clone -q https://github.com/dmsc/zx02.git "$RUNNER_TEMP/zx02"
           git -C "$RUNNER_TEMP/zx02" checkout -q "$ZX02_COMMIT"
           make -C "$RUNNER_TEMP/zx02"

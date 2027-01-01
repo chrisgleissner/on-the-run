@@ -55,6 +55,7 @@ storeOne
         .include "strategy.asm"
         .include "relocation.asm"
         .include "player.asm"
+        .include "bursts.asm"
         .include "paint.asm"
 starImages      .binary "../build/steps.bin",0,starSteps*spriteBytes
 gameEnd
@@ -70,8 +71,15 @@ storeTwo
         .include "themes.asm"
         .endvirtual
 
-        * = frontBase
+; Title and result: assembled for real in the first pass, from which build.sh takes the code.
+        .if PASS == 2
+        .virtual frontBase
         .include "front/all.asm"
+        .endvirtual
+        .endif
+
+        * = careerBase
+        .include "front/career.asm"
 storeThree
         .if PASS == 2
         .binary "../build/store-3.bin"
@@ -87,3 +95,8 @@ storeFour
         .binary "../build/store-4.bin"
         .endif
         .cerror * > $e000, "the store overlaps the stamp counts"
+        .if PASS == 1
+        * = frontBase
+        .include "front/all.asm"
+        .endif
+        .cerror frontEnd > pitchLow, "title and result overlap the pitches"

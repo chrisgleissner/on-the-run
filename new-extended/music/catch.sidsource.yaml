@@ -4,7 +4,7 @@ sidsource: 1.8
 title: "On the Run: Catch Me If You Can"
 author: "C. Gleissner"
 mode: PAL
-tempo: { frames: [7, 5], row: 0.25 }
+tempo: { frames: [6, 6], row: 0.25 }
 sids:
   - { id: sid1, address: "$D400", model: "8580", filter: { owner: v1, route: [1] } }
 kit: { k: kick, s: snare, h: hat, o: open, t: tom }
@@ -193,16 +193,16 @@ voices:
           E4@hunt D4@hunt C4@hunt ~ - - - - A3@hunt ~ A3@hunt F#3@hunt ~ C4@hunt A4@hunt ~ |
           F#4@hunt E4@hunt D4@hunt ~ - - - - C4@hunt ~ C4@hunt A3@hunt ~ E4@hunt C5@hunt ~ |
           A4@hunt G4@hunt E4@hunt ~ - - - - D4@hunt ~ D4@hunt A3@hunt ~ F#4@hunt A4@hunt ~ |
-          C4@hunt ~ - - - - A4@hunt ~ G4@hunt ~ E4@hunt D4@hunt C4@hunt ~ A3@hunt ~ |
-          - C4@hunt D4@hunt ~ E4@hunt ~ F#4@hunt ~ E4@hunt ~ D4@hunt C4@hunt A3@hunt ~ F#3@hunt ~ |
-          - A3@hunt C4@hunt ~ D4@hunt ~ E4@hunt ~ G4@hunt ~ A4@hunt G4@hunt E4@hunt ~ C4@hunt ~ |
-          - D4@hunt E4@hunt ~ G4@hunt ~ A4@hunt ~ F#4@hunt ~ D4@hunt C4@hunt D4@hunt ~ A3@hunt ~ |
-          D4@hunt ~ F#4@hunt ~ A4@hunt G4@hunt E4@hunt C4@hunt G4@hunt E4@hunt C4@hunt A3@hunt E4@hunt C4@hunt A3@hunt G3@hunt |
-          C4@hunt ~ A3@hunt ~ A4@hunt F#4@hunt D4@hunt C4@hunt F#4@hunt D4@hunt C4@hunt A3@hunt D4@hunt C4@hunt A3@hunt F#3@hunt |
-          A3@hunt ~ C4@hunt ~ A3@hunt C4@hunt D4@hunt E4@hunt C4@hunt D4@hunt E4@hunt G4@hunt D4@hunt E4@hunt G4@hunt A4@hunt |
-          C5@hunt ~ A4@hunt ~ A3@hunt C4@hunt D4@hunt F#4@hunt C4@hunt D4@hunt F#4@hunt A4@hunt D4@hunt F#4@hunt A4@hunt C5@hunt |
-          A4@hunt ~ E4@hunt ~ G4@hunt ~ A4@hunt ~ G4@hunt ~ E4@hunt ~ G4@hunt ~ A4@hunt ~ |
-          C5@hunt ~ A4@hunt ~ F#4@hunt ~ D4@hunt ~ F#4@hunt ~ A4@hunt ~ F#4@hunt ~ D4@hunt ~ |
+          - - - - G4@hunt ~ ~ E4@hunt ~ ~ A4@hunt ~ ~ ~ G4@hunt ~ |
+          E4@hunt ~ ~ ~ F#4@hunt ~ ~ D4@hunt ~ ~ A4@hunt ~ ~ ~ F#4@hunt ~ |
+          D4@hunt ~ ~ ~ G4@hunt ~ ~ E4@hunt ~ ~ C5@hunt ~ ~ ~ A4@hunt ~ |
+          G4@hunt ~ ~ ~ A4@hunt ~ ~ F#4@hunt ~ ~ D4@hunt ~ ~ ~ C4@hunt ~ |
+          A3@hunt ~ E4@hunt ~ G4@hunt ~ A4@hunt ~ ~ ~ G4@hunt ~ E4@hunt ~ C4@hunt ~ |
+          ~ ~ D4@hunt ~ F#4@hunt ~ A4@hunt ~ ~ ~ F#4@hunt ~ D4@hunt ~ C4@hunt ~ |
+          ~ ~ E4@hunt ~ G4@hunt ~ C5@hunt ~ ~ ~ A4@hunt ~ G4@hunt ~ E4@hunt ~ |
+          ~ ~ F#4@hunt ~ A4@hunt ~ D5@hunt ~ ~ ~ C5@hunt ~ A4@hunt ~ F#4@hunt ~ |
+          G4@hunt ~ G4@hunt E4@hunt ~ A4@hunt G4@hunt ~ ~ ~ E4@hunt ~ - - - - |
+          A4@hunt ~ A4@hunt F#4@hunt ~ B4@hunt A4@hunt ~ ~ ~ F#4@hunt ~ - - - - |
           G4@hunt ~ G4@hunt ~ E4@hunt ~ ~ ~ A4@hunt ~ ~ ~ G4@hunt ~ E4@hunt ~ |
           C5@hunt ~ C5@hunt ~ A4@hunt ~ ~ ~ D5@hunt ~ ~ ~ C5@hunt ~ A4@hunt ~
       keyh:
@@ -271,16 +271,16 @@ voices:
           A4 ~ A4 F#4 ~ C5 A5 ~ F#5 E5 D5 ~ - - - - |
           C5 ~ C5 A4 ~ E5 C6 ~ A5 G5 E5 ~ - - - - |
           D5 ~ D5 A4 ~ F#5 A5 ~ F#5 D5 C5 ~ - - - - |
-          A5 ~ G5 ~ E5 D5 C5 ~ A4 ~ - C5 D5 ~ E5 ~ |
-          F#5 ~ E5 ~ D5 C5 A4 ~ F#4 ~ - A4 C5 ~ D5 ~ |
-          E5 ~ G5 ~ A5 G5 E5 ~ C5 ~ - D5 E5 ~ G5 ~ |
-          A5 ~ F#5 ~ D5 C5 D5 ~ A4 ~ - C5 D5 ~ F#5 ~ |
-          A5 G5 E5 C5 G5 E5 C5 A4 E5 C5 A4 G4 C5 ~ A4 ~ |
-          A5 F#5 D5 C5 F#5 D5 C5 A4 D5 C5 A4 F#4 A4 ~ C5 ~ |
-          A4 C5 D5 E5 C5 D5 E5 G5 D5 E5 G5 A5 C6 ~ A5 ~ |
-          A4 C5 D5 F#5 C5 D5 F#5 A5 D5 F#5 A5 C6 D6 ~ A5 ~ |
-          E5 ~ G5 ~ A5 ~ G5 ~ E5 ~ G5 ~ A5 ~ C6 ~ |
-          A5 ~ F#5 ~ D5 ~ F#5 ~ A5 ~ F#5 ~ D5 ~ E5 ~ |
+          G5 ~ ~ E5 ~ ~ A5 ~ ~ ~ G5 ~ E5 ~ ~ ~ |
+          F#5 ~ ~ D5 ~ ~ A5 ~ ~ ~ F#5 ~ D5 ~ ~ ~ |
+          G5 ~ ~ E5 ~ ~ C6 ~ ~ ~ A5 ~ G5 ~ ~ ~ |
+          A5 ~ ~ F#5 ~ ~ D5 ~ ~ ~ C5 ~ A4 ~ ~ ~ |
+          E5 ~ G5 ~ A5 ~ ~ ~ G5 ~ E5 ~ C5 ~ ~ ~ |
+          D5 ~ F#5 ~ A5 ~ ~ ~ F#5 ~ D5 ~ C5 ~ ~ ~ |
+          E5 ~ G5 ~ C6 ~ ~ ~ A5 ~ G5 ~ E5 ~ ~ ~ |
+          F#5 ~ A5 ~ D6 ~ ~ ~ C6 ~ A5 ~ F#5 ~ ~ ~ |
+          G5 ~ G5 E5 ~ A5 G5 ~ ~ ~ E5 ~ - - - - |
+          A5 ~ A5 F#5 ~ B5 A5 ~ ~ ~ F#5 ~ - - - - |
           G5 ~ G5 ~ E5 ~ ~ ~ A5 ~ ~ ~ G5 ~ E5 ~ |
           A5 ~ A5 ~ F#5 ~ ~ ~ C6 ~ ~ ~ A5 ~ F#5 ~
       hookb:

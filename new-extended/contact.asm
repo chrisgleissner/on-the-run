@@ -221,7 +221,22 @@ _cut            ldx runnerIndex
                 lda #maxSprintEnergy
 +               sta sprintEnergy,x
                 inc biteCount
-                lda #biteEffect
+                ldy biteIndex
+                lda trailX,y
+                sta targetX
+                lda trailY,y
+                sta targetY
+                ldx runnerIndex
+                lda playerColours,x
+                ldx #6                        ; The sprite of the star, or that of the ghost.
+                ldy starTime
+                beq +
+                dex
+                ldy danger
+                cpy #2
+                bcs _sound                    ; Both are in use.
++               jsr startBurst
+_sound          lda #biteEffect
                 jmp startEffect
 
 headPairLeft    .char headLefts

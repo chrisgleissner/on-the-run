@@ -10,10 +10,10 @@ decoderOutput   = decoder+4
 decoderBits     = decoder+6
 decoderMatch    = decoder+7
 
-; Unpack a block of the store with interrupts off. The blocks are numbered in build/store.asm.
+; Unpack a block of the store. The raster interrupt goes on, so a picture stays steady meanwhile.
+; The blocks are numbered in build/store.asm.
 ; In: Y block. Out: block unpacked. Clobbers: A, X, Y.
-unpackBlock     sei
-                lda blockLow,y
+unpackBlock     lda blockLow,y
                 sta decoderInput
                 lda blockHigh,y
                 sta decoderInput+1
@@ -21,7 +21,11 @@ unpackBlock     sei
                 sta decoderOutput+1
                 ldx #0
                 stx decoderOffset
-                stx decoderOutput
+                cpy #firstSongBlock
+                bcc +
+                ldx #<songHeader              ; The songs do not begin at a page.
++               stx decoderOutput
+                .cerror (<fieldBitmap) != 0, "the other blocks begin at a page"
                 lda #$80
                 sta decoderBits
                 lda #$ff
@@ -136,6 +140,7 @@ darkenScreen    lda #frameRaster
 
 ; Leave for the title. In: none. Out: title shown. Clobbers: A, X, Y.
 showTitle       jsr quietScreen
+                jsr unpackFront
                 ldy #pictureBlock
                 jsr unpackBlock
                 ldx #titleSong
@@ -150,6 +155,7 @@ showTitle       jsr quietScreen
 showResult      lda demo
                 bne endDemo
                 jsr quietScreen
+                jsr unpackFront
                 ldx #resultSong
                 jsr selectSong
                 lda #resultState
@@ -170,6 +176,10 @@ showText        lda #0
                 sta ciaVicBank
                 cli
                 rts
+
+; Fetch the code of the title and the result. Clobbers: A, X, Y.
+unpackFront     ldy #frontBlock
+                jmp unpackBlock
 
 quietScreen     jsr darkenScreen
                 jmp initialiseSound
