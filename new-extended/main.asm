@@ -1,64 +1,8 @@
 ; Initialize the C64, then run the video and game ticks.
 ; The match loop orders clock, movement, contact, gold and computer work.
 
-; Initialize the machine, character set and game subsystems.
-; In: none. Out: enters the frame loop.
-; Clobbers: A, X, Y.
-start           sei
-                cld
-                lda #gameRamMapping
-                sta cpuMemoryPort
-                lda #ciaDisableInterrupts
-                sta ciaInterruptControl
-                sta ciaNmiControl
-                lda ciaInterruptControl
-                lda ciaNmiControl
-                ldx #0
-                stx ciaPortADirection
-                stx ciaPortBDirection
-                stx vicInterruptEnable
-                stx vicBorder
-                stx vicBackground
-                stx vicBackground+1           ; The mode changes pass through these colours.
-                stx vicBackground+2
-                stx vicBackground+3
-                stx vicSpriteEnable
-                stx vicSpriteDoubleHeight
-                stx vicSpriteDoubleWidth
-                stx vicSpritePriority
-                stx vicSharedColourOne
-                stx frame
-                stx mode
-                stx rival
-                stx choice
-                stx previousMenuStick
-                stx demo
-                stx paused
-                ldx #variableAreaSize-1
-                lda #0
--               sta variablesOne,x
-                sta variablesTwo,x
-                dex
-                bpl -
-                lda #$a7
-                sta randomSeed
-                lda #vicTextControlY
-                sta vicControlY
-                lda #vicTextControlX
-                sta vicControlX
-                lda ciaVicBankDirection
-                ora #vicBankBits
-                sta ciaVicBankDirection
-                lda ciaVicBank
-                ora #vicTextBank
-                sta ciaVicBank
-                jsr setupVideo
-                jsr setupNavigation
-                ldx lastDevice                ; The device the program came from.
-                bne +
-                ldx #8                        ; Emulators can start a program without one.
-+               stx loadDevice
-                jsr quietScreen               ; Read the career first: the drive needs the interrupts off.
+; Read the career and show the title for the first time. In: a machine set up by setup.asm. Clobbers: A, X, Y.
+enterTitle      jsr quietScreen               ; Read the career first: the drive needs the interrupts off.
                 jsr startCareer
                 jsr showTitle
 
@@ -99,6 +43,8 @@ main            lda #frameRaster
 ; Clobbers: A, X, Y.
 gameFrame
                 inc frame
+                jsr readMusicKey
+                jsr updateSound               ; First, so that the beat does not depend on the work of the tick.
                 lda state
                 cmp #matchState
                 bne +
@@ -112,13 +58,9 @@ gameFrame
                 ldx state
                 bne +
                 jsr titleInput
-                jmp _sound
+                jmp videoDone
 +               jsr resultInput
-_sound          lda state                     ; A new match runs its first full tick next.
-                cmp #matchState
-                beq _started
-                jsr updateSound
-_started        jmp videoDone
+                jmp videoDone
 
 ; Merge both joystick ports and convert to active-high input.
 ; In: CIA joystick inputs. Out: A stick mask. Clobbers: A.
@@ -271,7 +213,6 @@ _completeTick
 ; Clobbers: A, X, Y.
 endFrame
                 inc frameComplete
-                jsr updateSound
 
 ; Finish the video tick, including display-only NTSC frames.
 ; In: current game state. Out: updated status.

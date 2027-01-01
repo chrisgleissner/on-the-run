@@ -19,6 +19,14 @@ kernalWrite     = $ffd2
 startCareer     jsr resetCareer
                 jsr loadCareer
                 lda lastRival
+                asl                           ; Bit 7: the music is off.
+                lda #0
+                rol
+                eor #1
+                sta musicOn
+                lda lastRival
+                and #$7f
+                sta lastRival
                 sta rival
                 rts
 
@@ -92,6 +100,7 @@ _read           sty careerLength
                 jsr checksum
                 bne _keep
                 lda careerBuffer+4            ; The first and only number used as an index.
+                and #$7f
                 cmp #rivalCount
                 bcs _keep
                 ldx #careerSize-1
@@ -142,6 +151,12 @@ _save           lda #<savingTexts
                 dex
                 cpx #255
                 bne -
+                lda musicOn                   ; Bit 7 of the rival: the music is off.
+                lsr
+                ror
+                eor #$80
+                ora careerBuffer+4
+                sta careerBuffer+4
                 jsr checksum
                 lda checkedSum
                 sta careerBuffer+careerSize-1
@@ -355,3 +370,29 @@ failedTexts     .byte lastRow,6,lightRedColour
                 .text "THE DISK COULD NOT BE SAVED",0
                 .byte 255
 careerBuffer    .fill careerSize,0
+
+; The first hall of fame, for one player and then for two.
+famous          .macro
+                .text \1
+                .byte \2,\3,\4
+                .endmacro
+careerDefaults  .byte $4f,$54,$52,2           ; Mark and version of the file.
+                .byte 0                       ; The first match starts with the first rival.
+                .famous "ACE",$05,$00,$08
+                .famous "SID",$03,$50,$07
+                .famous "VIC",$02,$50,$06
+                .famous "CIA",$01,$70,$05
+                .famous "PLA",$01,$00,$04
+                .famous "ROM",$00,$60,$03
+                .famous "RAM",$00,$30,$02
+                .famous "BUS",$00,$10,$01
+                .famous "ACE",$05,$00,$10
+                .famous "SID",$04,$00,$10
+                .famous "VIC",$03,$00,$10
+                .famous "CIA",$02,$50,$10
+                .famous "PLA",$02,$00,$10
+                .famous "ROM",$01,$50,$10
+                .famous "RAM",$01,$00,$10
+                .famous "BUS",$00,$50,$10
+                .byte 0
+                .cerror * - careerDefaults != careerSize, "the defaults do not fill the career"

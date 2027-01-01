@@ -168,15 +168,24 @@ ciaDisableInterrupts = $7f
 
 statusScreen  = $0400
 characterRam   = $3800
-bannerScreen = $0c00
+bannerScreen = statusScreen          ; Rows 1 to 23, which the bitmap covers during a match.
 colourRam  = $d800
 sidRegisters = $d400
 statusVicMemory = (statusScreen >> 6) | (characterRam >> 10)
 bannerVicMemory = (bannerScreen >> 6) | (characterRam >> 10)
 ; The bitmap and trail rings have their own VIC-bank ranges. The coverage
 ; planes use the remaining RAM, leaving the loader and interrupt vectors intact.
-coverageBlocks = [$8a00,$e000]
-coverageLimits = [$a000,$ff00]
+coverageBlocks = [$e000]
+; Blocks of the store in the order of build.sh. The first six songs belong to the rounds.
+pictureBlock = 0
+arenaBlock = 1
+firstSongBlock = 2
+levelSongs = 6
+titleSong = 6
+resultSong = 7
+blockCount = firstSongBlock+8
+frontBase = $8a00                  ; The code of the title and the result.
+coverageLimits = [$fb00]
 .cerror maximumLength > trailMask + 1, "trail must fit its ring"
 
 ; Packed sprite art and screen coordinates.

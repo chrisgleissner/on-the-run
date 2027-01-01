@@ -1,0 +1,146 @@
+# On the Run: Home Before Dark. The calm song of the score tables, in C major.
+# Voice 1: bass and drums. Voice 2: chords, hats and the follower. Voice 3: the lead, which effects may borrow.
+sidsource: 1.8
+title: "On the Run: Home Before Dark"
+author: "C. Gleissner"
+mode: PAL
+tempo: { frames: [8, 7], row: 0.25 }
+sids:
+  - { id: sid1, address: "$D400", model: "8580", filter: { owner: v1, route: [1] } }
+kit: { k: kick, h: hat }
+instruments:
+  kick: { waveform: tri, adsr: [0, 8, 0, 0], wavetable: [{ wave: noise, note: A6 }, { wave: pulse, note: G3 }, { wave: tri, note: C3 }, { wave: tri, note: G2 }, { wave: tri, note: D2 }, { wave: tri, note: A1 }], filtertable: [{ cutoff: 1900, resonance: 4 }] }
+  hat: { waveform: noise, adsr: [0, 2, 0, 0], wavetable: [{ wave: noise, note: A#7 }, { wave: noise, note: G7 }] }
+  soft: { waveform: pulse, adsr: [0, 9, 8, 6], pulse_width: 0.48, filtertable: [{ cutoff: 400, resonance: 2 }, { add: -24, frames: 10 }] }
+  arp: { waveform: pulse, adsr: [0, 9, 5, 5], wavetable: [{ note: chord }], pulsetable: { loop: 1, steps: [{ set: 0.2 }, { add: 16, frames: 50 }, { add: -16, frames: 50 }] } }
+  flute: { waveform: tri, adsr: [1, 7, 11, 5], wavetable: [{ wave: noise, note: A#7 }, { wave: tri, note: "+0" }], vibrato: { depth: 0.25, rate: 6, delay: 9, fade: 8 } }
+  mallet: { waveform: tri, adsr: [0, 8, 0, 6], wavetable: [{ note: "+12", frames: 2 }, { note: "+0" }] }
+voices:
+  - id: 1
+    name: bass
+    instrument: soft
+    role: bass
+    patterns:
+      porch:
+        length: 0.25
+        groove: >-
+          F1 ~ ~ C2 ~ ~ F2 ~ ~ ~ - - C2 ~ F2 ~ |
+          E1 ~ ~ B1 ~ ~ E2 ~ ~ ~ - - B1 ~ E2 ~ |
+          D2 ~ ~ A2 ~ ~ D3 ~ ~ ~ - - A2 ~ D3 ~ |
+          C2 ~ ~ G2 ~ ~ C3 ~ ~ ~ - - G2 ~ C3 ~ |
+          F1 ~ ~ C2 ~ ~ F2 ~ ~ ~ - - C2 ~ F2 ~ |
+          E1 ~ ~ B1 ~ ~ E2 ~ ~ ~ - - B1 ~ E2 ~ |
+          A1 ~ ~ E2 ~ ~ A2 ~ ~ ~ - - E2 ~ A2 ~ |
+          G1 ~ ~ D2 ~ ~ G2 ~ ~ ~ - - D2 ~ G2 ~
+      lamp:
+        length: 0.25
+        groove: >-
+          D2 ~ ~ D3 ~ ~ A2 ~ D2 ~ ~ ~ k ~ h ~ |
+          G1 ~ ~ G2 ~ ~ D2 ~ G1 ~ ~ ~ k ~ h ~ |
+          C2 ~ ~ C3 ~ ~ G2 ~ C2 ~ ~ ~ k ~ h ~ |
+          A1 ~ ~ A2 ~ ~ E2 ~ A1 ~ ~ ~ k ~ h ~ |
+          D2 ~ ~ D3 ~ ~ A2 ~ D2 ~ ~ ~ k ~ h ~ |
+          G1 ~ ~ G2 ~ ~ D2 ~ G1 ~ ~ ~ k ~ h ~ |
+          F1 ~ ~ F2 ~ ~ C2 ~ F1 ~ ~ ~ k ~ h ~ |
+          C2 ~ ~ C3 ~ ~ G2 ~ C2 ~ ~ ~ k ~ h ~
+  - id: 2
+    name: keys
+    instrument: arp
+    role: arp
+    patterns:
+      rain:
+        length: 0.25
+        groove: >-
+          A3@mallet ~ C4@mallet ~ E4@mallet ~ G4@mallet ~ A4@mallet ~ G4@mallet ~ E4@mallet ~ C4@mallet ~ |
+          G3@mallet ~ B3@mallet ~ D4@mallet ~ G4@mallet ~ B4@mallet ~ G4@mallet ~ D4@mallet ~ B3@mallet ~ |
+          F3@mallet ~ A3@mallet ~ C4@mallet ~ F4@mallet ~ A4@mallet ~ F4@mallet ~ C4@mallet ~ A3@mallet ~ |
+          E3@mallet ~ G3@mallet ~ B3@mallet ~ E4@mallet ~ G4@mallet ~ E4@mallet ~ B3@mallet ~ G3@mallet ~ |
+          A3@mallet ~ C4@mallet ~ E4@mallet ~ G4@mallet ~ A4@mallet ~ G4@mallet ~ E4@mallet ~ C4@mallet ~ |
+          G3@mallet ~ B3@mallet ~ D4@mallet ~ G4@mallet ~ B4@mallet ~ G4@mallet ~ D4@mallet ~ B3@mallet ~ |
+          G3@mallet ~ C4@mallet ~ E4@mallet ~ G4@mallet ~ C5@mallet ~ G4@mallet ~ E4@mallet ~ C4@mallet ~ |
+          G3@mallet ~ C4@mallet ~ D4@mallet ~ G4@mallet ~ B3@mallet ~ D4@mallet ~ F4@mallet ~ G4@mallet ~
+      rain2:
+        length: 0.25
+        groove: >-
+          D4:m7 ~ ~ ~ ~ ~ ~ ~ D4:m7 ~ ~ ~ ~ ~ ~ ~ |
+          G3:7 ~ ~ ~ ~ ~ ~ ~ G3:7 ~ ~ ~ ~ ~ ~ ~ |
+          C4:maj7 ~ ~ ~ ~ ~ ~ ~ C4:maj7 ~ ~ ~ ~ ~ ~ ~ |
+          A3:7 ~ ~ ~ ~ ~ ~ ~ A3:7 ~ ~ ~ ~ ~ ~ ~ |
+          D4:m7 ~ ~ ~ ~ ~ ~ ~ D4:m7 ~ ~ ~ ~ ~ ~ ~ |
+          G3:7 ~ ~ ~ ~ ~ ~ ~ G3:7 ~ ~ ~ ~ ~ ~ ~ |
+          F3:maj7 ~ ~ ~ ~ ~ ~ ~ F3:maj7 ~ ~ ~ ~ ~ ~ ~ |
+          C4:6 ~ ~ ~ ~ ~ ~ ~ C4:6 ~ ~ ~ ~ ~ ~ ~
+      drops:
+        length: 0.25
+        groove: >-
+          F5@mallet ~ C5@mallet ~ A4@mallet ~ C5@mallet ~ E5@mallet ~ C5@mallet ~ A4@mallet ~ C5@mallet ~ |
+          F5@mallet ~ D5@mallet ~ B4@mallet ~ D5@mallet ~ G5@mallet ~ D5@mallet ~ B4@mallet ~ D5@mallet ~ |
+          E5@mallet ~ B4@mallet ~ G4@mallet ~ B4@mallet ~ D5@mallet ~ B4@mallet ~ G4@mallet ~ B4@mallet ~ |
+          G5@mallet ~ E5@mallet ~ C#5@mallet ~ E5@mallet ~ A5@mallet ~ E5@mallet ~ C#5@mallet ~ E5@mallet ~ |
+          F5@mallet ~ C5@mallet ~ A4@mallet ~ C5@mallet ~ E5@mallet ~ C5@mallet ~ A4@mallet ~ C5@mallet ~ |
+          F5@mallet ~ D5@mallet ~ B4@mallet ~ D5@mallet ~ G5@mallet ~ D5@mallet ~ B4@mallet ~ D5@mallet ~ |
+          E5@mallet ~ C5@mallet ~ A4@mallet ~ C5@mallet ~ F5@mallet ~ C5@mallet ~ A4@mallet ~ C5@mallet ~ |
+          E5@mallet ~ C5@mallet ~ G4@mallet ~ C5@mallet ~ D5@mallet ~ B4@mallet ~ G4@mallet ~ B4@mallet ~
+      canon:
+        length: 0.25
+        groove: >-
+          - - - - C5@mallet ~ ~ ~ E5@mallet ~ ~ ~ A5@mallet ~ ~ ~ |
+          - ~ ~ ~ G5@mallet ~ ~ ~ E5@mallet ~ ~ ~ B4@mallet ~ ~ ~ |
+          - ~ ~ ~ D5@mallet ~ ~ ~ F5@mallet ~ ~ ~ A5@mallet ~ ~ ~ |
+          G5@mallet ~ ~ ~ E5@mallet ~ ~ ~ ~ ~ ~ ~ C5@mallet ~ ~ ~ |
+          C5@mallet ~ ~ ~ - - - - G5@mallet ~ ~ ~ G5@mallet ~ ~ ~ |
+          E5@mallet ~ ~ ~ ~ ~ ~ ~ D5@mallet ~ ~ ~ E5@mallet ~ ~ ~ |
+          - ~ ~ ~ A5@mallet ~ ~ ~ G5@mallet ~ ~ ~ E5@mallet ~ ~ ~ |
+          - ~ ~ ~ D5@mallet ~ ~ ~ ~ ~ ~ ~ G4@mallet ~ ~ ~
+  - id: 3
+    name: lead
+    instrument: flute
+    role: lead
+    patterns:
+      lull:
+        length: 0.25
+        groove: >-
+          G5 ~ ~ ~ G5 ~ ~ ~ E5 ~ ~ ~ ~ ~ ~ ~ |
+          A5 ~ ~ ~ G5 ~ ~ ~ E5 ~ ~ ~ ~ ~ ~ ~ |
+          F5 ~ ~ E5 ~ ~ D5 ~ C5 ~ A4 ~ ~ ~ ~ ~ |
+          B4 ~ ~ ~ ~ ~ C5 ~ G4 ~ ~ ~ ~ ~ ~ ~ |
+          G5 ~ ~ ~ G5 ~ ~ ~ E5 ~ ~ ~ C6 ~ ~ ~ |
+          B5 ~ ~ ~ ~ ~ A5 ~ G5 ~ ~ ~ E5 ~ ~ ~ |
+          C6 ~ ~ B5 ~ ~ A5 ~ G5 ~ ~ ~ E5 ~ ~ ~ |
+          D5 ~ ~ ~ ~ ~ ~ ~ ~ ~ - - C5 ~ D5 ~
+      star:
+        length: 0.25
+        groove: >-
+          A5 ~ ~ ~ ~ ~ ~ ~ F5 ~ ~ ~ D5 ~ ~ ~ |
+          G5 ~ ~ ~ ~ ~ F5 ~ D5 ~ ~ ~ ~ ~ ~ ~ |
+          E5 ~ ~ ~ G5 ~ ~ ~ B5 ~ ~ ~ ~ ~ G5 ~ |
+          A5 ~ ~ ~ ~ ~ ~ ~ G5 ~ E5 ~ C#5 ~ ~ ~ |
+          F5 ~ ~ ~ E5 ~ D5 ~ A4 ~ ~ ~ ~ ~ ~ ~ |
+          B4 ~ ~ ~ D5 ~ ~ ~ F5 ~ ~ ~ G5 ~ ~ ~ |
+          A5 ~ ~ ~ G5 ~ ~ ~ F5 ~ ~ ~ C5 ~ ~ ~ |
+          /E5 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
+      dusk:
+        length: 0.25
+        groove: >-
+          G4 ~ ~ ~ G4 ~ ~ ~ E4 ~ ~ ~ ~ ~ ~ ~ |
+          - - - - - - - - - - - - - - - - |
+          A4 ~ ~ ~ G4 ~ ~ ~ E4 ~ ~ ~ ~ ~ ~ ~ |
+          - - - - - - - - C5 ~ ~ ~ D5 ~ ~ ~
+      canon:
+        length: 0.25
+        groove: >-
+          C5 ~ ~ ~ E5 ~ ~ ~ A5 ~ ~ ~ ~ ~ ~ ~ |
+          G5 ~ ~ ~ E5 ~ ~ ~ B4 ~ ~ ~ ~ ~ ~ ~ |
+          D5 ~ ~ ~ F5 ~ ~ ~ A5 ~ ~ ~ G5 ~ ~ ~ |
+          E5 ~ ~ ~ ~ ~ ~ ~ C5 ~ ~ ~ - - - - |
+          G5 ~ ~ ~ G5 ~ ~ ~ E5 ~ ~ ~ ~ ~ ~ ~ |
+          D5 ~ ~ ~ E5 ~ ~ ~ G5 ~ ~ ~ ~ ~ ~ ~ |
+          A5 ~ ~ ~ G5 ~ ~ ~ E5 ~ ~ ~ ~ ~ ~ ~ |
+          D5 ~ ~ ~ ~ ~ ~ ~ G4 ~ ~ ~ - - - -
+timeline:
+  - { section: dusk, bars: 8, layers: { v1: "porch", v2: "rain", v3: "dusk" } }
+  - { section: lull, bars: 8, layers: { v1: "porch", v2: "rain", v3: "lull" } }
+  - { section: star, bars: 8, layers: { v1: "lamp", v2: "drops", v3: "star" } }
+  - { section: canon, bars: 8, layers: { v1: "porch", v2: "canon", v3: "canon" } }
+  - { section: star2, bars: 8, layers: { v1: "lamp", v2: "rain2", v3: "star" }, transpose: 2 }
+  - { section: lull2, bars: 8, layers: { v1: "porch", v2: "rain", v3: "lull" } }

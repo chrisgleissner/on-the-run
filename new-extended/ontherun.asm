@@ -1,5 +1,7 @@
-; Assemble the extended game in load order, from $1000 to $7fff. All of it stays in memory; only the
-; title picture is packed once more, because its bitmap is the playfield of a match.
+; Assemble the extended game in load order, from $1000 to $dfff. What a match does not need all the time
+; is packed once more in the store: the title picture, the arenas with their themes, and the songs.
+; build.sh assembles this file twice: with PASS=1 to learn where the parts of the store begin, then with
+; the store.
 
         .cpu "6502"
         .enc "caps"
@@ -9,11 +11,18 @@
         .include "zeropage.asm"
         .include "variables.asm"
 
-        * = $1000
-        .include "front/front.asm"
-        .include "front/scene.asm"
-        .include "front/menu.asm"
-        .cerror * > $2000, "the first block overlaps the sprites"
+        * = variablesEnd                      ; Here the loader has done its work.
+imageStart
+        .include "../build/instruments.asm"
+        .align 256
+songHeader                                    ; The song of the round is unpacked here. build.sh names the address.
+        .cerror * != $0b00, "build.sh expects the song at $0b00"
+                .fill songBufferSize
+storeOne
+        .if PASS == 2
+        .binary "../build/store-1.bin"
+        .endif
+        .cerror * > $2000, "the first part of the store overlaps the sprites"
         * = $2000
         .include "graphics.asm"
         .include "main.asm"
@@ -23,7 +32,6 @@
         .include "scoring.asm"
         .include "ghost.asm"
         .include "gold.asm"
-packedPicture   .binary "../build/title.zx02"
         .include "tables.asm"
         .cerror * > characterRam, "game overlaps the character set"
         * = characterRam
@@ -31,6 +39,7 @@ packedPicture   .binary "../build/title.zx02"
         * = $4000
         .include "unpack.asm"
         .include "sound.asm"
+        .include "effects.asm"
         .include "video.asm"
         .include "screen.asm"
         .include "banner.asm"
@@ -45,12 +54,36 @@ packedPicture   .binary "../build/title.zx02"
         .include "catch.asm"
         .include "strategy.asm"
         .include "relocation.asm"
-        .include "front/result.asm"
-        .include "front/career.asm"
-        .include "music.asm"
+        .include "player.asm"
         .include "paint.asm"
-        .include "layouts.asm"
-        .include "themes.asm"
 starFrames      .binary "../build/star.bin"
 gameEnd
+storeTwo
+        .if PASS == 2
+        .binary "../build/store-2.bin"
+        .endif
         .cerror * > $8000, "the game overlaps the sprites of the field"
+
+; The arenas are unpacked to the bitmap while the field is black. selectArena copies what it needs.
+        .virtual fieldBitmap
+        .include "layouts.asm"
+        .include "themes.asm"
+        .endvirtual
+
+        * = frontBase
+        .include "front/all.asm"
+storeThree
+        .if PASS == 2
+        .binary "../build/store-3.bin"
+        .endif
+        .cerror * > fieldBitmap, "the title overlaps the bitmap"
+
+        * = fieldBitmap                       ; The loader unpacks this to where it runs once.
+        .include "setup.asm"
+
+        * = $c800                             ; Up to $dfff, half of it below the I/O registers.
+storeFour
+        .if PASS == 2
+        .binary "../build/store-4.bin"
+        .endif
+        .cerror * > $e000, "the store overlaps the stamp counts"

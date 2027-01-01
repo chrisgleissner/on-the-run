@@ -1,0 +1,207 @@
+# On the Run: Last Breath. Baroque drum and bass in B minor.
+# Voice 1: bass and drums. Voice 2: chords, hats and the follower. Voice 3: the lead, which effects may borrow.
+sidsource: 1.8
+title: "On the Run: Last Breath"
+author: "C. Gleissner"
+mode: PAL
+tempo: { frames: [5, 4], row: 0.25 }
+sids:
+  - { id: sid1, address: "$D400", model: "8580", filter: { owner: v1, route: [1] } }
+kit: { k: kick, s: snare, h: hat, t: tom }
+instruments:
+  kick: { waveform: tri, adsr: [0, 8, 0, 0], wavetable: [{ wave: noise, note: A6 }, { wave: pulse, note: G3 }, { wave: tri, note: C3 }, { wave: tri, note: G2 }, { wave: tri, note: D2 }, { wave: tri, note: A1 }], filtertable: [{ cutoff: 1900, resonance: 4 }] }
+  snare: { waveform: noise, adsr: [0, 8, 0, 1], wavetable: [{ wave: pulse, note: A3 }, { wave: noise, note: A6 }, { wave: pulse, note: E3 }, { wave: noise, note: E6, frames: 3 }, { wave: noise, note: B5 }], filtertable: [{ cutoff: 2000, resonance: 2 }] }
+  tom: { waveform: tri, adsr: [0, 8, 0, 1], wavetable: [{ wave: noise, note: A5 }, { wave: tri, note: A3 }, { wave: tri, note: F3 }, { wave: tri, note: D3 }, { wave: tri, note: A2 }], filtertable: [{ cutoff: 1900, resonance: 3 }] }
+  hat: { waveform: noise, adsr: [0, 2, 0, 0], wavetable: [{ wave: noise, note: A#7 }, { wave: noise, note: G7 }] }
+  pop: { waveform: pulse, pulse_width: 0.3, adsr: [0, 6, 2, 1], filtertable: [{ cutoff: 1900, resonance: 12 }, { add: -140, frames: 9 }] }
+  pad: { waveform: pulse, adsr: [7, 8, 9, 7], wavetable: [{ note: chord, frames: 2 }], pulsetable: { loop: 1, steps: [{ set: 0.3 }, { add: 12, frames: 60 }, { add: -12, frames: 60 }] } }
+  hunt: { waveform: saw, adsr: [0, 6, 7, 3], wavetable: [{ note: "+12" }, { note: "+0" }] }
+  drive: { waveform: saw, adsr: [0, 9, 11, 2], filtertable: [{ cutoff: 560, resonance: 11 }, { add: -40, frames: 10 }] }
+  arp: { waveform: pulse, adsr: [0, 9, 5, 5], wavetable: [{ note: chord }], pulsetable: { loop: 1, steps: [{ set: 0.2 }, { add: 16, frames: 50 }, { add: -16, frames: 50 }] } }
+  fiddle: { waveform: saw, adsr: [0, 8, 10, 4], wavetable: [{ wave: pulse, note: "+12" }, { wave: saw, note: "+0" }], vibrato: { depth: 0.25, rate: 6, delay: 8, fade: 8 } }
+voices:
+  - id: 1
+    name: bass
+    instrument: drive
+    role: bass
+    patterns:
+      break:
+        length: 0.25
+        groove: >-
+          k&B1 ~ B1 - s ~ B1 s B1 s k&B1 ~ s ~ B1 B2@pop |
+          k&G1 ~ G1 - s ~ G1 s G1 s k&G1 ~ s ~ G1 G2@pop |
+          k&E2 ~ E2 - s ~ E2 s E2 s k&E2 ~ s ~ E2 E3@pop |
+          k&F#1 ~ F#1 - s ~ F#1 s F#1 s k&F#1 ~ s ~ F#1 F#2@pop |
+          k&B1 ~ B1 - s ~ B1 s B1 s k&B1 ~ s ~ B1 B2@pop |
+          k&A1 ~ A1 - s ~ A1 s A1 s k&A1 ~ s ~ A1 A2@pop |
+          k&G1 ~ G1 - s ~ G1 s G1 s k&G1 ~ s ~ G1 G2@pop |
+          k&F#1 ~ s - s ~ k&F#1 ~ s s k&A#1 s s s t t
+      fifth:
+        length: 0.25
+        groove: >-
+          k&B1 ~ B1 - s ~ B1 s B1 s k&B1 ~ s ~ B1 B2@pop |
+          k&E2 ~ E2 - s ~ E2 s E2 s k&E2 ~ s ~ E2 E3@pop |
+          k&A1 ~ A1 - s ~ A1 s A1 s k&A1 ~ s ~ A1 A2@pop |
+          k&D2 ~ D2 - s ~ D2 s D2 s k&D2 ~ s ~ D2 D3@pop |
+          k&G1 ~ G1 - s ~ G1 s G1 s k&G1 ~ s ~ G1 G2@pop |
+          k&C#2 ~ C#2 - s ~ C#2 s C#2 s k&C#2 ~ s ~ C#2 C#3@pop |
+          k&F#1 ~ F#1 - s ~ F#1 s F#1 s k&F#1 ~ s ~ F#1 F#2@pop |
+          k&F#1 ~ F#1 - s ~ F#1 s F#1 s k&F#1 ~ s ~ F#1 F#2@pop
+      hold:
+        length: 0.25
+        groove: >-
+          k&B1 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          A#1 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          k&A1 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          G#1 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          k&G1 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          F#1 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          k&E1 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          F#1 ~ ~ ~ ~ ~ ~ ~ s ~ s ~ s s s s
+      back:
+        length: 0.25
+        groove: >-
+          k&F#1 ~ F#1 - s ~ F#1 s k&F#1 s A#1 s C#2 s s s
+  - id: 2
+    name: keys
+    instrument: arp
+    role: arp
+    patterns:
+      organ:
+        length: 0.25
+        groove: >-
+          B3:m ~ ~ ~ ~ ~ B3:m ~ ~ ~ ~ ~ B3:m ~ ~ ~ |
+          G3:maj7 ~ ~ ~ ~ ~ G3:maj7 ~ ~ ~ ~ ~ G3:maj7 ~ ~ ~ |
+          E4:m7 ~ ~ ~ ~ ~ E4:m7 ~ ~ ~ ~ ~ E4:m7 ~ ~ ~ |
+          F#3:7 ~ ~ ~ ~ ~ F#3:7 ~ ~ ~ ~ ~ F#3:7 ~ ~ ~ |
+          B3:m ~ ~ ~ ~ ~ B3:m ~ ~ ~ ~ ~ B3:m ~ ~ ~ |
+          A3:6 ~ ~ ~ ~ ~ A3:6 ~ ~ ~ ~ ~ A3:6 ~ ~ ~ |
+          G3:maj7 ~ ~ ~ ~ ~ G3:maj7 ~ ~ ~ ~ ~ G3:maj7 ~ ~ ~ |
+          A#3:dim7 ~ ~ ~ ~ ~ A#3:dim7 ~ ~ ~ ~ ~ A#3:dim7 ~ ~ ~
+      fifth:
+        length: 0.25
+        groove: >-
+          h B3:m7 h B3:m7 B3:m7 h B3:m7 h h B3:m7 h B3:m7 B3:m7 h B3:m7 h |
+          h E4:7 h E4:7 E4:7 h E4:7 h h E4:7 h E4:7 E4:7 h E4:7 h |
+          h A3:7 h A3:7 A3:7 h A3:7 h h A3:7 h A3:7 A3:7 h A3:7 h |
+          h D4:maj7 h D4:maj7 D4:maj7 h D4:maj7 h h D4:maj7 h D4:maj7 D4:maj7 h D4:maj7 h |
+          h G3:maj7 h G3:maj7 G3:maj7 h G3:maj7 h h G3:maj7 h G3:maj7 G3:maj7 h G3:maj7 h |
+          h C#4:m7b5 h C#4:m7b5 C#4:m7b5 h C#4:m7b5 h h C#4:m7b5 h C#4:m7b5 C#4:m7b5 h C#4:m7b5 h |
+          h F#3:7 h F#3:7 F#3:7 h F#3:7 h h F#3:7 h F#3:7 F#3:7 h F#3:7 h |
+          h A#3:dim7 h A#3:dim7 A#3:dim7 h A#3:dim7 h h A#3:dim7 h A#3:dim7 A#3:dim7 h A#3:dim7 h
+      choir:
+        length: 0.25
+        groove: >-
+          B3:m@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          F#3:7@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          D4:6@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          E4:7@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          G3:maj7@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          B3:m@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          E4:m6@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          F#3:7@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
+      canon:
+        length: 0.25
+        groove: >-
+          - - - - - - - - B3@hunt ~ D4@hunt F#4@hunt B4@hunt ~ A4@hunt F#4@hunt |
+          E4@hunt D4@hunt C#4@hunt ~ B3@hunt - E4@hunt ~ G4@hunt B4@hunt E4@hunt ~ D4@hunt B3@hunt C#4@hunt D4@hunt |
+          G4@hunt ~ E4@hunt - A3@hunt ~ C#4@hunt E4@hunt A4@hunt ~ G4@hunt E4@hunt F#4@hunt E4@hunt D4@hunt C#4@hunt |
+          D4@hunt ~ A3@hunt - D4@hunt ~ F#4@hunt A4@hunt D4@hunt ~ C#4@hunt A3@hunt A4@hunt A4@hunt F#4@hunt -
+      answer:
+        length: 0.25
+        groove: >-
+          B3@hunt ~ ~ F#4@hunt ~ ~ D4@hunt ~ C#4@hunt D4@hunt E4@hunt D4@hunt C#4@hunt ~ B3@hunt ~ |
+          G4@hunt ~ ~ D4@hunt ~ ~ B3@hunt ~ A4@hunt G4@hunt F#4@hunt E4@hunt D4@hunt ~ B3@hunt ~ |
+          E4:m7 ~ ~ ~ ~ ~ E4:m7 ~ ~ ~ ~ ~ E4:m7 ~ ~ ~ |
+          F#3:7 ~ ~ ~ ~ ~ F#3:7 ~ ~ ~ ~ ~ F#3:7 ~ ~ ~ |
+          B3:m ~ ~ ~ ~ ~ B3:m ~ ~ ~ ~ ~ B3:m ~ ~ ~ |
+          A3:6 ~ ~ ~ ~ ~ A3:6 ~ ~ ~ ~ ~ A3:6 ~ ~ ~ |
+          G3:maj7 ~ ~ ~ ~ ~ G3:maj7 ~ ~ ~ ~ ~ G3:maj7 ~ ~ ~ |
+          A#3:dim7 ~ ~ ~ ~ ~ A#3:dim7 ~ ~ ~ ~ ~ A#3:dim7 ~ ~ ~
+      back:
+        length: 0.25
+        groove: >-
+          F#3:7 ~ ~ ~ ~ ~ F#3:7 ~ ~ ~ ~ ~ F#3:7 ~ ~ ~
+  - id: 3
+    name: lead
+    instrument: fiddle
+    role: lead
+    patterns:
+      fugue:
+        length: 0.25
+        groove: >-
+          B4 ~ ~ F#5 ~ ~ D5 ~ ( C#5 D5 ) ( E5 D5 ) C#5 ~ B4 ~ |
+          G5 ~ ~ D5 ~ ~ B4 ~ ( A5 G5 ) ( F#5 E5 ) D5 ~ B4 ~ |
+          E5 ~ ~ B5 ~ ~ G5 ~ ( F#5 G5 ) ( A5 G5 ) F#5 ~ E5 ~ |
+          A#5 ~ ~ F#5 ~ ~ C#5 ~ ( E5 C#5 ) ( A#4 C#5 ) F#5 ~ ~ ~ |
+          ( D5 F#5 ) ( B5 F#5 ) ( D5 F#5 ) ( B5 F#5 ) ( A5 A5 ) F#5 - ( B5 A5 ) F#5 - |
+          ( C#5 E5 ) ( A5 E5 ) ( C#5 E5 ) ( A5 E5 ) ( G5 G5 ) E5 - ( A5 G5 ) E5 - |
+          ( B4 D5 ) ( G5 D5 ) ( B4 D5 ) ( G5 D5 ) ( F#5 F#5 ) D5 - ( G5 F#5 ) D5 - |
+          ( A#4 C#5 ) ( E5 C#5 ) ( G5 E5 ) ( C#5 E5 ) A#5 ~ ~ ~ F#5 ~ ~ ~
+      cry:
+        length: 0.25
+        groove: >-
+          F#5 ~ ~ ~ ~ ~ B5 ~ A5 ~ ~ ~ F#5 ~ ~ ~ |
+          G#5 ~ ~ ~ ~ ~ E5 ~ D5 ~ ~ ~ B4 ~ ~ ~ |
+          E5 ~ ~ ~ ~ ~ A5 ~ G5 ~ ~ ~ E5 ~ ~ ~ |
+          F#5 ~ ~ ~ ~ ~ D5 ~ C#5 ~ ~ ~ A4 ~ ~ ~ |
+          D5 ~ ~ ~ ~ ~ G5 ~ F#5 ~ ~ ~ D5 ~ ~ ~ |
+          E5 ~ ~ ~ ~ ~ G5 ~ E5 ~ ~ ~ G5 ~ ~ ~ |
+          C#5 ~ ~ E5 ~ ~ A#5 ~ G5 ~ ~ E5 ~ ~ C#5 ~ |
+          F#5 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
+      lament:
+        length: 0.25
+        groove: >-
+          - - - - - - - - A4 ~ ~ ~ A4 ~ ~ ~ |
+          F#4 ~ ~ ~ ~ ~ ~ ~ A#4 ~ ~ ~ C#5 ~ ~ ~ |
+          F#4 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - - |
+          D5 ~ ~ ~ D5 ~ ~ ~ B4 ~ ~ ~ ~ ~ ~ ~ |
+          E5 ~ ~ ~ D5 ~ ~ ~ B4 ~ ~ ~ ~ ~ ~ ~ |
+          D5 ~ ~ ~ C#5 ~ ~ ~ B4 ~ ~ ~ ~ ~ ~ ~ |
+          B4 ~ ~ ~ ~ ~ ~ ~ G4 ~ ~ ~ ~ ~ ~ ~ |
+          A#4 ~ ~ ~ C#5 ~ ~ ~ E5 ~ ~ ~ F#5 ~ ~ ~
+      solo:
+        length: 0.25
+        groove: >-
+          B5 ~ ( F#5 B5 ) A5 ~ ( F#5 D5 ) ( B4 D5 ) ( F#5 A5 ) ( G5 F#5 ) ( E5 D5 ) |
+          G5 ~ ( D5 G5 ) F#5 ~ ( D5 B4 ) ( G4 B4 ) ( D5 F#5 ) ( E5 D5 ) ( C#5 B4 ) |
+          ( E5 G5 ) ( B5 G5 ) ( E5 B4 ) ( G4 B4 ) ( E5 F#5 ) ( G5 A5 ) B5 ~ ~ ~ |
+          ( A#5 F#5 ) ( C#5 F#5 ) ( A#5 C#6 ) ( A#5 F#5 ) ( E5 C#5 ) ( A#4 C#5 ) F#5 ~ ~ ~ |
+          ( D5 D5 ) B4 - ( F#5 F#5 ) D5 - ( B5 B5 ) F#5 - D6 ~ B5 ~ |
+          ( C#5 C#5 ) A4 - ( E5 E5 ) C#5 - ( A5 A5 ) E5 - C#6 ~ A5 ~ |
+          ( B5 A5 ) ( G5 F#5 ) ( G5 D5 ) ( B4 D5 ) ( G5 F#5 ) ( E5 D5 ) ( E5 B4 ) ( G4 B4 ) |
+          ( C#5 E5 ) ( G5 A#5 ) ( G5 E5 ) ( C#5 A#4 ) F#5 ~ ~ ~ A#5 ~ ~ ~
+      canon:
+        length: 0.25
+        groove: >-
+          B4 ~ D5 F#5 B5 ~ A5 F#5 G5 F#5 E5 D5 C#5 ~ B4 - |
+          E5 ~ G5 B5 E5 ~ D5 B4 C#5 D5 E5 F#5 G5 ~ E5 - |
+          A4 ~ C#5 E5 A5 ~ G5 E5 F#5 E5 D5 C#5 D5 ~ A4 - |
+          D5 ~ F#5 A5 D5 ~ C#5 A4 A5 A5 F#5 - B5 A5 F#5 -
+      entry:
+        length: 0.25
+        groove: >-
+          - - - - - - - - - - - - - - - - |
+          - - - - - - - - - - - - - - - - |
+          E5 ~ ~ B5 ~ ~ G5 ~ ( F#5 G5 ) ( A5 G5 ) F#5 ~ E5 ~ |
+          A#5 ~ ~ F#5 ~ ~ C#5 ~ ( E5 C#5 ) ( A#4 C#5 ) F#5 ~ ~ ~ |
+          ( D5 F#5 ) ( B5 F#5 ) ( D5 F#5 ) ( B5 F#5 ) ( A5 A5 ) F#5 - ( B5 A5 ) F#5 - |
+          ( C#5 E5 ) ( A5 E5 ) ( C#5 E5 ) ( A5 E5 ) ( G5 G5 ) E5 - ( A5 G5 ) E5 - |
+          ( B4 D5 ) ( G5 D5 ) ( B4 D5 ) ( G5 D5 ) ( F#5 F#5 ) D5 - ( G5 F#5 ) D5 - |
+          ( A#4 C#5 ) ( E5 C#5 ) ( G5 E5 ) ( C#5 E5 ) A#5 ~ ~ ~ F#5 ~ ~ ~
+      back:
+        length: 0.25
+        groove: >-
+          F#5 ~ ~ C#5 ~ ~ A#4 ~ E5 ~ C#5 ~ A#4 ~ F#4 ~
+timeline:
+  - { section: in, bars: 4, layers: { v1: "break", v2: "organ", v3: "-" } }
+  - { section: fugue, bars: 8, layers: { v1: "break", v2: "organ", v3: "fugue" } }
+  - { section: cry, bars: 8, layers: { v1: "fifth", v2: "fifth", v3: "cry" } }
+  - { section: fugue2, bars: 8, layers: { v1: "break", v2: "answer", v3: "entry" } }
+  - { section: solo, bars: 8, layers: { v1: "break", v2: "organ", v3: "solo" } }
+  - { section: lament, bars: 8, layers: { v1: "hold", v2: "choir", v3: "lament" } }
+  - { section: canon, bars: 8, layers: { v1: "fifth", v2: "canon*2", v3: "canon*2" } }
+  - { section: fugue3, bars: 8, layers: { v1: "break", v2: "organ", v3: "fugue" }, transpose: 3 }
+  - { section: cry2, bars: 8, layers: { v1: "fifth", v2: "fifth", v3: "cry" }, transpose: 3 }
+  - { section: solo2, bars: 8, layers: { v1: "break", v2: "organ", v3: "solo" }, transpose: 3 }
+  - { section: back, bars: 1, layers: { v1: "back", v2: "back", v3: "back" } }

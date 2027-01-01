@@ -1,0 +1,169 @@
+# On the Run: Rooftops. A night drive in E minor with a long lead.
+# Voice 1: bass and drums. Voice 2: chords, hats and the follower. Voice 3: the lead, which effects may borrow.
+sidsource: 1.8
+title: "On the Run: Rooftops"
+author: "C. Gleissner"
+mode: PAL
+tempo: { frames: [6, 5], row: 0.25 }
+sids:
+  - { id: sid1, address: "$D400", model: "8580", filter: { owner: v1, route: [1] } }
+kit: { k: kick, s: snare, h: hat, t: tom }
+instruments:
+  kick: { waveform: tri, adsr: [0, 8, 0, 0], wavetable: [{ wave: noise, note: A6 }, { wave: pulse, note: G3 }, { wave: tri, note: C3 }, { wave: tri, note: G2 }, { wave: tri, note: D2 }, { wave: tri, note: A1 }], filtertable: [{ cutoff: 1900, resonance: 4 }] }
+  snare: { waveform: noise, adsr: [0, 8, 0, 1], wavetable: [{ wave: pulse, note: A3 }, { wave: noise, note: A6 }, { wave: pulse, note: E3 }, { wave: noise, note: E6, frames: 3 }, { wave: noise, note: B5 }], filtertable: [{ cutoff: 2000, resonance: 2 }] }
+  tom: { waveform: tri, adsr: [0, 8, 0, 1], wavetable: [{ wave: noise, note: A5 }, { wave: tri, note: A3 }, { wave: tri, note: F3 }, { wave: tri, note: D3 }, { wave: tri, note: A2 }], filtertable: [{ cutoff: 1900, resonance: 3 }] }
+  hat: { waveform: noise, adsr: [0, 2, 0, 0], wavetable: [{ wave: noise, note: A#7 }, { wave: noise, note: G7 }] }
+  lead: { waveform: pulse, adsr: [0, 7, 9, 4], pulsetable: { loop: 1, steps: [{ set: 0.3 }, { add: 24, frames: 30 }, { add: -24, frames: 30 }] }, vibrato: { depth: 0.25, rate: 6, delay: 8, fade: 8 } }
+  hunt: { waveform: saw, adsr: [0, 6, 7, 3], wavetable: [{ note: "+12" }, { note: "+0" }] }
+  drop: { waveform: pulse, pulse_width: 0.15, adsr: [0, 5, 0, 3], pulsetable: { steps: [{ set: 0.12 }, { add: 40, frames: 10 }] } }
+  drive: { waveform: saw, adsr: [0, 9, 11, 2], filtertable: [{ cutoff: 560, resonance: 11 }, { add: -40, frames: 10 }] }
+  arp: { waveform: pulse, adsr: [0, 9, 5, 5], wavetable: [{ note: chord }], pulsetable: { loop: 1, steps: [{ set: 0.2 }, { add: 16, frames: 50 }, { add: -16, frames: 50 }] } }
+voices:
+  - id: 1
+    name: bass
+    instrument: drive
+    role: bass
+    patterns:
+      pulse:
+        length: 0.25
+        groove: >-
+          k&E2 ~ E2 E2 s&E2 ~ E2 E3@drive k&E2 ~ E2 E2 s&E2 ~ B2 E3 |
+          k&C2 ~ C2 C2 s&C2 ~ C2 C3@drive k&C2 ~ C2 C2 s&C2 ~ G2 C3 |
+          k&G1 ~ G1 G1 s&G1 ~ G1 G2@drive k&G1 ~ G1 G1 s&G1 ~ D2 G2 |
+          k&D2 ~ D2 D2 s&D2 ~ D2 D3@drive k&D2 ~ D2 D2 s&D2 ~ A2 D3 |
+          k&E2 ~ E2 E2 s&E2 ~ E2 E3@drive k&E2 ~ E2 E2 s&E2 ~ B2 E3 |
+          k&C2 ~ C2 C2 s&C2 ~ C2 C3@drive k&C2 ~ C2 C2 s&C2 ~ G2 C3 |
+          k&A1 ~ A1 A1 s&A1 ~ A1 A2@drive k&A1 ~ A1 A1 s&A1 ~ E2 A2 |
+          k&B1 ~ B1 B1 s&B1 ~ B1 B1 k&B1 ~ s B1 s s t t
+      lift:
+        length: 0.25
+        groove: >-
+          k&A1 ~ h A2 s ~ A2 A1 h A1 k&A2 ~ s ~ A2 h |
+          k&C2 ~ h C3 s ~ C3 C2 h C2 k&C3 ~ s ~ C3 h |
+          k&D2 ~ h D3 s ~ D3 D2 h D2 k&D3 ~ s ~ D3 h |
+          k&B1 ~ h B2 s ~ B2 B1 h B1 k&B2 ~ s ~ B2 h |
+          k&A1 ~ h A2 s ~ A2 A1 h A1 k&A2 ~ s ~ A2 h |
+          k&C2 ~ h C3 s ~ C3 C2 h C2 k&C3 ~ s ~ C3 h |
+          k&D2 ~ h D3 s ~ D3 D2 h D2 k&D3 ~ s ~ D3 h |
+          k&B1 - B1 - s - B1 - k&B1 s B1 s s s s s
+      glide:
+        length: 0.25
+        groove: >-
+          C2 ~ ~ ~ ~ ~ ~ ~ h ~ ~ ~ C2 ~ G2 ~ |
+          D2 ~ ~ ~ ~ ~ ~ ~ h ~ ~ ~ D2 ~ A2 ~ |
+          E2 ~ ~ ~ ~ ~ ~ ~ h ~ ~ ~ E2 ~ B2 ~ |
+          E2 ~ ~ ~ ~ ~ ~ ~ h ~ ~ ~ E2 ~ B2 ~
+  - id: 2
+    name: keys
+    instrument: arp
+    role: arp
+    patterns:
+      chords:
+        length: 0.25
+        groove: >-
+          E4:m ~ ~ E4:m ~ ~ E4:m ~ E4:m ~ ~ E4:m ~ ~ E4:m ~ |
+          C4:maj7 ~ ~ C4:maj7 ~ ~ C4:maj7 ~ C4:maj7 ~ ~ C4:maj7 ~ ~ C4:maj7 ~ |
+          G3:6 ~ ~ G3:6 ~ ~ G3:6 ~ G3:6 ~ ~ G3:6 ~ ~ G3:6 ~ |
+          D4:6 ~ ~ D4:6 ~ ~ D4:6 ~ D4:6 ~ ~ D4:6 ~ ~ D4:6 ~ |
+          E4:m7 ~ ~ E4:m7 ~ ~ E4:m7 ~ E4:m7 ~ ~ E4:m7 ~ ~ E4:m7 ~ |
+          C4:6 ~ ~ C4:6 ~ ~ C4:6 ~ C4:6 ~ ~ C4:6 ~ ~ C4:6 ~ |
+          A3:m7 ~ ~ A3:m7 ~ ~ A3:m7 ~ A3:m7 ~ ~ A3:m7 ~ ~ A3:m7 ~ |
+          B3:7 ~ ~ B3:7 ~ ~ B3:7 ~ B3:7 ~ ~ B3:7 ~ ~ B3:7 ~
+      lift:
+        length: 0.25
+        groove: >-
+          A3:m7 - A3:m7 A3:m7 - A3:m7 - A3:m7 A3:m7 - A3:m7 - A3:m7 A3:m7 - A3:m7 |
+          C4:maj7 - C4:maj7 C4:maj7 - C4:maj7 - C4:maj7 C4:maj7 - C4:maj7 - C4:maj7 C4:maj7 - C4:maj7 |
+          D4:sus4 - D4:sus4 D4:sus4 - D4:sus4 - D4:sus4 D4:sus4 - D4:sus4 - D4:sus4 D4:sus4 - D4:sus4 |
+          B3:7 - B3:7 B3:7 - B3:7 - B3:7 B3:7 - B3:7 - B3:7 B3:7 - B3:7 |
+          A3:m7 - A3:m7 A3:m7 - A3:m7 - A3:m7 A3:m7 - A3:m7 - A3:m7 A3:m7 - A3:m7 |
+          C4:6 - C4:6 C4:6 - C4:6 - C4:6 C4:6 - C4:6 - C4:6 C4:6 - C4:6 |
+          D4:6 - D4:6 D4:6 - D4:6 - D4:6 D4:6 - D4:6 - D4:6 D4:6 - D4:6 |
+          B3:7 - B3:7 B3:7 - B3:7 - B3:7 B3:7 - B3:7 - B3:7 B3:7 - B3:7
+      stars:
+        length: 0.25
+        groove: >-
+          E5@drop B4@drop G4@drop B4@drop E5@drop B4@drop G4@drop D5@drop B4@drop G4@drop E5@drop B4@drop G4@drop D5@drop B4@drop G4@drop |
+          D5@drop A4@drop F#4@drop A4@drop D5@drop A4@drop F#4@drop E5@drop A4@drop F#4@drop D5@drop A4@drop F#4@drop E5@drop A4@drop F#4@drop |
+          G5@drop D5@drop B4@drop D5@drop G5@drop D5@drop B4@drop F#5@drop D5@drop B4@drop G5@drop D5@drop B4@drop F#5@drop D5@drop B4@drop |
+          F#5@drop D5@drop B4@drop D5@drop F#5@drop D5@drop B4@drop E5@drop D5@drop B4@drop F#5@drop D5@drop B4@drop E5@drop D5@drop B4@drop
+      canon:
+        length: 0.25
+        groove: >-
+          - - - - - - E4@hunt ~ ~ B3@hunt G4@hunt ~ E4@hunt ~ D4@hunt ~ |
+          B3@hunt D4@hunt ~ E4@hunt ~ ~ C4@hunt G4@hunt ~ E4@hunt ~ D4@hunt ~ C4@hunt ~ - |
+          D4@hunt ~ ~ B3@hunt G4@hunt ~ D4@hunt ~ B3@hunt ~ G3@hunt ~ - G3@hunt B3@hunt ~ |
+          D4@hunt F#4@hunt ~ D4@hunt ~ A4@hunt ~ F#4@hunt ~ D4@hunt ~ B3@hunt ~ - - -
+      near:
+        length: 0.25
+        groove: >-
+          A3:m7 - A3:m7 h - h A3:m7 A3:m7 - A3:m7 h A3:m7 - A3:m7 h A3:m7 |
+          C4:maj7 - C4:maj7 h - h C4:maj7 C4:maj7 - C4:maj7 h C4:maj7 - C4:maj7 h C4:maj7 |
+          D4:sus4 - D4:sus4 h - h D4:sus4 D4:sus4 - D4:sus4 h D4:sus4 - D4:sus4 h D4:sus4 |
+          B3:7 - B3:7 h - h B3:7 B3:7 - B3:7 h B3:7 - B3:7 h B3:7 |
+          A3:m7 - A3:m7 h - h A3:m7 A3:m7 - A3:m7 h A3:m7 - A3:m7 h A3:m7 |
+          C4:6 - C4:6 h - h C4:6 C4:6 - C4:6 h C4:6 - C4:6 h C4:6 |
+          D4:6 - D4:6 h - h D4:6 D4:6 - D4:6 h D4:6 - D4:6 h D4:6 |
+          B3:7 - B3:7 h - h B3:7 B3:7 - B3:7 h B3:7 - B3:7 h B3:7
+  - id: 3
+    name: lead
+    instrument: lead
+    role: lead
+    patterns:
+      far:
+        length: 0.25
+        groove: >-
+          B4 ~ ~ B4 ~ ~ D5 ~ ~ ~ A4 ~ B4 ~ D5 ~ |
+          E5 ~ ~ ~ ~ ~ ~ ~ ~ ~ D5 ~ /B4 ~ ~ ~ |
+          D5 ~ ~ D5 ~ ~ G5 ~ ~ ~ D5 ~ E5 ~ F#5 ~ |
+          A5 ~ ~ ~ ~ ~ /F#5 ~ E5 ~ D5 ~ A4 ~ ~ ~ |
+          G5 ~ ~ G5 ~ ~ B5 ~ ~ ~ F#5 ~ G5 ~ B5 ~ |
+          C6 ~ ~ ~ ~ ~ B5 ~ G5 ~ ~ ~ E5 ~ ~ ~ |
+          A5 ~ ~ G5 ~ ~ E5 ~ C5 ~ ~ ~ E5 ~ ~ ~ |
+          D#5 ~ ~ ~ F#5 ~ ~ ~ B5 ~ ~ ~ ~ ~ - -
+      near:
+        length: 0.25
+        groove: >-
+          E5 ~ C5 A4 E5 ~ C5 A4 G5 ~ E5 ~ C5 ~ A4 ~ |
+          G5 ~ E5 C5 G5 ~ E5 C5 B5 ~ G5 ~ E5 ~ C5 ~ |
+          A5 ~ F#5 D5 A5 ~ F#5 D5 A5 ~ G5 ~ F#5 ~ D5 ~ |
+          F#5 ~ ~ ~ D#5 ~ ~ ~ B4 ~ ~ ~ D#5 ~ F#5 ~ |
+          D5 ~ D5 ~ B4 ~ - E5 ~ ~ D5 ~ B4 ~ - A4 |
+          G5 ~ G5 ~ E5 ~ - A5 ~ ~ G5 ~ E5 ~ - D5 |
+          A5 ~ A5 ~ F#5 ~ - B5 ~ ~ A5 ~ F#5 ~ - E5 |
+          F#5 D#5 B4 D#5 F#5 D#5 B4 D#5 A5 F#5 D#5 F#5 B5 ~ ~ ~
+      call:
+        length: 0.25
+        groove: >-
+          - - - - - - - - - - - - - - - - |
+          D5 ~ D5 ~ B4 ~ ~ ~ E5 ~ ~ D5 ~ ~ B4 ~ |
+          - - - - - - - - - - - - - - - - |
+          F#5 ~ F#5 ~ D5 ~ ~ ~ G5 ~ ~ F#5 ~ ~ D5 ~
+      solo:
+        length: 0.25
+        groove: >-
+          E5 - ( B4 E5 ) G5 - ( E5 G5 ) B5 ~ ( A5 G5 ) ( E5 D5 ) B4 - |
+          ( C5 E5 ) ( G5 E5 ) ( B5 G5 ) ( E5 C5 ) A5 ~ G5 ~ E5 ~ ~ ~ |
+          D5 - ( B4 D5 ) G5 - ( D5 G5 ) B5 ~ ( A5 G5 ) ( D5 B4 ) G4 - |
+          ( A4 D5 ) ( F#5 A5 ) ( F#5 D5 ) ( A4 D5 ) ( E5 F#5 ) ( G5 F#5 ) ( E5 D5 ) A4 ~ |
+          G5 ~ ~ F#5 E5 ~ B4 ~ E5 ~ ~ F#5 G5 ~ B5 ~ |
+          C6 ~ ~ B5 G5 ~ E5 ~ G5 ~ ~ E5 C5 ~ E5 ~ |
+          ( A5 G5 ) ( E5 C5 ) ( A4 C5 ) ( E5 G5 ) ( A5 G5 ) ( E5 C5 ) ( A4 C5 ) ( E5 A5 ) |
+          B5 ~ ~ ~ A5 ~ ~ ~ F#5 ~ ~ ~ D#5 ~ ~ ~
+      canon:
+        length: 0.25
+        groove: >-
+          E5 ~ ~ B4 G5 ~ E5 ~ D5 ~ B4 ~ - B4 D5 ~ |
+          E5 ~ ~ C5 G5 ~ E5 ~ D5 ~ C5 ~ - C5 D5 ~ |
+          D5 ~ ~ B4 G5 ~ D5 ~ B4 ~ G4 ~ - G4 B4 ~ |
+          A4 ~ ~ D5 F#5 ~ D5 ~ A5 ~ F#5 ~ D5 ~ B4 ~
+timeline:
+  - { section: drive, bars: 4, layers: { v1: "pulse", v2: "chords", v3: "-" } }
+  - { section: far, bars: 8, layers: { v1: "pulse", v2: "chords", v3: "far" } }
+  - { section: near, bars: 8, layers: { v1: "lift", v2: "near", v3: "near" } }
+  - { section: canon, bars: 8, layers: { v1: "pulse", v2: "canon", v3: "canon" } }
+  - { section: solo, bars: 8, layers: { v1: "pulse", v2: "chords", v3: "solo" } }
+  - { section: near3, bars: 8, layers: { v1: "lift", v2: "near", v3: "near" } }
+  - { section: call, bars: 8, layers: { v1: "glide", v2: "stars", v3: "call" } }
+  - { section: far2, bars: 8, layers: { v1: "pulse", v2: "chords", v3: "far" }, transpose: 3 }
+  - { section: near2, bars: 8, layers: { v1: "lift", v2: "near", v3: "near" }, transpose: 3 }

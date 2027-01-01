@@ -33,12 +33,6 @@ drawResult      jsr clearTextScreens
                 bcs _known
                 inx
 _known          stx winner
-                lda resultSong,x
-                pha
-                lda resultLead,x
-                tax
-                pla
-                jsr startMusic
                 ldx winner
                 lda wordLow,x
                 pha
@@ -508,8 +502,6 @@ entryTable      .byte 0
 entryScore      .byte 0,0
 entryOffset     .byte 0
 entryLetter     .byte 0
-resultSong      .byte 64,64,0,192             ; A song for the winner, a calm close otherwise.
-resultLead      .byte songEvent,songEvent,0,answerEvent+11
 wordShade       .byte 0,0,lightGreyColour,14
 wordOver        .ptext "GAME OVER"
 wordDraw        .ptext "DRAW"

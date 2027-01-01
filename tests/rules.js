@@ -250,6 +250,7 @@ function checkPadResponse(y) {
         runGameFrames(2);
         return peek(LABELS.padLevel);
     };
+    poke(LABELS.musicOn, 0);  // The hum sounds without music only.
     const levels = [130, 80, 40, 12, 130].map(atDistance);
     ok("approach tone is silent far away and grows as the heads close",
         levels[0] === 0 && levels[1] > 0 && levels[2] > levels[1] && levels[3] > levels[2] &&
@@ -465,7 +466,7 @@ function extendedRules() {
     const rivalName = (rival) => bytes(LABELS.rivalNames + 8 * rival, 8)
         .map((v) => String.fromCharCode(v < 32 ? v + 64 : v))
         .join("");
-    // One byte per pixel counts the stamps of both players, four bits each.
+    // Half a byte per pixel counts the stamps of both players, two bits each. Three means three or more.
     const coverageRow = (y) => peek(LABELS.coverageLow + y) + 256 * peek(LABELS.coverageHigh + y);
     // A fixture sets both representations. Movement and bites after setup use
     // the normal game loop, so the field and ring must stay in agreement.
@@ -498,11 +499,11 @@ function extendedRules() {
             }
         }
         for (let y = minY - 1; y <= maxY + 1; y++) {
-            const counts = new Uint8Array(160);
+            const counts = new Uint8Array(80);
             for (let x = 0; x < 160; x++) {
                 const a = masks[0][160 * y + x];
                 const b = masks[1][160 * y + x];
-                counts[x] = Math.min(a, 15) | (Math.min(b, 15) << 4);
+                counts[x >> 1] |= (Math.min(a, 3) | (Math.min(b, 3) << 2)) << (4 * (x & 1));
                 if (!a && !b) {
                     continue;
                 }
@@ -996,6 +997,7 @@ function extendedRules() {
 
     // The hum target is a fixed function of the head gap.
     function checkApproachTone() {
+        poke(LABELS.musicOn, 0);  // The hum sounds without music only.
         for (const gap of [130, 100, 99, 80, 40, 12]) {
             place([22, 20], [22 + gap, 20]);
             run(2);

@@ -44,12 +44,12 @@ sightRow                .fill 1
         ; sound.asm
 padPhase                .fill 1
 padLevel                .fill 1
-effectHold              .fill 1
-effectWait              .fill 1
-effectStep              .fill 1
-effectWave              .fill 1
+effectHold              .fill 1   ; An effect has the voice of the lead.
+effectWait              .fill 1   ; Ticks left of its current step.
 effectPriority          .fill 1
-savedEffectX            .fill 1
+effectSlide             .fill 1
+musicOn                 .fill 1
+chipTwo                 .fill 2   ; Address of a second SID, or zero.
         ; video.asm
 popupTime               .fill 1
 popupColour             .fill 1
@@ -64,7 +64,6 @@ shine                   .fill 1
         ; scoring.asm
 awardPoints             .fill 1
         ; serpents.asm and unpack.asm
-stampPresent            .fill 1
 savedMode               .fill 1
 savedRival              .fill 1
         .cerror * > variablesOne+variableAreaSize, "the first area is full"
@@ -138,16 +137,25 @@ stampPlayer             .fill 1
 stampIndex              .fill 1
 stampRow                .fill 1
 stampRows               .fill 1
-stampColumn             .fill 1
-stampPixels             .fill 1
 stampInk                .fill 1
         ; unpack.asm
         .cerror * > variablesTwo+variableAreaSize, "the second area is full"
         .endvirtual
-; The loader leaves the RAM below the game free. Nothing here needs a cleared start.
+; The loader leaves the RAM below the game free. The start clears it.
         .virtual $0800
-stampCount              .fill 1
-recountCut              .fill 1
+variablesThree
+counterByte             .fill 1
+stampBase               .fill 1   ; First column of the stamp in the tables.
+stampLimit              .fill 1   ; Column behind the last one of the row.
+counterBase             .fill 1
+pictureBase             .fill 2
+recountColumn           .fill 1
+nearKnown               .fill 1   ; The sums below belong to this stamp.
+nearLast                .fill 1
+nearCarry               .fill 1
+countOnes               .fill 1   ; Sums of the stamps on eight pixels, one bit each.
+countTwos               .fill 1
+countFours              .fill 1
         ; rounds.asm
 round                   .fill 1   ; Round from 1 on in packed decimal.
 chosenRival             .fill 1
@@ -176,4 +184,51 @@ wallInk                 .fill 1
 floorPair               .fill 1
 floorInk                .fill 1
 floorRow                .fill 1
+themeBuffer             .fill 192 ; Cells of the current theme.
+        ; sound.asm
+effectPointer           .fill 2   ; Next step of the effect.
+effectKey               .fill 1   ; Semitones from A minor to the key of the song.
+effectFrequencyLow      .fill 3
+effectFrequencyHigh     .fill 3
+previousMusicKey        .fill 1
+musicHeld               .fill 1   ; The song stands still.
+musicOpen               .fill 1   ; How far the bass filter is opened by the chase.
+        ; player.asm
+playerState
+rowTick                 .fill 1   ; Ticks left of the row.
+rowHalf                 .fill 1
+leadMuted               .fill 1   ; The lead waits for its next note after an effect.
+cutoff                  .fill 1
+cutoffFall              .fill 1
+cutoffFloor             .fill 1
+rowsLeft                .fill 3
+orderStep               .fill 3
+barLow                  .fill 3
+barHigh                 .fill 3
+barStep                 .fill 3
+noteRows                .fill 3
+nextKind                .fill 3
+nextNote                .fill 3
+nextHit                 .fill 3
+nextRows                .fill 3
+voiceKey                .fill 3
+voiceNote               .fill 3
+voiceInstrument         .fill 3
+voiceChord              .fill 3
+voiceGate               .fill 3
+voiceWave               .fill 3
+voiceAttack             .fill 3
+voiceSustain            .fill 3
+waveStep                .fill 3
+waveAfter               .fill 3
+chordStep               .fill 3
+slideLeft               .fill 3
+vibratoWait             .fill 3
+vibratoStep             .fill 3
+pulseWidth              .fill 3
+pulseSpeed              .fill 3
+frequencyLow            .fill 3
+frequencyHigh           .fill 3
+playerStateEnd
+variablesEnd
         .endvirtual

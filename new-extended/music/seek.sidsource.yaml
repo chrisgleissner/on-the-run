@@ -1,0 +1,164 @@
+# On the Run: Hide and Seek. Twelve-eight on tiptoe in C minor.
+# Voice 1: bass and drums. Voice 2: chords, hats and the follower. Voice 3: the lead, which effects may borrow.
+sidsource: 1.8
+title: "On the Run: Hide and Seek"
+author: "C. Gleissner"
+mode: PAL
+tempo: { frames: [7, 6], row: 0.25 }
+meter: 12/16
+sids:
+  - { id: sid1, address: "$D400", model: "8580", filter: { owner: v1, route: [1] } }
+kit: { k: kick, s: snare, h: hat }
+instruments:
+  kick: { waveform: tri, adsr: [0, 8, 0, 0], wavetable: [{ wave: noise, note: A6 }, { wave: pulse, note: G3 }, { wave: tri, note: C3 }, { wave: tri, note: G2 }, { wave: tri, note: D2 }, { wave: tri, note: A1 }], filtertable: [{ cutoff: 1900, resonance: 4 }] }
+  snare: { waveform: noise, adsr: [0, 8, 0, 1], wavetable: [{ wave: pulse, note: A3 }, { wave: noise, note: A6 }, { wave: pulse, note: E3 }, { wave: noise, note: E6, frames: 3 }, { wave: noise, note: B5 }], filtertable: [{ cutoff: 2000, resonance: 2 }] }
+  hat: { waveform: noise, adsr: [0, 2, 0, 0], wavetable: [{ wave: noise, note: A#7 }, { wave: noise, note: G7 }] }
+  bass: { waveform: pulse, adsr: [0, 9, 11, 2], pulsetable: { steps: [{ set: 0.48 }, { add: -32, frames: 12 }] }, filtertable: [{ cutoff: 560, resonance: 11 }, { add: -40, frames: 10 }] }
+  pop: { waveform: pulse, pulse_width: 0.3, adsr: [0, 6, 2, 1], filtertable: [{ cutoff: 1900, resonance: 12 }, { add: -140, frames: 9 }] }
+  clav: { waveform: pulse, adsr: [0, 6, 0, 1], pulse_width: 0.2, wavetable: [{ note: chord }], pulsetable: { steps: [{ set: 0.2 }, { add: 60, frames: 12 }] } }
+  drop: { waveform: pulse, pulse_width: 0.15, adsr: [0, 5, 0, 3], pulsetable: { steps: [{ set: 0.12 }, { add: 40, frames: 10 }] } }
+  flute: { waveform: tri, adsr: [1, 7, 11, 5], wavetable: [{ wave: noise, note: A#7 }, { wave: tri, note: "+0" }], vibrato: { depth: 0.25, rate: 6, delay: 9, fade: 8 } }
+voices:
+  - id: 1
+    name: bass
+    instrument: bass
+    role: bass
+    patterns:
+      walk:
+        length: 0.25
+        groove: >-
+          k&C2 ~ - D2 ~ - s&D#2 ~ - G2 ~ D2 |
+          k&C2 ~ - A#1 ~ - s&A1 ~ - G1 ~ B1 |
+          k&F1 ~ - G1 ~ - s&G#1 ~ - C2 ~ G1 |
+          k&G1 ~ - B1 ~ - s&D2 ~ - F2 ~ B1
+      tip:
+        length: 0.25
+        groove: >-
+          C2@drop - - - - - G1@drop - - - - - |
+          C2@drop - - - - - D#2@drop - - D2@drop - - |
+          G#1@drop - - - - - D#2@drop - - - - - |
+          G1@drop - - - - - B1@drop - - s - s
+      dash:
+        length: 0.25
+        groove: >-
+          k&C2 - C2 C3@pop - C2 s - C2 C3@pop - G1 |
+          k&C2 - C2 C3@pop - C2 s - C2 C3@pop - G1 |
+          k&G#1 - G#1 G#2@pop - G#1 s - G#1 G#2@pop - D#1 |
+          k&G1 - G1 G2@pop - G1 s - G1 G2@pop - D1
+      stop:
+        length: 0.25
+        groove: >-
+          k&G1 - - - - - - - - - - - |
+          - - - - - - - - - s s s
+  - id: 2
+    name: keys
+    instrument: clav
+    role: arp
+    patterns:
+      peep:
+        length: 0.25
+        groove: >-
+          - - - D#4:6 - - - - - D#4:6 - h |
+          - - - D#4:6 - - - - - D#4:6 - h |
+          - - - C4:m6 - - - - - C4:m6 - h |
+          - - - B3:dim7 - - - - - B3:dim7 - h
+      tick:
+        length: 0.25
+        groove: >-
+          h - h D#4:6 - h h - h D#4:6 h h |
+          h - h D#4:m6 - h h - h D#4:m6 h h |
+          h - h C4:m6 - h h - h C4:m6 h h |
+          h - h B3:dim7 - h h - h B3:dim7 h h
+      rush:
+        length: 0.25
+        groove: >-
+          C4:m7 h h C4:m7 h C4:m7 h h C4:m7 h C4:m7 h |
+          D#4:6 h h D#4:6 h D#4:6 h h D#4:6 h D#4:6 h |
+          C4:m h h C4:m h C4:m h h C4:m h C4:m h |
+          G3:7 h h G3:7 h G3:7 h h G3:7 h G3:7 h
+      canon:
+        length: 0.25
+        groove: >-
+          - - - - - - C4@drop ~ D#4@drop D4@drop ~ G3@drop |
+          C4@drop ~ ~ - - - A#3@drop ~ C4@drop A3@drop ~ F#3@drop |
+          - - - G#3@drop ~ C4@drop D#4@drop ~ D4@drop C4@drop ~ A#3@drop |
+          G#3@drop ~ ~ G3@drop ~ B3@drop D4@drop ~ F4@drop D4@drop ~ B3@drop
+      stop:
+        length: 0.25
+        groove: >-
+          - - - - - - - - - - - - |
+          - - - - - - h - h h h h
+  - id: 3
+    name: lead
+    instrument: flute
+    role: lead
+    patterns:
+      tease:
+        length: 0.25
+        groove: >-
+          - - - - - - G4 - G4 D#4 - - |
+          G#4 - G4 D#4 - - - - - - - - |
+          - - - - - - G#4 - G#4 F4 - - |
+          B4 - G#4 G4 ~ ~ F4 /D4 - - - -
+      look:
+        length: 0.25
+        groove: >-
+          G4 ~ G4 D#4 ~ C5 - - B4 C5 ~ ~ |
+          G#4 ~ G4 D#4 ~ G4 F#4 ~ ~ - - - |
+          G#4 ~ C5 F5 ~ D#5 D5 C5 G#4 C5 ~ ~ |
+          B4 ~ G#4 G4 ~ F4 G4 ~ ~ - - - |
+          A#4 ~ A#4 G4 ~ - C5 ~ A#4 G4 ~ ~ |
+          D#5 ~ D#5 C5 ~ - F#5 ~ D#5 C5 ~ ~ |
+          D5 ~ C5 B4 ~ C5 G#4 ~ G4 F4 ~ D#4 |
+          D4 ~ G4 B4 ~ D5 G5 ~ ~ - - -
+      found:
+        length: 0.25
+        groove: >-
+          C5 D5 D#5 G5 - D#5 D5 - C5 G4 - A#4 |
+          C5 D5 D#5 G5 - A#5 A5 - G5 F#5 - D#5 |
+          F5 G5 G#5 C6 - G#5 G5 - F5 D#5 - C5 |
+          D5 F5 G#5 G5 F5 D5 B4 D5 F5 G5 - - |
+          G5 - G5 D#5 - - G#5 - G5 D#5 - C5 |
+          G5 - G5 D#5 - - A5 - G5 D#5 - C5 |
+          G#5 G5 F5 D#5 D5 C5 A#4 G#4 G4 F4 D#4 D4 |
+          B4 - D5 F5 - G#5 G5 ~ ~ - - -
+      solo:
+        length: 0.25
+        groove: >-
+          C5 ~ D#5 G5 ~ F#5 F5 D#5 C5 A#4 ~ ~ |
+          A4 ~ C5 D#5 ~ D5 C5 A4 F#4 G4 ~ ~ |
+          G#4 C5 D#5 G5 ~ F5 D#5 ~ C5 D5 ~ D#5 |
+          D5 B4 G#4 F4 ~ G#4 B4 ~ D5 F5 ~ ~ |
+          G5 ~ G5 A#5 ~ G5 F5 ~ D#5 C5 ~ ~ |
+          D#5 C5 A4 D#5 C5 A4 F#5 D#5 C5 A5 ~ ~ |
+          G#5 ~ G5 F5 ~ D#5 D5 ~ C5 A#4 ~ G#4 |
+          G4 B4 D5 F5 G#5 B5 C6 ~ ~ - - -
+      canon:
+        length: 0.25
+        groove: >-
+          C5 ~ D#5 D5 ~ G4 C5 ~ ~ - - - |
+          A#4 ~ C5 A4 ~ F#4 G4 ~ ~ - - - |
+          G#4 ~ C5 D#5 ~ D5 C5 ~ A#4 G#4 ~ ~ |
+          G4 ~ B4 D5 ~ F5 D5 ~ B4 G4 ~ ~
+      home:
+        length: 0.25
+        groove: >-
+          A#4 ~ A#4 G4 ~ ~ C5 ~ A#4 G4 ~ ~ |
+          F#4 ~ ~ G4 ~ ~ C5 - - - - -
+      stop:
+        length: 0.25
+        groove: >-
+          - - - - - - G5 - G5 D#5 - - |
+          - - - - - - - - - - - -
+timeline:
+  - { section: tip, bars: 8, layers: { v1: "tip", v2: "peep", v3: "tease" } }
+  - { section: look, bars: 8, layers: { v1: "walk", v2: "peep", v3: "look" } }
+  - { section: found, bars: 8, layers: { v1: "dash", v2: "tick", v3: "found" } }
+  - { section: canon, bars: 8, layers: { v1: "tip", v2: "canon", v3: "canon" } }
+  - { section: look2, bars: 8, layers: { v1: "walk", v2: "tick", v3: "look" }, transpose: 5 }
+  - { section: found2, bars: 8, layers: { v1: "dash", v2: "rush", v3: "found" }, transpose: 5 }
+  - { section: solo, bars: 8, layers: { v1: "walk", v2: "tick", v3: "solo" } }
+  - { section: stop, bars: 2, layers: { v1: "stop", v2: "stop", v3: "stop" } }
+  - { section: found3, bars: 8, layers: { v1: "dash", v2: "rush", v3: "found" } }
+  - { section: tease, bars: 8, layers: { v1: "walk", v2: "peep", v3: "tease" } }
+  - { section: canon2, bars: 8, layers: { v1: "tip", v2: "canon", v3: "canon" }, transpose: 2 }

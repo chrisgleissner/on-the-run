@@ -68,7 +68,10 @@ _done           rts
 ; In: level index and previous positions. Out: transition initialized.
 ; Clobbers: A, X, Y.
 prepareLevel
-                jsr clearBanner               ; The last banner must not show again before the new one is drawn.
+                lda musicOn
+                beq +
+                jsr holdMusic                 ; No note may hang while the next song is unpacked.
++               jsr clearBanner               ; The last banner must not show again before the new one is drawn.
                 jsr resetGhost
                 lda #0
                 sta vicSpriteEnable           ; The banner's bank has other sprite pointers.
@@ -99,7 +102,15 @@ _resetPlayerTrail
                 dex
                 bpl _resetPlayerTrail
                 jsr resetComputerRoutes
+                jsr blackenField              ; The arenas are unpacked to the bitmap.
                 jsr selectArena
+                lda roundIndex
+-               cmp #levelSongs
+                bcc +
+                sbc #levelSongs
+                bcs -
++               tax
+                jsr selectSong
                 jsr buildWallMap
                 jmp relocateSerpents
 

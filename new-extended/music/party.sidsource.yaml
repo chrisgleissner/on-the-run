@@ -1,0 +1,158 @@
+# On the Run: Street Party. A bright street party in G major.
+# Voice 1: bass and drums. Voice 2: chords, hats and the follower. Voice 3: the lead, which effects may borrow.
+sidsource: 1.8
+title: "On the Run: Street Party"
+author: "C. Gleissner"
+mode: PAL
+tempo: { frames: [5, 5], row: 0.25 }
+sids:
+  - { id: sid1, address: "$D400", model: "8580", filter: { owner: v1, route: [1] } }
+kit: { k: kick, s: snare, h: hat, o: open, t: tom }
+instruments:
+  kick: { waveform: tri, adsr: [0, 8, 0, 0], wavetable: [{ wave: noise, note: A6 }, { wave: pulse, note: G3 }, { wave: tri, note: C3 }, { wave: tri, note: G2 }, { wave: tri, note: D2 }, { wave: tri, note: A1 }], filtertable: [{ cutoff: 1900, resonance: 4 }] }
+  snare: { waveform: noise, adsr: [0, 8, 0, 1], wavetable: [{ wave: pulse, note: A3 }, { wave: noise, note: A6 }, { wave: pulse, note: E3 }, { wave: noise, note: E6, frames: 3 }, { wave: noise, note: B5 }], filtertable: [{ cutoff: 2000, resonance: 2 }] }
+  tom: { waveform: tri, adsr: [0, 8, 0, 1], wavetable: [{ wave: noise, note: A5 }, { wave: tri, note: A3 }, { wave: tri, note: F3 }, { wave: tri, note: D3 }, { wave: tri, note: A2 }], filtertable: [{ cutoff: 1900, resonance: 3 }] }
+  hat: { waveform: noise, adsr: [0, 2, 0, 0], wavetable: [{ wave: noise, note: A#7 }, { wave: noise, note: G7 }] }
+  open: { waveform: noise, adsr: [0, 7, 0, 2], wavetable: [{ wave: noise, note: G7 }] }
+  bass: { waveform: pulse, adsr: [0, 9, 11, 2], pulsetable: { steps: [{ set: 0.48 }, { add: -32, frames: 12 }] }, filtertable: [{ cutoff: 560, resonance: 11 }, { add: -40, frames: 10 }] }
+  clav: { waveform: pulse, adsr: [0, 6, 0, 1], pulse_width: 0.2, wavetable: [{ note: chord }], pulsetable: { steps: [{ set: 0.2 }, { add: 60, frames: 12 }] } }
+  flute: { waveform: tri, adsr: [1, 7, 11, 5], wavetable: [{ wave: noise, note: A#7 }, { wave: tri, note: "+0" }], vibrato: { depth: 0.25, rate: 6, delay: 9, fade: 8 } }
+  mallet: { waveform: tri, adsr: [0, 8, 0, 6], wavetable: [{ note: "+12", frames: 2 }, { note: "+0" }] }
+voices:
+  - id: 1
+    name: bass
+    instrument: bass
+    role: bass
+    patterns:
+      street:
+        length: 0.25
+        groove: >-
+          k&G2 ~ ~ G2 ~ ~ s&D2 ~ k&G2 ~ ~ D2 ~ ~ s&G2 ~ |
+          k&C2 ~ ~ C2 ~ ~ s&G1 ~ k&C2 ~ ~ G1 ~ ~ s&C2 ~ |
+          k&G2 ~ ~ G2 ~ ~ s&D2 ~ k&G2 ~ ~ D2 ~ ~ s&G2 ~ |
+          k&D2 ~ ~ D2 ~ ~ s&A1 ~ k&D2 ~ ~ A1 ~ ~ s&D2 ~ |
+          k&G2 ~ ~ G2 ~ ~ s&D2 ~ k&G2 ~ ~ D2 ~ ~ s&G2 ~ |
+          k&C2 ~ ~ C2 ~ ~ s&G1 ~ k&C2 ~ ~ G1 ~ ~ s&C2 ~ |
+          k&A1 ~ ~ E2 ~ ~ s&A1 ~ k&D2 ~ ~ A1 ~ ~ s&D2 ~ |
+          k&G2 ~ ~ D2 ~ ~ s&G2 ~ k&G2 ~ s s t t s ~
+      turn:
+        length: 0.25
+        groove: >-
+          k&E2 ~ ~ E2 ~ ~ s&B1 ~ k&E2 ~ ~ B1 ~ ~ s&E2 ~ |
+          k&B1 ~ ~ B1 ~ ~ s&F#1 ~ k&B1 ~ ~ F#1 ~ ~ s&B1 ~ |
+          k&C2 ~ ~ C2 ~ ~ s&G1 ~ k&C2 ~ ~ G1 ~ ~ s&C2 ~ |
+          k&G2 ~ ~ G2 ~ ~ s&D2 ~ k&G2 ~ ~ D2 ~ ~ s&G2 ~ |
+          k&E2 ~ ~ E2 ~ ~ s&B1 ~ k&E2 ~ ~ B1 ~ ~ s&E2 ~ |
+          k&A1 ~ ~ A1 ~ ~ s&E1 ~ k&A1 ~ ~ E1 ~ ~ s&A1 ~ |
+          k&C2 ~ ~ C2 ~ ~ s&G1 ~ k&C2 ~ ~ G1 ~ ~ s&C2 ~ |
+          k&D2 ~ ~ D2 ~ ~ s&A1 ~ k&D2 ~ ~ A1 ~ ~ s&D2 ~
+      shade:
+        length: 0.25
+        groove: >-
+          E2 ~ ~ - - - E2 ~ - - - - - - - - |
+          C2 ~ ~ - - - C2 ~ - - - - - - - - |
+          A1 ~ ~ - - - A1 ~ - - - - - - - - |
+          D2 ~ ~ - - - D2 ~ - - - - - - - -
+  - id: 2
+    name: keys
+    instrument: clav
+    role: arp
+    patterns:
+      steel:
+        length: 0.25
+        groove: >-
+          h - G3:6 h h G3:6 - h h - G3:6 h o G3:6 - h |
+          h - C4:6 h h C4:6 - h h - C4:6 h o C4:6 - h |
+          h - G3:6 h h G3:6 - h h - G3:6 h o G3:6 - h |
+          h - D4:7 h h D4:7 - h h - D4:7 h o D4:7 - h |
+          h - G3:6 h h G3:6 - h h - G3:6 h o G3:6 - h |
+          h - C4:6 h h C4:6 - h h - C4:6 h o C4:6 - h |
+          h - A3:m7 h h A3:m7 - h h - A3:m7 h o A3:m7 - h |
+          h - G3:6 h h G3:6 - h h - G3:6 h o G3:6 - h
+      turn:
+        length: 0.25
+        groove: >-
+          E4:m7 h - E4:m7 h - E4:m7 h E4:m7 h - E4:m7 h - o - |
+          B3:m7 h - B3:m7 h - B3:m7 h B3:m7 h - B3:m7 h - o - |
+          C4:maj7 h - C4:maj7 h - C4:maj7 h C4:maj7 h - C4:maj7 h - o - |
+          G3:6 h - G3:6 h - G3:6 h G3:6 h - G3:6 h - o - |
+          E4:m h - E4:m h - E4:m h E4:m h - E4:m h - o - |
+          A3:m7 h - A3:m7 h - A3:m7 h A3:m7 h - A3:m7 h - o - |
+          C4:6 h - C4:6 h - C4:6 h C4:6 h - C4:6 h - o - |
+          D4:7 h - D4:7 h - D4:7 h D4:7 h - D4:7 h - o -
+      bells:
+        length: 0.25
+        groove: >-
+          E5@mallet - B4@mallet G4@mallet - B4@mallet E5@mallet - G5@mallet - E5@mallet B4@mallet - G4@mallet B4@mallet - |
+          E5@mallet - C5@mallet G4@mallet - C5@mallet E5@mallet - G5@mallet - E5@mallet C5@mallet - G4@mallet C5@mallet - |
+          E5@mallet - C5@mallet A4@mallet - C5@mallet E5@mallet - A5@mallet - E5@mallet C5@mallet - A4@mallet C5@mallet - |
+          F#5@mallet - D5@mallet A4@mallet - D5@mallet F#5@mallet - A5@mallet - F#5@mallet D5@mallet - C5@mallet D5@mallet -
+      canon:
+        length: 0.25
+        groove: >-
+          - - - - - - - - G3@mallet B3@mallet D4@mallet ~ B3@mallet ~ G3@mallet - |
+          A3@mallet C4@mallet E4@mallet ~ C4@mallet ~ A3@mallet - E3@mallet G3@mallet C4@mallet ~ G3@mallet ~ E3@mallet - |
+          E4@mallet D4@mallet C4@mallet ~ D4@mallet ~ E4@mallet - D4@mallet ~ D4@mallet ~ B3@mallet ~ ~ - |
+          E4@mallet ~ D4@mallet ~ B3@mallet ~ ~ - A3@mallet C4@mallet D4@mallet F#4@mallet A4@mallet ~ F#4@mallet ~
+  - id: 3
+    name: lead
+    instrument: flute
+    role: lead
+    patterns:
+      tune:
+        length: 0.25
+        groove: >-
+          D5 ~ D5 B4 ~ D5 G5 ~ ~ - E5 ~ D5 ~ B4 ~ |
+          C5 ~ E5 G5 ~ E5 C6 ~ ~ ~ - B5 A5 G5 E5 ~ |
+          D5 ~ D5 B4 ~ D5 G5 ~ ~ - B5 ~ A5 ~ G5 ~ |
+          A5 ~ ~ F#5 ~ ~ D5 ~ ~ ~ - D5 E5 F#5 - - |
+          D5 ~ D5 B4 ~ D5 G5 ~ ~ - E5 ~ D5 ~ B4 ~ |
+          E5 ~ G5 C6 ~ ~ B5 ~ G5 ~ E5 ~ C5 ~ - - |
+          A5 ~ G5 E5 ~ C5 A4 ~ F#5 ~ A5 G5 F#5 D5 - - |
+          G5 ~ G5 D5 ~ B4 G4 ~ - - G5 ~ - - - -
+      turn:
+        length: 0.25
+        groove: >-
+          G5 ~ ~ F#5 ~ ~ E5 ~ B4 ~ ~ ~ ~ ~ - - |
+          F#5 ~ ~ E5 ~ ~ D5 ~ B4 ~ ~ ~ ~ ~ - - |
+          E5 ~ ~ D5 ~ ~ C5 ~ G4 ~ ~ C5 ~ ~ E5 ~ |
+          D5 ~ ~ ~ ~ ~ B4 ~ D5 ~ ~ ~ ~ ~ - - |
+          G5 ~ ~ F#5 ~ ~ E5 ~ B5 ~ ~ ~ ~ ~ - - |
+          A5 ~ ~ G5 ~ ~ E5 ~ C5 ~ ~ ~ ~ ~ - - |
+          ( E5 G5 ) ( E5 C5 ) ( E5 G5 ) ( E5 C5 ) ( E5 G5 ) ( C6 G5 ) ( E5 G5 ) ( E5 C5 ) |
+          ( D5 F#5 ) ( A5 F#5 ) ( D5 F#5 ) ( A5 F#5 ) C6 ~ A5 ~ F#5 ~ D5 ~
+      solo:
+        length: 0.25
+        groove: >-
+          ( B4 D5 ) ( G5 D5 ) B5 ~ ( A5 G5 ) - G5 ( E5 D5 ) B4 ~ D5 ~ |
+          ( C5 E5 ) ( G5 E5 ) C6 ~ ( B5 G5 ) - G5 ( E5 C5 ) D5 ~ E5 ~ |
+          D5 ~ ( B4 D5 ) G5 ~ ( A5 B5 ) - B5 ( A5 G5 ) D5 ~ ~ ~ |
+          F#5 ~ ( D5 F#5 ) A5 ~ ( F#5 D5 ) ( C5 D5 ) ( E5 F#5 ) A5 ~ ~ ~ |
+          ( B5 B5 ) G5 - ( D5 D5 ) G5 - ( B5 A5 ) ( G5 A5 ) B5 ~ G5 ~ |
+          ( C6 C6 ) G5 - ( E5 E5 ) G5 - ( C6 B5 ) ( A5 G5 ) E5 ~ C5 ~ |
+          ( A4 C5 ) ( E5 G5 ) ( A5 G5 ) ( E5 C5 ) ( F#4 A4 ) ( C5 D5 ) ( F#5 D5 ) ( C5 A4 ) |
+          ( G4 B4 ) ( D5 G5 ) B5 ~ D6 ~ G5 ~ ~ ~ - - - -
+      canon:
+        length: 0.25
+        groove: >-
+          G4 B4 D5 ~ B4 ~ G4 - A4 C5 E5 ~ C5 ~ A4 - |
+          E4 G4 C5 ~ G4 ~ E4 - E5 D5 C5 ~ D5 ~ E5 - |
+          D5 ~ D5 ~ B4 ~ ~ - E5 ~ D5 ~ B4 ~ ~ - |
+          A4 C5 D5 F#5 A5 ~ F#5 ~ E5 ~ D5 ~ C5 ~ A4 ~
+      shade:
+        length: 0.25
+        groove: >-
+          B4 ~ ~ ~ B4 ~ ~ ~ G4 ~ ~ ~ ~ ~ ~ ~ |
+          C5 ~ ~ ~ B4 ~ ~ ~ G4 ~ ~ ~ ~ ~ ~ ~ |
+          C5 ~ ~ ~ C5 ~ ~ ~ A4 ~ ~ ~ ~ ~ ~ ~ |
+          D5 ~ ~ ~ C5 ~ ~ ~ A4 ~ ~ ~ F#4 ~ ~ ~
+timeline:
+  - { section: bells, bars: 4, layers: { v1: "shade", v2: "bells", v3: "-" } }
+  - { section: tune, bars: 8, layers: { v1: "street", v2: "steel", v3: "tune" } }
+  - { section: turn, bars: 8, layers: { v1: "turn", v2: "turn", v3: "turn" } }
+  - { section: canon, bars: 8, layers: { v1: "street", v2: "canon", v3: "canon" } }
+  - { section: shade, bars: 4, layers: { v1: "shade", v2: "bells", v3: "shade" } }
+  - { section: tune2, bars: 8, layers: { v1: "street", v2: "steel", v3: "tune" }, transpose: 2 }
+  - { section: turn2, bars: 8, layers: { v1: "turn", v2: "turn", v3: "turn" }, transpose: 2 }
+  - { section: solo, bars: 8, layers: { v1: "street", v2: "steel", v3: "solo" } }
+  - { section: tune3, bars: 8, layers: { v1: "street", v2: "steel", v3: "tune" } }

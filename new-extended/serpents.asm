@@ -1,5 +1,5 @@
 ; Store trail samples in two circular buffers and draw them on the shared bitmap.
-; A count of up to fifteen stamps per pixel and player preserves pixels when stamp shapes overlap.
+; A count of up to three stamps per pixel and player preserves pixels when stamp shapes overlap.
 
 spawnX .byte 39,116
 spawnY .byte 12,12
@@ -140,10 +140,12 @@ eraseSegment
                 lda #255
                 jmp stampSegment
 
-; Each logical pixel is two physical raster lines. One byte per pixel counts the stamps of both
-; players, four bits each. Mixed pixels use a checkerboard so that neither identity is hidden.
+; Each logical pixel is two physical raster lines. Half a byte per pixel counts the stamps of both
+; players, two bits each. Three means three or more; recount finds out when such a pixel loses a stamp. Mixed pixels use a checkerboard so that neither identity is hidden.
 
-; Update coverage counts and paint the visible three-row diamond.
+; Update coverage counts and paint the visible three-row diamond. The tables at the end of this file give
+; for each column of a stamp, counted from the last multiple of eight, all offsets and masks. Their second
+; half belongs to the second player.
 ; In: A +1 or 255, X owner, Y ring index, target coordinates.
 ; Out: updated coverage and bitmap; X and Y restored.
 ; Clobbers: A.
@@ -155,261 +157,339 @@ stampSegment
                 sec
                 sbc #1
                 sta stampRow
+                lda targetX
+                sec
+                sbc #2                        ; The widest row starts two columns left of the centre.
+                tay
+                and #7
+                ora stampTable,x
+                sta stampBase
+                ldx #0
+                stx nearKnown
+                tya
+                and #$f8
+                tay
+                lsr
+                sta counterBase
+                tya
+                asl
+                sta pictureBase
+                bcc +
+                inx
++               stx pictureBase+1
                 lda #3
                 sta stampRows
 _row            ldy stampRow
+                lda coverageLow,y
+                clc
+                adc counterBase
+                sta pixelPointer
+                lda coverageHigh,y
+                adc #0
+                sta pixelPointer+1
                 lda bitmapLow,y
+                clc
+                adc pictureBase
                 sta bitmapPointer
                 lda bitmapHigh,y
+                adc pictureBase+1
                 sta bitmapPointer+1
+                lda coverageDelta
+                bpl +
                 tya                           ; The same row in the pattern of the floor.
                 asl
                 eor #8                        ; Tiles start one character below the top.
-                pha
+                tay
                 and #7
                 sta floorRow
-                pla
+                tya
                 and #8
                 asl
                 ora floorRow
                 sta floorRow
-                lda coverageLow,y
-                sta pixelPointer
-                lda coverageHigh,y
-                sta pixelPointer+1
-                lda targetX
-                ldx stampRows
-                sec
-                sbc stampInset,x
-                sta stampColumn
-                lda stampWidth,x
-                sta stampPixels
-_pixel          ldy stampColumn
-                ldx stampPlayer
++               ldx stampBase
+                ldy stampRows
+                cpy #2
+                beq _wide
+                stx stampLimit
+                inx
+                inx
+                bne _pixel
+_wide           dex
+                stx stampLimit
+                ldx stampBase
+                inx
+                inx
+                inx
+_pixel          ldy counterOffset,x
                 lda (pixelPointer),y
-                and coverageMask,x
-                cmp coverageMask,x            ; The largest count means this many or more.
+                sta counterByte
+                and ownMask,x
+                cmp ownMask,x                 ; The largest count means this many or more.
                 beq _full
                 bit coverageDelta
                 bmi _remove
-                cmp #0
-                php                           ; Z: the first stamp here.
-                lda (pixelPointer),y
+                cmp #1                        ; Carry clear: the first stamp here.
+                lda counterByte
+                bcc _first
                 clc
-                adc coverageUnit,x
+                adc ownUnit,x
                 sta (pixelPointer),y
-                plp
-                beq _paint
-                jmp _next
-_full           bit coverageDelta
-                bpl _next
-                jsr recount
-                jmp _removed
-_remove         lda (pixelPointer),y
-                sec
-                sbc coverageUnit,x
+_next           dex
+                cpx stampLimit
+                bne _pixel
+                inc stampRow
+                dec stampRows
+                beq +
+                jmp _row
++               ldx stampPlayer
+                ldy stampIndex
+                rts
+_first          adc ownUnit,x
                 sta (pixelPointer),y
-_removed        and coverageMask,x
-                bne _next
-_paint          lda coverageDelta             ; One for a new pixel, zero for one that is gone.
-                bpl +
-                lda #0
-+               sta stampPresent
-                txa
-                eor #1
-                tax
-                lda (pixelPointer),y
-                and coverageMask,x
-                php
-                ldx stampPlayer
-                plp
+                and otherMask,x
                 beq _own
-                lda stampPresent
-                beq _opposite
-                tya
+                txa                           ; Both are here: a checkerboard.
                 eor stampRow
                 and #1
-                tax
-                bpl _ink
-_opposite
-                txa
-                eor #1
-                tax
-                bpl _ink
-_own            lda stampPresent
-                bne _ink
-                jmp _blank
-_ink            inx
-_colour         tya
-                and #3
-                ora inkOffset,x
-                tax
-                lda pairInk,x
-                sta stampInk
-                tya
-                and #3
-                tax
-                tya
-                and #$fc
-                asl
-                tay
-                bcc +
-                inc bitmapPointer+1
-+               php
+                cmp stampPlayer
+                bne _other
+_own            lda ownInk,x
+_paint          sta stampInk
+                ldy pictureOffset,x
                 lda (bitmapPointer),y
-                and pairClear,x
+                and clearMask,x
                 ora stampInk
                 sta (bitmapPointer),y
                 iny                           ; The floor may differ in the second line.
                 lda (bitmapPointer),y
-                and pairClear,x
+                and clearMask,x
                 ora stampInk
                 sta (bitmapPointer),y
-                plp
-                bcc _next
-                dec bitmapPointer+1
-_next           inc stampColumn
-                dec stampPixels
-                beq +
-                jmp _pixel
-+
-                inc stampRow
-                dec stampRows
-                beq _done
-                jmp _row
-_done           ldx stampPlayer
-                ldy stampIndex
-                rts
-_blank          tya                           ; Put the floor back.
-                and #4
-                asl
+                jmp _next
+_other          lda otherInk,x
+                bne _paint
+_full           bit coverageDelta
+                bpl _next
+                jsr recount
+                jmp _removed
+_remove         lda counterByte
+                sec
+                sbc ownUnit,x
+                sta (pixelPointer),y
+_removed        sta counterByte
+                and ownMask,x
+                bne _next
+                lda counterByte
+                and otherMask,x
+                bne _other
+                lda floorColumn,x             ; Put the floor back.
                 ora floorRow
-                sta scratchByte
-                tya
-                and #3
-                tax
-                tya
-                and #$fc
-                asl
                 tay
-                bcc +
-                inc bitmapPointer+1
-+               php
-                lda pairClear,x
+                lda clearMask,x
                 eor #255
                 sta stampInk
-                lda pairClear,x
-                ldx scratchByte
+                and floorCells,y
                 sta scratchByte
-                lda floorCells,x
+                lda floorCells+1,y
                 and stampInk
                 sta secondScratchByte
+                ldy pictureOffset,x
                 lda (bitmapPointer),y
-                and scratchByte
-                ora secondScratchByte
+                and clearMask,x
+                ora scratchByte
                 sta (bitmapPointer),y
                 iny
-                lda floorCells+1,x
-                and stampInk
-                sta secondScratchByte
                 lda (bitmapPointer),y
-                and scratchByte
+                and clearMask,x
                 ora secondScratchByte
                 sta (bitmapPointer),y
-                plp
-                bcc +
-                dec bitmapPointer+1
-+               jmp _next
+                jmp _next
 
-; Count the stamps on a pixel whose counter is at its limit. The stamp that goes is still in the ring.
-; Rare: a serpent has to turn to and fro on the spot for this.
-; In: X owner, Y column, stampRow. Out: counter updated, A its byte; X, Y preserved.
-recount         lda #0
-                sta stampCount
-                ldy trailTail,x
-                lda cutCount                  ; A tail that is being cut comes first.
-                sta recountCut
-                beq _stamp
-                cpx cutPlayer
-                bne _whole
-                ldy cutTail
-                jmp _stamp
-_whole          lda #0
-                sta recountCut
-_stamp          sty scratchByte
-                lda trailY,y
+; Set a counter at its limit to the number of stamps that remain on the pixel, up to three. The stamp that
+; goes is still in the ring.
+; In: X column in the tables, Y offset of the byte, stampRows. Out: counter updated, A its byte; X preserved.
+recount         lda nearKnown
+                bne +
+                stx recountColumn
+                jsr countNear
+                ldx recountColumn
++               ldy stampRows
+                txa
+                eor #255                      ; Pixels are numbered from the right.
                 sec
-                sbc stampRow
+                adc firstPixel,y
                 clc
-                adc #1
-                cmp #3
-                bcs _next
-                tax
-                lda stampColumn
-                sec
-                sbc trailX,y
-                clc
-                adc stampInset+1,x
-                cmp stampWidth+1,x
-                bcs _next
-                inc stampCount
-                lda stampCount
-                cmp #16
-                beq _still                    ; Fifteen or more remain without the one that goes.
-_next           ldx stampPlayer
-                lda recountCut
-                beq _live
-                dec recountCut
-                bne _older
-                ldy trailTail,x
-                jmp _stamp
-_live           lda scratchByte
-                cmp trailHead,x
-                beq _counted
-_older          ldy scratchByte
-                jsr nextTrailIndex
-                jmp _stamp
-_counted        ldy stampColumn
-                lda (pixelPointer),y
-                eor coverageMask,x            ; All bits were set: clear them.
-                ldx stampCount
--               dex
-                beq +
-                ldy stampPlayer
-                clc
-                adc coverageUnit,y
-                bne -
-+               ldy stampColumn
+                adc stampBase
+                tay
+                lda pixelBit,y
+                ldy counterOffset,x
+                bit countFours
+                bne _still                    ; Three or more remain without the one that goes.
+                bit countTwos
+                beq _single
+                bit countOnes
+                beq _one
+                lda ownUnit,x                 ; Three with the one that goes: two remain.
+                asl
+                bne _set
+_single         lda #0
+                beq _set
+_one            lda ownUnit,x
+_set            sta nearCarry
+                lda counterByte
+                eor ownMask,x                 ; All bits were set: clear them.
+                ora nearCarry
                 sta (pixelPointer),y
+                rts
+_still          lda counterByte
+                rts
+
+; Count for each of the eight pixels of the stamp that goes how many stamps of its serpent cover it, in the
+; live trail and in a tail that is being cut. Each bit of the three sums stands for one pixel.
+; In: stampPlayer, targetX, targetY. Out: countOnes, countTwos, countFours. Clobbers: A, X, Y.
+countNear       inc nearKnown
+                lda #0
+                sta countOnes
+                sta countTwos
+                sta countFours
+                ldy stampPlayer
+                lda trailHead,y
+                sta nearLast
+                lda trailTail,y
+                tay
+                jsr _scan
+                lda cutCount
+                beq _done
                 ldx stampPlayer
-                rts
-_still          ldx stampPlayer
-                ldy stampColumn
-                lda (pixelPointer),y
-                rts
+                cpx cutPlayer
+                bne _done
+                clc                           ; The last one of the cut, in the ring of its owner.
+                adc cutTail
+                sec
+                sbc #1
+                and #trailMask
+                ora trailOwner,x
+                sta nearLast
+                ldy cutTail
+_scan           lda trailY,y
+                sec
+                sbc targetY
+                clc
+                adc #2
+                cmp #5
+                bcs _far
+                tax
+                lda trailX,y
+                sec
+                sbc targetX
+                clc
+                adc #3
+                cmp #7
+                bcs _far
+                adc sharedRow,x
+                tax
+                lda sharedPixels,x
+                beq _far
+                tax
+                and countOnes                 ; Add one to the sum of every shared pixel.
+                sta nearCarry
+                txa
+                eor countOnes
+                sta countOnes
+                lda nearCarry
+                beq _far
+                tax
+                and countTwos
+                ora countFours
+                sta countFours
+                txa
+                eor countTwos
+                sta countTwos
+_far            cpy nearLast
+                beq _done
+                iny
+                tya
+                and #trailMask
+                bne _scan
+                ldy stampPlayer               ; The ring of the first serpent starts at 0, the other at 128.
+                beq _scan
+                ldy #trailMask+1
+                bne _scan
+_done           rts
 
-coverageMask    .byte $0f,$f0
-coverageUnit    .byte $01,$10
-stampInset .byte 0,1,2,1
-stampWidth .byte 0,2,4,2
-pairClear .byte $3f,$cf,$f3,$fc
-inkOffset .byte 0,4,8
-pairInk .byte 0,0,0,0,$40,$10,$04,$01,$80,$20,$08,$02
+; The pixels of a stamp: bits 0 and 1 in its first row, 2 to 5 in the second, 6 and 7 in the third, each
+; row from the right. Another stamp at a distance of up to three columns and two rows shares some of them.
+firstPixel      .byte 0,8,5,2                 ; By the rows that are left: the number of the leftmost pixel.
+pixelBit        .byte $01,$02,$04,$08,$10,$20,$40,$80
+sharedRow       .byte 0,7,14,21,28
+sharedPixels    .for deltaRow := -2, deltaRow <= 2, deltaRow += 1
+                .for deltaColumn := -3, deltaColumn <= 3, deltaColumn += 1
+shared          := 0
+pixelNumber     := 0
+                .for shapeRow := 0, shapeRow < 3, shapeRow += 1
+halfWidth       := shapeRow == 1 ? 2 : 1
+                .for shapeColumn := halfWidth-1, shapeColumn >= -halfWidth, shapeColumn -= 1
+otherRow        := shapeRow-deltaRow
+otherColumn     := shapeColumn-deltaColumn
+otherHalf       := otherRow == 1 ? 2 : 1
+                .if otherRow >= 0 && otherRow <= 2 && otherColumn >= -otherHalf && otherColumn < otherHalf
+shared          |= 1 << pixelNumber
+                .endif
+pixelNumber     += 1
+                .endfor
+                .endfor
+                .byte shared
+                .endfor
+                .endfor
 
-; Pack logical rows into the spare RAM on either side of the VIC bank.
+; Columns 0 to 10 from a multiple of eight, for the first player and from 16 on for the second. An even
+; column has its counters in the lower half of a byte, and the first player comes first in each half.
+stampTable      .byte 0,16
+perColumn       .macro                        ; Name of the function that gives the value.
+                .for stampOwner := 0, stampOwner < 2, stampOwner += 1
+                .for tableColumn := 0, tableColumn < 11, tableColumn += 1
+                .byte \1(tableColumn, stampOwner)
+                .endfor
+                .if stampOwner == 0
+                .fill 5
+                .endif
+                .endfor
+                .endmacro
+maskOf          .sfunction column, owner, 3 << (4*(column & 1) + 2*owner)
+counterOffset   .perColumn counterAt
+counterAt       .sfunction column, owner, column >> 1
+ownMask         .perColumn maskOf
+otherMask       .perColumn otherMaskOf
+otherMaskOf     .sfunction column, owner, maskOf(column, 1-owner)
+ownUnit         .perColumn unitOf
+unitOf          .sfunction column, owner, maskOf(column, owner)/3
+pictureOffset   .perColumn pictureAt
+pictureAt       .sfunction column, owner, (column >> 2)*8
+clearMask       .perColumn clearOf
+clearOf         .sfunction column, owner, 255-(3 << (6-2*(column & 3)))
+ownInk          .perColumn inkOf
+inkOf           .sfunction column, owner, (owner+1) << (6-2*(column & 3))
+otherInk        .perColumn otherInkOf
+otherInkOf      .sfunction column, owner, inkOf(column, 1-owner)
+floorColumn     .perColumn floorAt
+floorAt         .sfunction column, owner, (column & 4)*2
+
+; The rows lie one behind the other in the RAM below the KERNAL.
 firstCoverageRow = fieldMinY-1
+coverageWidth = 80
 coverageRows = fieldMaxY-fieldMinY+3
 coverageAddresses .function firstRow
 addresses := []
 bank := 0
 address := coverageBlocks[bank]
         .for logicalRow := 0, logicalRow < coverageRows, logicalRow += 1
-        .if address+160 > coverageLimits[bank]
+        .if address+coverageWidth > coverageLimits[bank]
 bank := bank+1
 address := coverageBlocks[bank]
         .endif
 addresses ..= [address]
-address += 160
+address += coverageWidth
         .endfor
         .endf addresses[firstRow:firstRow+coverageRows]
 coveragePlane = coverageAddresses(0)

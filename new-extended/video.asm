@@ -10,64 +10,6 @@ fieldBottom = 241
 titleTop = 252                  ; Below the text of the previous frame.
 titleSplit = 156                ; Within the blank row below the picture.
 
-; Set sprite locations, IRQ vectors and bitmap screen colours.
-; In: startup machine state. Out: raster split configured.
-; Clobbers: A, X, Y.
-setupVideo
-                ldx #0
--               lda spriteGraphics,x
-                sta fieldSprites,x
-                lda spriteGraphics+$100,x
-                sta fieldSprites+$100,x
-                lda spriteGraphics+$200,x
-                sta fieldSprites+$200,x
-                lda spriteGraphics+$300,x
-                sta fieldSprites+$300,x
-                lda spriteGraphics+$400,x
-                sta fieldSpritesHigh,x
-                inx
-                bne -
-                lda #0                        ; The notice starts blank.
-                ldx #spriteBytes-1
--               sta popupImage,x
-                dex
-                bpl -
-                ldx #spriteCount-1
-_configureSpriteSlot
-                lda figureColour,x
-                sta vicSpriteColour,x
-                dex
-                bpl _configureSpriteSlot
-                lda #fieldSpriteMulticolourMask
-                sta vicSpriteMulticolour
-                lda #whiteColour
-                sta vicSharedColourTwo
-                lda #<hardwareRasterIrq
-                sta hardwareIrqLow
-                lda #>hardwareRasterIrq
-                sta hardwareIrqHigh
-                lda #<kernalRasterIrq
-                sta kernalIrqLow
-                lda #>kernalRasterIrq
-                sta kernalIrqHigh
-                lda #0
-                sta videoPhase
-                sta videoFrame
-                lda kernalVideoStandard
-                sta videoStandard
-                lda #fieldTop
-                sta vicRaster
-                lda #vicRasterInterrupt
-                sta vicInterruptStatus
-                sta vicInterruptEnable
-                lda #<ignoreNmi               ; RESTORE must not reach the BASIC warm start.
-                sta nmiLow
-                sta kernalNmiLow
-                lda #>ignoreNmi
-                sta nmiHigh
-                sta kernalNmiHigh
-                rts
-
 ; Save registers when the RAM IRQ vector bypasses the KERNAL prologue.
 ; In: hardware IRQ stack frame. Out: continues into the common handler.
 ; Clobbers: none on return.
