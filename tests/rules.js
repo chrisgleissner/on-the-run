@@ -1830,7 +1830,7 @@ function extendedRules() {
                     if (samples % 11 === 0) {
                         safe =
                             safe &&
-                            trail.every((segment) =>
+                            trail.slice(1, -1).every((segment) =>  // What is left of the last one can be a round corner.
                                 footprint(segment).some(
                                     ([x, y]) => [p + 1, 3].includes(bitmap(x, y)) || waiting(x, y),
                                 ),

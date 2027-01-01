@@ -10,6 +10,7 @@ windowCount     = 8
 firstSpare      = 5                           ; Windows from here on take what has become too large elsewhere.
 windowWidth     = 16
 windowHeight    = 12
+doubleLines     = 20
 firstLook       = 2                           ; Rows of the first and the second player in the buffers.
 secondLook      = 18
 
@@ -54,7 +55,10 @@ _paint          lda windowBottom,x
                 lda paintLimit
                 sec
                 sbc columnLines+3,y
-                jsr timeLeft
+                ldy lookBoth
+                beq +
+                sbc #doubleLines              ; Near both serpents a column takes longer. Most often the last one tells.
++               jsr timeLeft
                 bcs _done
                 jsr paintWindow
                 jmp _next
@@ -138,7 +142,10 @@ _column         lda #0
                 ldx lookRows                  ; The taller the column, the earlier it has to begin.
                 sec
                 sbc columnLines,x
-                jsr timeLeft
+                ldy lookBoth
+                beq +
+                sbc #doubleLines
++               jsr timeLeft
                 bcc _column
                 ldx paintSlot                 ; The rest waits for the next tick.
                 lda lookColumn
@@ -494,7 +501,7 @@ _join           ora lookInk
 +               rts
 
 columnLines     .byte 0,5,10,15,20,25,30,35,40,45,50,55,60,65,70,70,70 ; Raster lines for so many rows.
-columnDeadline  .byte 242,205                 ; The last line to draw at. NTSC has a spare frame after five ticks.
+columnDeadline  .byte 242,220                 ; The last line to draw at. NTSC has a spare frame after five ticks.
 ownPixels       .byte %00110011,%11001100     ; Counts of both pixels in a byte.
 ownInk          .byte %01010101,%10101010
 lookStart       .byte firstLook,secondLook

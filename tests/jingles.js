@@ -147,7 +147,9 @@ if (wants("intro")) {
             poke(ZP.levelPause, 0);
             clear();
             poke(LABELS.catchTime, 1);
+            at(LABELS.selectSong, () => { attacks = []; return false; });  // The song before may still start a note.
             step(1);
+            at(LABELS.selectSong, null);
             attacks = attacks.filter((a) => a.song && a.tick >= tick - 1);
             const shift = tick - 1;
             attacks.forEach((a) => { a.tick -= shift; });

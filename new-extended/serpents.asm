@@ -901,7 +901,16 @@ pointToCell     lda targetY
 ; Draw both serpents while the field is black, and light them again as the arena gets its colours.
 ; Clobbers: A, X, Y.
 relightSerpents ldx #1
-_serpent        lda visibleLength,x
+_serpent        lda levelPause
+                bne +
+                lda revealColumn              ; Both serpents take turns until the last column has its light.
+                cmp #screenColumns/2
+                bcs +
+                txa
+                eor revealColumn
+                lsr
+                bcs _next
++               lda visibleLength,x
                 beq _next
                 ldy trailTail,x
 _stamp          lda trailX,y

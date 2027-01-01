@@ -212,8 +212,11 @@ _moveChaser     ldx chaser
 _collectGold    jsr advanceGhost
                 jsr updateStar
                 jsr collectGold
-                jsr paintSerpents             ; Before the plans of the computers: those can wait for a tick.
-                jsr updateComputers
+                lda frame                     ; Every fourth tick the drawing comes before the plans of the computers.
+                and #3
+                bne +
+                jsr paintSerpents
++               jsr updateComputers
                 lda #decorationDeadline       ; After heavy drawing the light on the walls waits for a tick.
                 jsr timeLeft
                 bcs _completeTick
