@@ -185,7 +185,7 @@ function checkRoundPause() {
     set("turn", 1);
     poke(LABELS.catchTime, 1);
     step(1);
-    ok("the next round opens behind a banner", get("levelPause") === CONST.bonusPauseFrames, get("levelPause"));
+    ok("the next round opens behind a banner", get("levelPause") === CONST.pauseFrames, get("levelPause"));
     step(10);
     tap(RUN_STOP);
     const before = snapshot();

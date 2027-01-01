@@ -12,7 +12,6 @@ fieldMaxY    = 90
 ; Maximum sprint energy before breath costs.
 maxSprintEnergy = 48
 ; Later levels also show what each tail paid.
-bonusPauseFrames = 90
 ; Low seven bits select a slot within one trail ring.
 trailMask = 127
 ; Starting target length in stamps.

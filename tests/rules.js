@@ -608,7 +608,7 @@ function extendedRules() {
         poke(LABELS.round, packed(before + 1));
         poke(LABELS.arenaStart, (arena + CONST.arenaCount - before - 1) % CONST.arenaCount);
         nextRound();
-        run(CONST.bonusPauseFrames + CONST.screenColumns / 2 + 1);
+        run(CONST.pauseFrames + CONST.screenColumns / 2 + 1);
     };
     // Only the collision map of an arena, for checks that need no picture.
     const useArena = (arena) => {
@@ -1234,12 +1234,12 @@ function extendedRules() {
                 [written, shown && shown.filter((code) => code !== 32).length]);
             ok("round 2 follows with a banner and the next arena", get("turn") === 0 && get("roundIndex") === 1 &&
                 peek(LABELS.round) === 2 && peek(LABELS.arena) === (arena + 1) % CONST.arenaCount &&
-                get("levelPause") === CONST.bonusPauseFrames && get("headStart") === CONST.openingHeadStart,
+                get("levelPause") === CONST.pauseFrames && get("headStart") === CONST.openingHeadStart,
                 [get("turn"), get("roundIndex"), peek(LABELS.arena), get("levelPause"), get("headStart")]);
             // The banner's video bank holds other sprite pointers, so no sprite may still be shown.
             ok("the tick that loads the next round switches every sprite off",
                 peek(0xd015) === 0 && get("levelPause") > 0, [peek(0xd015), get("levelPause")]);
-            run(CONST.bonusPauseFrames);
+            run(CONST.pauseFrames);
             ok("the arena is revealed after the banner", get("levelPause") === 0 && peek(LABELS.revealColumn) === 0,
                 [get("levelPause"), peek(LABELS.revealColumn)]);
             const still = [position(0), position(1), get("levelElapsed"), get("framesToSecond"), get("headStart")]
@@ -1701,9 +1701,9 @@ function extendedRules() {
             poke(LABELS.arenaStart, (arena + CONST.arenaCount - 1) % CONST.arenaCount);
             nextRound();
             const id = " in arena " + arena;
-            ok("a new round opens behind the banner" + id, get("levelPause") === CONST.bonusPauseFrames &&
+            ok("a new round opens behind the banner" + id, get("levelPause") === CONST.pauseFrames &&
                 peek(LABELS.arena) === arena, [get("levelPause"), peek(LABELS.arena)]);
-            run(CONST.bonusPauseFrames + CONST.screenColumns / 2);
+            run(CONST.pauseFrames + CONST.screenColumns / 2);
             ok("the new round starts with the serpents drawn in short" + id,
                 get("visibleLength") === 2 && get("visibleLength", 1) === 2,
                 [get("visibleLength"), get("visibleLength", 1)]);
@@ -1941,7 +1941,7 @@ function extendedRules() {
                 // The final tick draws the result screen and is not part of play.
                 if (get("state") === 1) {
                     // The tick that loads a level builds walls and banner; count it apart from play.
-                    if (get("levelPause") === CONST.bonusPauseFrames) {
+                    if (get("levelPause") === CONST.pauseFrames) {
                         if (advanced !== 1) lostChange.push({ stage, lost: advanced ? advanced - 1 : 1 });
                     } else {
                         playFrames++;
@@ -1973,7 +1973,7 @@ function extendedRules() {
                 set("lives", 3);
                 poke(LABELS.catchTime, 1);
             });
-            frames(Math.ceil((CONST.bonusPauseFrames + CONST.screenColumns / 2 + 5) * 1.2));
+            frames(Math.ceil((CONST.pauseFrames + CONST.screenColumns / 2 + 5) * 1.2));
             atTickEnd(() => {
                 stressFixture();
                 set("danger", 4);

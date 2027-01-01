@@ -219,8 +219,6 @@ _nextRound      lda mode
                 lda #openingHeadStart
                 sta headStart
                 jsr prepareLevel
-                lda #bonusPauseFrames
-                sta levelPause
                 lda #levelEffect
                 jsr startEffect
                 jmp levelBanner
