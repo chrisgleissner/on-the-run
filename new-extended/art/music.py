@@ -19,6 +19,8 @@ WAVES = {"tri": 0x10, "saw": 0x20, "pulse": 0x40, "noise": 0x80, "tri+pulse": 0x
 REST, HOLD, LAST_NOTE, GLIDE, TIE, END = 0x61, 0x60, 0x5f, 0xd0, 0xd1, 0xff
 FIRST_DRUM = 0x70
 FIRST_PITCH = 12
+HIGHEST_LOW = 71   # An order list reaches bars up to this pitch and three semitones more.
+HATS = ("hat", "open")
 SHORT_DRUM = 2   # Ticks of a drum in front of a note on the same row.
 
 
@@ -131,6 +133,7 @@ def slurs(text):
 def bar_bytes(tokens, default, score, bank):
     """Encode one bar from its lowest note on and return that note too. Lengths, instrument and chord stay until they change."""
     low = min([pitch(re.split("[@:]", t.split("&")[-1].lstrip("^/"))[0]) for t in tokens if t not in "-~" and t not in score["kit"]] or [0])
+    low = min(low, HIGHEST_LOW)
     kit, out, rows, inst, chord = score["kit"], [], 1, default, None
     chord_out = None
     i = 0
@@ -150,7 +153,9 @@ def bar_bytes(tokens, default, score, bank):
         if "@" in token: token, name = token.split("@")
         want = None
         if "&" in token:
-            hit, token = token.split("&"); want = 0xc0 + bank.drum(kit[hit], score["instruments"][kit[hit]])
+            hit, token = token.split("&")
+            if kit[hit] in HATS: raise SystemExit(f"{hit}&{token}: a hat in front of a note makes it late, give the hat its own row")
+            want = 0xc0 + bank.drum(kit[hit], score["instruments"][kit[hit]])
         glide = token.startswith("/"); token = token.lstrip("/")
         if ":" in token:
             token, quality = token.split(":"); quality = bank.chord(quality)
