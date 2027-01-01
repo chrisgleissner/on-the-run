@@ -4,7 +4,7 @@ sidsource: 1.8
 title: "On the Run: Home Before Dark"
 author: "C. Gleissner"
 mode: PAL
-tempo: { frames: [8, 7], row: 0.25 }
+tempo: { frames: [8, 8], row: 0.25 }
 sids:
   - { id: sid1, address: "$D400", model: "8580", filter: { owner: v1, route: [1] } }
 kit: { k: kick, h: hat }

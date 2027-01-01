@@ -44,12 +44,11 @@ main            lda #frameRaster
 gameFrame
                 inc frame
                 jsr readMusicKey
-                jsr updateSound               ; First, so that the beat does not depend on the work of the tick.
                 lda state
                 cmp #matchState
                 bne +
-                jmp updateMatch
-+
+                jmp updateMatch               ; The raster interrupt plays the sound of a match.
++               jsr updateSound
                 jsr readMenuStick
                 tax
                 eor previousMenuStick

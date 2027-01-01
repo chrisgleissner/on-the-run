@@ -19,6 +19,7 @@ WAVES = {"tri": 0x10, "saw": 0x20, "pulse": 0x40, "noise": 0x80, "tri+pulse": 0x
 REST, HOLD, LAST_NOTE, GLIDE, TIE, END = 0x61, 0x60, 0x5f, 0xd0, 0xd1, 0xff
 FIRST_DRUM = 0x70
 FIRST_PITCH = 12
+SHORT_DRUM = 2   # Ticks of a drum in front of a note on the same row.
 
 
 def pitch(name):
@@ -81,7 +82,10 @@ class Bank:
         if name not in self.sources:
             self.sources[name] = data
             a, d, s, r = data["adsr"]
-            self.drums.append((name, a << 4 | d, self.table(data["wavetable"], None, True)))
+            short, left = [], SHORT_DRUM
+            for step in data["wavetable"]:
+                if left: short.append(dict(step, frames=min(left, step.get("frames", 1)))); left -= short[-1]["frames"]
+            self.drums.append((name, a << 4 | d, self.table(data["wavetable"], None, True), self.table(short, None, True)))
         return [d[0] for d in self.drums].index(name)
 
     def chord(self, name):
@@ -97,7 +101,7 @@ class Bank:
         for k, field in enumerate(fields):
             line("instrument" + field, [i[k + 1] for i in self.instruments])
         out.append("; " + " ".join(d[0] for d in self.drums))
-        line("drumAttack", [d[1] for d in self.drums]); line("drumWaves", [d[2] for d in self.drums])
+        line("drumAttack", [d[1] for d in self.drums]); line("drumWaves", [d[2] for d in self.drums]); line("drumShortWaves", [d[3] for d in self.drums])
         tones, starts = [], []
         for name in self.chords:
             starts.append(len(tones)); tones += CHORDS[name] + (0x80,)
@@ -164,6 +168,7 @@ def convert(path, bank):
     score = yaml.safe_load(open(path))
     ticks = score["tempo"]["frames"]; rows = score.get("rows", 16)
     ticks = (ticks * 2)[:2]
+    if ticks[0] != ticks[1] or not 5 <= ticks[0] <= 12: raise SystemExit(f"{path}: every row needs the same length, 5 to 12 frames")
     meter = str(score.get("meter", "4/4")); num, den = map(int, meter.split("/")); rows = num * 16 // den
     bars, index, orders, loop_bar = [], {}, [[], [], []], 0
     voices = {v["id"]: v for v in score["voices"]}

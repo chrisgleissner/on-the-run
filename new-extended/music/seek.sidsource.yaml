@@ -4,7 +4,7 @@ sidsource: 1.8
 title: "On the Run: Hide and Seek"
 author: "C. Gleissner"
 mode: PAL
-tempo: { frames: [7, 6], row: 0.25 }
+tempo: { frames: [7, 7], row: 0.25 }
 meter: 12/16
 sids:
   - { id: sid1, address: "$D400", model: "8580", filter: { owner: v1, route: [1] } }

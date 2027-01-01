@@ -1,5 +1,6 @@
 /* A small 6502 with just enough of a C64 around it to run the packed game: RAM, memory port,
-   raster line, joysticks. Bad lines steal their cycles; sprites, interrupts and sound are left out. */
+   raster line, joysticks. Bad lines steal their cycles; sprites and sound are left out. Set irqVector to
+   the game's raster interrupt to have it at the lines of a match. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -72,7 +73,12 @@ static const u8 cyc[256] = {
 6,6,2,8,3,3,5,5,3,2,2,2,3,4,6,6,2,5,2,8,4,4,6,6,2,4,2,7,4,4,7,7,6,6,2,8,3,3,5,5,4,2,2,2,5,4,6,6,2,5,2,8,4,4,6,6,2,4,2,7,4,4,7,7,
 2,6,2,6,3,3,3,3,2,2,2,2,4,4,4,4,2,6,2,6,4,4,4,4,2,5,2,5,5,5,5,5,2,6,2,6,3,3,3,3,2,2,2,2,4,4,4,4,2,5,2,5,4,4,4,4,2,4,2,4,4,4,4,4,
 2,6,2,8,3,3,5,5,2,2,2,2,4,4,6,6,2,5,2,8,4,4,6,6,2,4,2,7,4,4,7,7,2,6,2,8,3,3,5,5,2,2,2,2,4,4,6,6,2,5,2,8,4,4,6,6,2,4,2,7,4,4,7,7};
+static u16 irqVector; static int irqLine = 61;
 static void step(Machine *c) {
+    if (irqVector && c->line == irqLine && !(c->p & I)) {
+        push(c, c->pc >> 8); push(c, c->pc); push(c, (c->p & ~B) | U); c->p |= I; c->pc = irqVector; c->cycles += 7;
+        irqLine = irqLine == 61 ? 241 : 61; follow(c); return;
+    }
     u8 op = rd(c, c->pc++); u16 a = 0; u8 t; int cc = op & 3, mode = (op >> 2) & 7;
     c->cycles += cyc[op];
 #define F() rd(c, c->pc++)

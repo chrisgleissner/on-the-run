@@ -166,6 +166,7 @@ fineY                   .fill spriteCount+1
 animationTick           .fill 1
 newStick                .fill 1   ; Joystick bits pressed since the last tick of a match.
 bannerSkipped           .fill 1
+soundPhase              .fill 1   ; Divides the frames of an NTSC machine, 0..5.
 burstTime               .fill 1   ; Ticks left of a burst.
 burstStep               .fill 1
 burstSprite             .fill 1

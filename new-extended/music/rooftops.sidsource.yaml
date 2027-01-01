@@ -4,7 +4,7 @@ sidsource: 1.8
 title: "On the Run: Rooftops"
 author: "C. Gleissner"
 mode: PAL
-tempo: { frames: [6, 5], row: 0.25 }
+tempo: { frames: [5, 5], row: 0.25 }
 sids:
   - { id: sid1, address: "$D400", model: "8580", filter: { owner: v1, route: [1] } }
 kit: { k: kick, s: snare, h: hat, t: tom }

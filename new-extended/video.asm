@@ -52,10 +52,14 @@ _bitmap         lda #$14                      ; Both banks show the character RO
                 sta vicControlX
                 lda #vicBitmapControlY
                 sta vicControlY
+                lda state
+                beq _done
+                jsr soundOfMatch
                 jmp _done
 _banner         lda #bannerVicMemory
                 sta vicMemory
-                bne _done
+                jsr soundOfMatch
+                jmp _done
 _bottom         inc framesPassed
                 lda #fieldTop
                 sta vicRaster

@@ -92,14 +92,40 @@ readMusicKey    lda state
                 beq _done
                 cmp #0
                 beq _done
+                php
+                sei
                 jsr toggleMusic
+                plp
                 inc unsaved
                 lda state
                 bne _done                     ; The title shows the setting.
                 jmp showMusicState
 _done           rts
 
-; Advance effect, song and hum by one tick, before anything else in the tick, so that the beat is even.
+; Play one tick of sound from the raster interrupt of a match. So the beat stays exact, however long the
+; game works on a tick. The interrupted code gets its pointers back. Clobbers: A, X, Y.
+soundOfMatch    lda videoStandard
+                bne +
+                inc soundPhase                ; Five ticks in six frames of an NTSC machine.
+                lda soundPhase
+                cmp #ntscPhaseCount
+                bcc +
+                lda #0
+                sta soundPhase
+                rts
++
+        .for byte in songPointer, songPointer+1, chipPointer, chipPointer+1, scratchByte, secondScratchByte
+                lda byte
+                pha
+        .endfor
+                jsr updateSound
+        .for byte in secondScratchByte, scratchByte, chipPointer+1, chipPointer, songPointer+1, songPointer
+                pla
+                sta byte
+        .endfor
+                rts
+
+; Advance effect, song and hum by one tick.
 ; In: state, headGap. Out: SID registers. Clobbers: A, X, Y.
 updateSound     jsr continueEffect
                 lda effectWait                ; Only the lead of a single SID has to step aside.
@@ -168,11 +194,12 @@ _done           rts
 ; Start an effect unless a more important one is still sounding.
 ; In: A effect index. Out: the next tick strikes its first note. Clobbers: A, Y; X preserved.
 startEffect     tay
+                php
+                sei                           ; The sound of a match plays in an interrupt.
                 lda effectWait
                 beq +
                 cpy effectPriority            ; The table lists the effects by importance.
-                bcs +
-                rts
+                bcc _kept
 +               sty effectPriority
                 lda effectLow,y
                 sta effectPointer
@@ -180,6 +207,7 @@ startEffect     tay
                 sta effectPointer+1
                 lda #1
                 sta effectWait
+_kept           plp
                 rts
 
 ; Count down the current step, bend its pitch or strike the next one.
