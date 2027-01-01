@@ -1,4 +1,5 @@
-# On the Run: Catch Me If You Can. Swung funk in A minor; the second voice hunts the first with its own tune.
+# On the Run: Catch Me If You Can. Funk in A minor: two notes of the bass, two of the chords.
+# In the chase the second voice follows the lead at eight rows, then at four, and at last they run together.
 # Voice 1: bass and drums. Voice 2: chords, hats and the follower. Voice 3: the lead, which effects may borrow.
 sidsource: 1.8
 title: "On the Run: Catch Me If You Can"
@@ -7,13 +8,12 @@ mode: PAL
 tempo: { frames: [6, 6], row: 0.25 }
 sids:
   - { id: sid1, address: "$D400", model: "8580", filter: { owner: v1, route: [1] } }
-kit: { k: kick, s: snare, h: hat, o: open, t: tom }
+kit: { k: kick, s: snare, h: hat, t: tom }
 instruments:
   kick: { waveform: tri, adsr: [0, 8, 0, 0], wavetable: [{ wave: noise, note: A6 }, { wave: pulse, note: G3 }, { wave: tri, note: C3 }, { wave: tri, note: G2 }, { wave: tri, note: D2 }, { wave: tri, note: A1 }], filtertable: [{ cutoff: 1900, resonance: 4 }] }
   snare: { waveform: noise, adsr: [0, 8, 0, 1], wavetable: [{ wave: pulse, note: A3 }, { wave: noise, note: A6 }, { wave: pulse, note: E3 }, { wave: noise, note: E6, frames: 3 }, { wave: noise, note: B5 }], filtertable: [{ cutoff: 2000, resonance: 2 }] }
-  tom: { waveform: tri, adsr: [0, 8, 0, 1], wavetable: [{ wave: noise, note: A5 }, { wave: tri, note: A3 }, { wave: tri, note: F3 }, { wave: tri, note: D3 }, { wave: tri, note: A2 }], filtertable: [{ cutoff: 1900, resonance: 3 }] }
   hat: { waveform: noise, adsr: [0, 2, 0, 0], wavetable: [{ wave: noise, note: A#7 }, { wave: noise, note: G7 }] }
-  open: { waveform: noise, adsr: [0, 7, 0, 2], wavetable: [{ wave: noise, note: G7 }] }
+  tom: { waveform: tri, adsr: [0, 8, 0, 1], wavetable: [{ wave: noise, note: A5 }, { wave: tri, note: A3 }, { wave: tri, note: F3 }, { wave: tri, note: D3 }, { wave: tri, note: A2 }], filtertable: [{ cutoff: 1900, resonance: 3 }] }
   bass: { waveform: pulse, adsr: [0, 9, 11, 2], pulsetable: { steps: [{ set: 0.48 }, { add: -32, frames: 12 }] }, filtertable: [{ cutoff: 560, resonance: 11 }, { add: -40, frames: 10 }] }
   pop: { waveform: pulse, pulse_width: 0.3, adsr: [0, 6, 2, 1], filtertable: [{ cutoff: 1900, resonance: 12 }, { add: -140, frames: 9 }] }
   clav: { waveform: pulse, adsr: [0, 6, 0, 1], pulse_width: 0.2, wavetable: [{ note: chord }], pulsetable: { steps: [{ set: 0.2 }, { add: 60, frames: 12 }] } }
@@ -28,190 +28,182 @@ voices:
     instrument: bass
     role: bass
     patterns:
-      sneak:
+      funk4:
         length: 0.25
         groove: >-
-          k&A1 ~ A2@pop - s ~ G1 A1 - A1 k&E2 ~ s ~ C2 C#2 |
-          k&D2 ~ D3@pop - s ~ C2 D2 - D2 k&A1 ~ s ~ G1 G#1 |
-          k&A1 ~ - A1 s ~ A2@pop G1 - A1 k&A1 E2 s A2@pop C2 C#2 |
-          k&D2 ~ D3@pop - s ~ C2 D2 - D2 k&A1 ~ s ~ G1 G#1 |
-          k&A1 ~ A2@pop - s ~ G1 A1 - A1 k&E2 ~ s ~ C2 C#2 |
-          k&D2 ~ - D2 s ~ D3@pop C2 - D2 k&D2 A1 s D3@pop G1 G#1 |
-          k&A1 A1 - A2@pop s - G1 A1 k&E2 ~ - G1 s ~ C2 C#2 |
-          k&D2 ~ D3@pop - s ~ C2 D2 s - k&F#2 s - s s s
-      strut:
+          k&A1 - A1 - s - A2@pop - k&A1 - A1 - s - C2 - |
+          k&D2 - D2 - s - D3@pop - k&D2 - D2 - s - G1 - |
+          k&A1 - A1 - s - A2@pop - k&A1 - A1 - s - C2 - |
+          k&D2 - D2 - s - D3@pop - k&D2 - s - s - s s
+      funk:
         length: 0.25
         groove: >-
-          k&A1 ~ A2@pop - s ~ G1 A1 - A1 k&E2 ~ s ~ C2 C#2 |
-          k&D2 ~ D3@pop - s ~ C2 D2 - D2 k&A1 ~ s ~ G1 G#1 |
-          k&A1 ~ - A1 s ~ A2@pop G1 - A1 k&A1 E2 s A2@pop C2 C#2 |
-          k&D2 D2 - D3@pop s - C2 D2 k&A1 ~ - C2 s ~ E1 F1 |
-          k&F1 ~ F2@pop - s ~ D#2 F1 - F1 k&C2 ~ s ~ E1 D#2 |
-          k&E1 ~ E2@pop - s ~ D2 E1 - E1 k&B1 ~ s ~ G1 G#1 |
-          k&A1 A1 - A2@pop s - G1 A1 k&E2 ~ - G1 s ~ D2 D#2 |
-          k&E1 ~ E2@pop - s ~ D2 E1 - E1 k&G#1 ~ s ~ G1 G#1
-      strutb:
+          k&A1 - A1 - s - A2@pop - k&A1 - A1 - s - C2 - |
+          k&D2 - D2 - s - D3@pop - k&D2 - D2 - s - G1 - |
+          k&A1 - A1 - s - A2@pop - k&A1 - A1 - s - C2 - |
+          k&D2 - D2 - s - D3@pop - k&D2 - D2 - s - E1 - |
+          k&F1 - F1 - s - F2@pop - k&F1 - F1 - s - D1 - |
+          k&E1 - E1 - s - E2@pop - k&E1 - E1 - s - G1 - |
+          k&A1 - A1 - s - A2@pop - k&A1 - A1 - s - D1 - |
+          k&E1 - E1 - s - E2@pop - k&E1 - E1 - s - B1 -
+      funkb:
         length: 0.25
         groove: >-
-          k&A1 ~ - A1 s ~ A2@pop G1 - A1 k&A1 E2 s A2@pop C2 C#2 |
-          k&D2 ~ D3@pop - s ~ C2 D2 - D2 k&A1 ~ s ~ G1 G#1 |
-          k&A1 ~ A2@pop - s ~ G1 A1 - A1 k&E2 ~ s ~ C2 C#2 |
-          k&D2 ~ - D2 s ~ D3@pop C2 - D2 k&D2 A1 s D3@pop E1 F1 |
-          k&F1 F1 - F2@pop s - D#2 F1 k&C2 ~ - D#2 s ~ E1 D#2 |
-          k&E1 ~ - E1 s ~ E2@pop D2 - E1 k&E1 B1 s E2@pop G1 G#1 |
-          k&A1 ~ A2@pop - s ~ G1 A1 - A1 k&E2 ~ s ~ D2 D#2 |
-          k&E1 ~ E2@pop - s ~ D2 E1 k&G#1 - s B1 s s t t
+          k&A1 - A1 - s - A2@pop - k&A1 - A1 - s - C2 - |
+          k&D2 - D2 - s - D3@pop - k&D2 - D2 - s - G1 - |
+          k&A1 - A1 - s - A2@pop - k&A1 - A1 - s - C2 - |
+          k&D2 - D2 - s - D3@pop - k&D2 - D2 - s - E1 - |
+          k&F1 - F1 - s - F2@pop - k&F1 - F1 - s - D1 - |
+          k&E1 - E1 - s - E2@pop - k&E1 - E1 - s - G1 - |
+          k&A1 - A1 - s - A2@pop - k&A1 - A1 - s - D1 - |
+          k&E1 - E1 - s - E2@pop - k&E1 - s - s - t t
       run:
         length: 0.25
         groove: >-
-          k&F1 - F2 - s - F2 F1 k&F1 - F2 - s - F2 F2 |
-          k&G1 - G2 - s - G2 G1 k&G1 - G2 - s - G2 G2 |
-          k&E1 - E2 - s - E2 E1 k&E1 - E2 - s - E2 E2 |
-          k&A1 - A2 - s - A2 A1 k&A1 - A2 - s - A2 A2 |
-          k&D2 - D3 - s - D3 D2 k&D2 - D3 - s - D3 D3 |
-          k&E1 - E2 - s - E2 E1 k&E1 - E2 - s - E2 E2 |
-          k&F1 - F2 - s - F2 F1 k&F1 - F2 - s - F2 F2 |
-          k&E1 - E2 - s - E2 E1 k&G#1 - G#2 s s E2 s s
+          k&F1 - F1 - s - F1 - k&F1 - F1 - s - F1 - |
+          k&G1 - G1 - s - G1 - k&G1 - G1 - s - D1 - |
+          k&E1 - E1 - s - E1 - k&E1 - E1 - s - G1 - |
+          k&A1 - A1 - s - A1 - k&A1 - A1 - s - C2 - |
+          k&D2 - D2 - s - D2 - k&D2 - D2 - s - D1 - |
+          k&E1 - E1 - s - E1 - k&E1 - E1 - s - E1 - |
+          k&F1 - F1 - s - F1 - k&F1 - F1 - s - D1 - |
+          k&E1 - E1 - s - E1 - k&E1 - s - s - s s
       float:
         length: 0.25
         groove: >-
-          k&A1 ~ ~ ~ ~ ~ E2 ~ s ~ ~ ~ ~ ~ G1 /A1 |
-          k&A1 ~ ~ - ~ ~ k&A1 ~ s ~ ~ ~ - E2 /G2 ~ |
-          k&F1 ~ ~ ~ ~ ~ C2 ~ s ~ ~ ~ ~ ~ E1 /F1 |
-          k&F1 ~ ~ - ~ ~ k&F1 ~ s ~ ~ ~ - C2 /D2 ~ |
-          k&C2 ~ ~ ~ ~ ~ G2 ~ s ~ ~ ~ ~ ~ B1 /C2 |
-          k&C2 ~ ~ - ~ ~ k&C2 ~ s ~ ~ ~ - E2 /D2 ~ |
-          k&G1 ~ ~ ~ ~ ~ D2 ~ s ~ ~ ~ ~ ~ A1 /G1 |
-          k&G1 ~ ~ - ~ ~ k&G1 ~ s ~ ~ - G1 - s s
+          k&A1 ~ ~ ~ s&A1 ~ ~ ~ k&A1 ~ ~ ~ s&A1 ~ ~ ~ |
+          k&A1 ~ ~ ~ s&A1 ~ ~ ~ k&A1 ~ ~ ~ s&A1 ~ ~ ~ |
+          k&F1 ~ ~ ~ s&F1 ~ ~ ~ k&F1 ~ ~ ~ s&F1 ~ ~ ~ |
+          k&F1 ~ ~ ~ s&F1 ~ ~ ~ k&F1 ~ ~ ~ s&F1 ~ ~ ~ |
+          k&C2 ~ ~ ~ s&C2 ~ ~ ~ k&C2 ~ ~ ~ s&C2 ~ ~ ~ |
+          k&C2 ~ ~ ~ s&C2 ~ ~ ~ k&C2 ~ ~ ~ s&C2 ~ ~ ~ |
+          k&G1 ~ ~ ~ s&G1 ~ ~ ~ k&G1 ~ ~ ~ s&G1 ~ ~ ~ |
+          k&G1 ~ ~ ~ s&G1 ~ ~ ~ k&G1 ~ ~ ~ s&G1 ~ ~ ~
       climb:
         length: 0.25
         groove: >-
-          k&E1 - E1 - E1 - E1 - s - E1 - E1 - E1 - |
           k&E1 - E1 - s - E1 - k&E1 - E1 - s - E1 - |
-          k&E1 - s - k&E1 - s - k&E1 - s - k&E1 - s - |
-          k&E1 s s s k&E1 s s s s s s s t t t t
-      solo:
+          k&E1 - E1 - s - E1 - k&E1 - E1 - s - E1 - |
+          k&E1 - E1 - s - E1 - k&E1 - E1 - s - E1 - |
+          k&E1 - s - s - s - s s s s t t t t
+      chase:
         length: 0.25
         groove: >-
-          k&A1 - A2@pop A1 s A2@pop - C2 /D2 ~ k&D2 - s E2 G2@pop /A2 |
-          - A1 k&A1 - s - C3@pop /D3 - C3@pop k&A1 G2@pop s - E2 /D#2 |
-          k&D2 - D3@pop D2 s C3@pop - A1 /C2 ~ k&D2 - s F#2 A2@pop /C3 |
-          - D2 k&D2 - s - D3@pop C3@pop A2 G2 k&F#2 E2 s D2 C2 G#1 |
-          k&A1 A1 A2@pop - s A1 G2@pop A2@pop - A1 k&C2 /C#2 s E2 G2@pop E2 |
-          k&A1 - E3@pop D3@pop s C3@pop A2@pop G2 k&E2 - D#2 D2 s C2 A1 G1 |
-          k&D2 D2 D3@pop - s D2 C3@pop D3@pop - D2 k&F2 /F#2 s A2 C3@pop A2 |
-          k&D2 - s D3@pop - s C3@pop - s A2@pop s F#2 s s t t
-      vamp:
+          k&A1 - A1 A1 s - G2@pop - k&A1 - A1 A1 s - A2@pop - |
+          k&D2 - D2 D2 s - C3@pop - k&D2 - D2 D2 s - D3@pop - |
+          k&A1 - A1 A1 s - G2@pop - k&A1 - A1 A1 s - A2@pop - |
+          k&D2 - D2 D2 s - C3@pop - k&D2 - D2 D2 s - D3@pop - |
+          k&A1 - A1 A1 s - G2@pop - k&A1 - A1 A1 s - A2@pop - |
+          k&D2 - D2 D2 s - C3@pop - k&D2 - D2 D2 s - D3@pop - |
+          k&A1 - A1 A1 s - G2@pop - k&A1 - A1 A1 s - A2@pop - |
+          k&D2 - D2 D2 s - C3@pop - k&D2 - D2 D2 s - D3@pop - |
+          k&A1 - A1 A1 s - G2@pop - k&A1 - A1 A1 s - A2@pop - |
+          k&D2 - D2 D2 s - C3@pop - k&D2 - D2 D2 s - D3@pop - |
+          k&A1 - A1 A1 s - G2@pop - k&A1 - A1 A1 s - A2@pop - |
+          k&D2 - D2 D2 s - C3@pop - k&D2 - D2 D2 s - D3@pop - |
+          k&A1 - A1 A1 s - G2@pop - k&A1 - A1 A1 s - A2@pop - |
+          k&D2 - D2 D2 s - C3@pop - k&D2 - D2 D2 s - D3@pop - |
+          k&A1 - A1 A1 s - G2@pop - k&A1 - A1 A1 s - A2@pop - |
+          k&D2 - D2 D2 s - C3@pop - k&D2 - s - s - t t
+      slap:
         length: 0.25
         groove: >-
-          k&A1 ~ A2@pop - s ~ G1 A1 - A1 k&E2 ~ s ~ C2 C#2 |
-          k&D2 ~ - D2 s ~ D3@pop C2 - D2 k&D2 A1 s D3@pop G1 G#1 |
-          k&A1 A1 - A2@pop s - G1 A1 k&E2 ~ - G1 s ~ C2 C#2 |
-          k&D2 ~ D3@pop - s ~ C2 D2 - D2 k&A1 ~ s ~ G1 G#1 |
-          k&A1 ~ - A1 s ~ A2@pop G1 - A1 k&A1 E2 s A2@pop C2 C#2 |
-          k&D2 D2 - D3@pop s - C2 D2 k&A1 ~ - C2 s ~ G1 G#1 |
-          k&A1 ~ A2@pop - s ~ G1 A1 - A1 k&E2 ~ s ~ C2 C#2 |
-          k&D2 ~ - D2 s ~ D3@pop C2 - D2 k&D2 A1 s D3@pop G1 G#1 |
-          k&A1 A1 - A2@pop s - G1 A1 k&E2 ~ - G1 s ~ C2 C#2 |
-          k&D2 ~ D3@pop - s ~ C2 D2 - D2 k&A1 ~ s ~ G1 G#1 |
-          k&A1 ~ - A1 s ~ A2@pop G1 - A1 k&A1 E2 s A2@pop C2 C#2 |
-          k&D2 ~ D3@pop - s ~ C2 D2 - D2 k&A1 ~ s ~ G1 G#1 |
-          k&A1 ~ - A1 s ~ A2@pop G1 - A1 k&A1 E2 s A2@pop C2 C#2 |
-          k&D2 ~ D3@pop - s ~ C2 D2 - D2 k&A1 ~ s ~ G1 G#1 |
-          k&A1 A1 - A2@pop s - G1 A1 k&E2 ~ - G1 s ~ C2 C#2 |
-          k&D2 ~ D3@pop - s ~ G1 D2 s - k&C2 s - s s s
+          k&A1 - A2@pop A1 s - G2@pop A2@pop k&A1 - C3@pop A1 s - D3@pop E3@pop |
+          k&D2 - D3@pop D2 s - C3@pop D3@pop k&D2 - F#3@pop D2 s - A2@pop C3@pop |
+          k&A1 - A2@pop A1 s - G2@pop A2@pop k&A1 - E3@pop A1 s - D3@pop C3@pop |
+          k&D2 - D3@pop D2 s - C3@pop A2@pop k&E2 - s - s s t t
       home:
         length: 0.25
         groove: >-
-          k&A1 ~ A2@pop - s ~ G1 A1 - A1 k&E2 ~ s ~ C2 C#2 |
-          k&D2 ~ D3@pop - s ~ C2 D2 - D2 k&A1 ~ s ~ G1 G#1 |
-          k&F1 ~ F2@pop - s ~ D#2 F1 - F1 k&C2 ~ s ~ E1 F1 |
-          k&E1 - E2 - s - s E1 k&E1 - - - - - - -
+          k&A1 - A1 - s - A2@pop - k&A1 - A1 - s - C2 - |
+          k&D2 - D2 - s - D3@pop - k&D2 - D2 - s - E1 - |
+          k&F1 - F1 - s - F2@pop - k&F1 - F1 - s - D1 - |
+          k&E1 - E1 - s - E1 - k&E1 - - - s - - -
   - id: 2
     name: keys
     instrument: clav
     role: arp
     patterns:
-      clav:
+      chak:
         length: 0.25
         groove: >-
-          h - C3:6 h h - h C3:6 - C3:6 h - h C3:6 h h |
-          h A2:m6 h - h - A2:m6 h o - h A2:m6 h - A2:m6 h |
-          C3:6 - h h h C3:6 - h h - C3:6 - h h o - |
-          h A2:m6 h - h - A2:m6 h o - h A2:m6 h - A2:m6 h
+          h h h h C3:6 h C3:6 h h h h h C3:6 h C3:6 h |
+          h h h h A2:m6 h A2:m6 h h h h h A2:m6 h A2:m6 h |
+          h h h h C3:6 h C3:6 h h h h h C3:6 h C3:6 h |
+          h h h h A2:m6 h A2:m6 h h h h h A2:m6 h A2:m6 h
       keys:
         length: 0.25
         groove: >-
-          h - C3:6 h h - h C3:6 - C3:6 h - h C3:6 h h |
-          h A2:m6 h - h - A2:m6 h o - h A2:m6 h - A2:m6 h |
-          C3:6 - h h h C3:6 - h h - C3:6 - h h o - |
-          h A2:m6 h - h - A2:m6 h o - h A2:m6 h - A2:m6 h |
-          h - A2:m7 h h - h A2:m7 - A2:m7 h - h A2:m7 h h |
-          h G2:6 h - h - G2:6 h o - h G2:6 h - G2:6 h |
-          C3:6 - h h h C3:6 - h h - C3:6 - h h o - |
-          h E3:7 h - h - E3:7 h o - h E3:7 h - E3:7 h
-      pump:
-        length: 0.25
-        groove: >-
-          A3@drop C4@drop E4@drop h E4@drop C4@drop E4@drop h A3@drop C4@drop E4@drop h E4@drop C4@drop o ~ |
-          B3@drop D4@drop G4@drop h G4@drop D4@drop G4@drop h B3@drop D4@drop G4@drop h G4@drop D4@drop o ~ |
-          B3@drop D4@drop G4@drop h G4@drop D4@drop G4@drop h B3@drop D4@drop G4@drop h G4@drop D4@drop o ~ |
-          C4@drop E4@drop A4@drop h A4@drop E4@drop A4@drop h C4@drop E4@drop A4@drop h A4@drop E4@drop o ~ |
-          A3@drop D4@drop F4@drop h F4@drop D4@drop F4@drop h A3@drop D4@drop F4@drop h F4@drop D4@drop o ~ |
-          B3@drop E4@drop G4@drop h G4@drop E4@drop G4@drop h B3@drop E4@drop G4@drop h G4@drop E4@drop o ~ |
-          A3@drop C4@drop E4@drop h E4@drop C4@drop E4@drop h A3@drop C4@drop E4@drop h E4@drop C4@drop o ~ |
-          G#3@drop D4@drop E4@drop h E4@drop D4@drop E4@drop h G#3@drop D4@drop E4@drop h E4@drop D4@drop o ~
-      drops:
-        length: 0.25
-        groove: >-
-          A3@drop E4@drop B4@drop A3@drop E4@drop B4@drop A3@drop E4@drop B4@drop A3@drop E4@drop B4@drop A3@drop E4@drop B4@drop E4@drop |
-          A3@drop E4@drop G4@drop A3@drop E4@drop G4@drop A3@drop E4@drop G4@drop A3@drop E4@drop G4@drop A3@drop E4@drop G4@drop E4@drop |
-          A3@drop E4@drop G4@drop A3@drop E4@drop G4@drop A3@drop E4@drop G4@drop A3@drop E4@drop G4@drop A3@drop E4@drop G4@drop E4@drop |
-          A3@drop C4@drop F4@drop A3@drop C4@drop F4@drop A3@drop C4@drop F4@drop A3@drop C4@drop F4@drop A3@drop C4@drop F4@drop C4@drop |
-          B3@drop E4@drop G4@drop B3@drop E4@drop G4@drop B3@drop E4@drop G4@drop B3@drop E4@drop G4@drop B3@drop E4@drop G4@drop E4@drop |
-          G3@drop C4@drop E4@drop G3@drop C4@drop E4@drop G3@drop C4@drop E4@drop G3@drop C4@drop E4@drop G3@drop C4@drop E4@drop C4@drop |
-          A3@drop D4@drop G4@drop A3@drop D4@drop G4@drop A3@drop D4@drop G4@drop A3@drop D4@drop G4@drop A3@drop D4@drop G4@drop D4@drop |
-          B3@drop D4@drop G4@drop B3@drop D4@drop G4@drop B3@drop D4@drop G4@drop B3@drop D4@drop G4@drop B3@drop D4@drop G4@drop D4@drop
-      tense:
-        length: 0.25
-        groove: >-
-          G#2:dim7@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
-          ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
-          B2:dim7@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
-          D3:dim7@pad ~ ~ ~ ~ ~ ~ ~ F3:dim7@pad ~ ~ ~ ~ ~ ~ ~
-      slap:
-        length: 0.25
-        groove: >-
-          h - h h - - h - h h - - - h h - |
-          h - h - h C3:6 h - - h h - C3:6 - h o |
-          h - h h - - h - h h - - - h h - |
-          h - h - h A2:m6 h - - h h - A2:m6 - h o
-      chaser:
-        length: 0.25
-        groove: >-
-          - - - - - - - - G3@hunt ~ G3@hunt E3@hunt ~ A3@hunt G4@hunt ~ |
-          E4@hunt D4@hunt C4@hunt ~ - - - - A3@hunt ~ A3@hunt F#3@hunt ~ C4@hunt A4@hunt ~ |
-          F#4@hunt E4@hunt D4@hunt ~ - - - - C4@hunt ~ C4@hunt A3@hunt ~ E4@hunt C5@hunt ~ |
-          A4@hunt G4@hunt E4@hunt ~ - - - - D4@hunt ~ D4@hunt A3@hunt ~ F#4@hunt A4@hunt ~ |
-          - - - - G4@hunt ~ ~ E4@hunt ~ ~ A4@hunt ~ ~ ~ G4@hunt ~ |
-          E4@hunt ~ ~ ~ F#4@hunt ~ ~ D4@hunt ~ ~ A4@hunt ~ ~ ~ F#4@hunt ~ |
-          D4@hunt ~ ~ ~ G4@hunt ~ ~ E4@hunt ~ ~ C5@hunt ~ ~ ~ A4@hunt ~ |
-          G4@hunt ~ ~ ~ A4@hunt ~ ~ F#4@hunt ~ ~ D4@hunt ~ ~ ~ C4@hunt ~ |
-          A3@hunt ~ E4@hunt ~ G4@hunt ~ A4@hunt ~ ~ ~ G4@hunt ~ E4@hunt ~ C4@hunt ~ |
-          ~ ~ D4@hunt ~ F#4@hunt ~ A4@hunt ~ ~ ~ F#4@hunt ~ D4@hunt ~ C4@hunt ~ |
-          ~ ~ E4@hunt ~ G4@hunt ~ C5@hunt ~ ~ ~ A4@hunt ~ G4@hunt ~ E4@hunt ~ |
-          ~ ~ F#4@hunt ~ A4@hunt ~ D5@hunt ~ ~ ~ C5@hunt ~ A4@hunt ~ F#4@hunt ~ |
-          G4@hunt ~ G4@hunt E4@hunt ~ A4@hunt G4@hunt ~ ~ ~ E4@hunt ~ - - - - |
-          A4@hunt ~ A4@hunt F#4@hunt ~ B4@hunt A4@hunt ~ ~ ~ F#4@hunt ~ - - - - |
-          G4@hunt ~ G4@hunt ~ E4@hunt ~ ~ ~ A4@hunt ~ ~ ~ G4@hunt ~ E4@hunt ~ |
-          C5@hunt ~ C5@hunt ~ A4@hunt ~ ~ ~ D5@hunt ~ ~ ~ C5@hunt ~ A4@hunt ~
+          h h h h C3:6 h C3:6 h h h h h C3:6 h C3:6 h |
+          h h h h A2:m6 h A2:m6 h h h h h A2:m6 h A2:m6 h |
+          h h h h C3:6 h C3:6 h h h h h C3:6 h C3:6 h |
+          h h h h A2:m6 h A2:m6 h h h h h A2:m6 h A2:m6 h |
+          h h h h A2:m7 h A2:m7 h h h h h A2:m7 h A2:m7 h |
+          h h h h G2:6 h G2:6 h h h h h G2:6 h G2:6 h |
+          h h h h C3:6 h C3:6 h h h h h C3:6 h C3:6 h |
+          h h h h E3:7 h E3:7 h h h h h E3:7 h E3:7 h
       keyh:
         length: 0.25
         groove: >-
-          h - C3:6 h h - h C3:6 - C3:6 h - h C3:6 h h |
-          h A2:m6 h - h - A2:m6 h o - h A2:m6 h - A2:m6 h |
-          A2:m7 - h h h A2:m7 - h h - A2:m7 - h h o - |
-          E3:7 - - E3:7 - - E3:7 - E3:7 - - - - - - -
+          h h h h C3:6 h C3:6 h h h h h C3:6 h C3:6 h |
+          h h h h A2:m6 h A2:m6 h h h h h A2:m6 h A2:m6 h |
+          h h h h A2:m7 h A2:m7 h h h h h A2:m7 h A2:m7 h |
+          h h h h E3:7 h E3:7 h h h h h E3:7 h E3:7 h
+      pump:
+        length: 0.25
+        groove: >-
+          A3@drop C4@drop F4@drop A4@drop A3@drop C4@drop F4@drop A4@drop A3@drop C4@drop F4@drop A4@drop A3@drop C4@drop F4@drop A4@drop |
+          B3@drop D4@drop G4@drop B4@drop B3@drop D4@drop G4@drop B4@drop B3@drop D4@drop G4@drop B4@drop B3@drop D4@drop G4@drop B4@drop |
+          B3@drop E4@drop G4@drop B4@drop B3@drop E4@drop G4@drop B4@drop B3@drop E4@drop G4@drop B4@drop B3@drop E4@drop G4@drop B4@drop |
+          C4@drop E4@drop A4@drop C5@drop C4@drop E4@drop A4@drop C5@drop C4@drop E4@drop A4@drop C5@drop C4@drop E4@drop A4@drop C5@drop |
+          A3@drop D4@drop F4@drop A4@drop A3@drop D4@drop F4@drop A4@drop A3@drop D4@drop F4@drop A4@drop A3@drop D4@drop F4@drop A4@drop |
+          B3@drop E4@drop G4@drop B4@drop B3@drop E4@drop G4@drop B4@drop B3@drop E4@drop G4@drop B4@drop B3@drop E4@drop G4@drop B4@drop |
+          C4@drop F4@drop A4@drop C5@drop C4@drop F4@drop A4@drop C5@drop C4@drop F4@drop A4@drop C5@drop C4@drop F4@drop A4@drop C5@drop |
+          B3@drop E4@drop G#4@drop B4@drop B3@drop E4@drop G#4@drop B4@drop B3@drop E4@drop G#4@drop B4@drop B3@drop E4@drop G#4@drop B4@drop
+      drops:
+        length: 0.25
+        groove: >-
+          A3@drop E4@drop G4@drop E4@drop A3@drop E4@drop G4@drop E4@drop A3@drop E4@drop G4@drop E4@drop A3@drop E4@drop G4@drop E4@drop |
+          C4@drop E4@drop G4@drop E4@drop C4@drop E4@drop G4@drop E4@drop C4@drop E4@drop G4@drop E4@drop C4@drop E4@drop G4@drop E4@drop |
+          A3@drop C4@drop F4@drop C4@drop A3@drop C4@drop F4@drop C4@drop A3@drop C4@drop F4@drop C4@drop A3@drop C4@drop F4@drop C4@drop |
+          A3@drop C4@drop F4@drop C4@drop A3@drop C4@drop F4@drop C4@drop A3@drop C4@drop F4@drop C4@drop A3@drop C4@drop F4@drop C4@drop |
+          G3@drop E4@drop G4@drop E4@drop G3@drop E4@drop G4@drop E4@drop G3@drop E4@drop G4@drop E4@drop G3@drop E4@drop G4@drop E4@drop |
+          G3@drop C4@drop E4@drop C4@drop G3@drop C4@drop E4@drop C4@drop G3@drop C4@drop E4@drop C4@drop G3@drop C4@drop E4@drop C4@drop |
+          B3@drop D4@drop G4@drop D4@drop B3@drop D4@drop G4@drop D4@drop B3@drop D4@drop G4@drop D4@drop B3@drop D4@drop G4@drop D4@drop |
+          B3@drop D4@drop G4@drop D4@drop B3@drop D4@drop G4@drop D4@drop B3@drop D4@drop G4@drop D4@drop B3@drop D4@drop G4@drop D4@drop
+      tense:
+        length: 0.25
+        groove: >-
+          E3:7@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          G#3@drop B3@drop D4@drop F4@drop G#3@drop B3@drop D4@drop F4@drop G#3@drop B3@drop D4@drop F4@drop G#3@drop B3@drop D4@drop F4@drop |
+          B3@drop D4@drop F4@drop G#4@drop B3@drop D4@drop F4@drop G#4@drop B3@drop D4@drop F4@drop G#4@drop B3@drop D4@drop F4@drop G#4@drop
+      slap:
+        length: 0.25
+        groove: >-
+          h h h h C3:6 h h h h h h h C3:6 h h h |
+          h h h h A2:m6 h h h h h h h A2:m6 h h h |
+          h h h h C3:6 h h h h h h h C3:6 h h h |
+          h h h h A2:m6 h h h h h h h E3:7 h h h
+      chaser:
+        length: 0.25
+        groove: >-
+          - - - - - - - - G4@hunt ~ G4@hunt ~ E4@hunt ~ A4@hunt ~ |
+          - - - - - - - - F#4@hunt ~ F#4@hunt ~ D4@hunt ~ A4@hunt ~ |
+          - - - - - - - - G4@hunt ~ E4@hunt ~ A4@hunt ~ C5@hunt ~ |
+          - - - - - - - - A4@hunt ~ F#4@hunt ~ D4@hunt ~ ~ ~ |
+          - - - - G4@hunt ~ G4@hunt ~ - - - - E4@hunt ~ A4@hunt ~ |
+          - - - - F#4@hunt ~ F#4@hunt ~ - - - - D4@hunt ~ A4@hunt ~ |
+          - - - - A4@hunt ~ C5@hunt ~ - - - - G4@hunt ~ E4@hunt ~ |
+          - - - - F#4@hunt ~ A4@hunt ~ - - - - D5@hunt ~ C5@hunt ~ |
+          - - - - C4@hunt ~ ~ ~ E4@hunt ~ ~ ~ G4@hunt ~ ~ ~ |
+          A4@hunt ~ ~ ~ A4@hunt ~ ~ ~ F#4@hunt ~ ~ ~ D4@hunt ~ ~ ~ |
+          C4@hunt ~ ~ ~ E4@hunt ~ ~ ~ G4@hunt ~ ~ ~ C5@hunt ~ ~ ~ |
+          A4@hunt ~ ~ ~ F#4@hunt ~ ~ ~ A4@hunt ~ ~ ~ D5@hunt ~ ~ ~ |
+          E5@hunt ~ E5@hunt ~ C5@hunt ~ ~ ~ E5@hunt ~ E5@hunt ~ C5@hunt ~ ~ ~ |
+          F#5@hunt ~ F#5@hunt ~ D5@hunt ~ ~ ~ F#5@hunt ~ F#5@hunt ~ D5@hunt ~ ~ ~ |
+          A5@hunt ~ A5@hunt ~ E5@hunt ~ ~ ~ A5@hunt ~ A5@hunt ~ E5@hunt ~ ~ ~ |
+          D5@hunt ~ C5@hunt ~ A4@hunt ~ F#4@hunt ~ D4@hunt ~ ~ ~ - - - -
   - id: 3
     name: lead
     instrument: lead
@@ -220,102 +212,113 @@ voices:
       calls:
         length: 0.25
         groove: >-
+          G4 ~ G4 ~ E4 ~ ~ ~ A4 ~ G4 ~ E4 ~ ~ ~ |
           - - - - - - - - - - - - - - - - |
-          - - - - - - - - G4 - G4 - E4 ~ - - |
-          - - - - - - - - - - - - - - - - |
-          - - - - - - A4 ~ G4 ~ E4 ~ - - - -
+          G5 ~ G5 ~ E5 ~ ~ ~ A5 ~ G5 ~ E5 ~ ~ ~ |
+          - - - - - - - - A5 ~ F#5 ~ D5 ~ ~ ~
       hook:
         length: 0.25
         groove: >-
-          G4 ~ G4 E4 ~ A4 G5 ~ ~ ~ E5 ~ - - - - |
-          - - E5 D5 C5 ~ A4 ~ C5 ~ ~ A4 ~ ~ - - |
-          G4 ~ G4 E4 ~ A4 G5 ~ ~ ~ E5 ~ - - - - |
-          - - C5 D5 /D#5 ~ D5 C5 A4 ~ ~ ~ ~ ~ - - |
-          A4 ~ A4 F4 ~ C5 A5 ~ ~ ~ E5 ~ - - - - |
-          G4 ~ G4 E4 ~ B4 G5 ~ ~ ~ D5 ~ - - - - |
-          - - C5 D5 /E5 ~ G5 ~ A5 ~ ~ ~ ~ ~ G5 ~ |
-          G#5 ~ ~ E5 ~ ~ D5 ~ B4 ~ ~ ~ - - - -
+          G4 ~ G4 ~ E4 ~ A4 ~ G5 ~ ~ ~ E5 ~ - - |
+          - - - - E5 ~ D5 ~ C5 ~ ~ ~ A4 ~ - - |
+          G4 ~ G4 ~ E4 ~ A4 ~ G5 ~ ~ ~ E5 ~ - - |
+          - - - - D5 ~ E5 ~ F#5 ~ D5 ~ A4 ~ - - |
+          A4 ~ A4 ~ E4 ~ C5 ~ A5 ~ ~ ~ E5 ~ - - |
+          G4 ~ G4 ~ E4 ~ B4 ~ G5 ~ ~ ~ D5 ~ - - |
+          - - - - C5 ~ D5 ~ E5 ~ G5 ~ A5 ~ ~ ~ |
+          G#5 ~ ~ ~ E5 ~ D5 ~ B4 ~ ~ ~ - - - -
       soar:
         length: 0.25
         groove: >-
-          E5 ~ - E5 ~ - E5 ~ A5 ~ ~ ~ G5 ~ E5 ~ |
-          D5 ~ ~ ~ ~ ~ B4 ~ D5 ~ ~ ~ - - - - |
-          D5 ~ - D5 ~ - D5 ~ G5 ~ ~ ~ E5 ~ D5 ~ |
-          C5 ~ ~ ~ ~ ~ B4 ~ A4 ~ ~ ~ - - - - |
-          F5 ~ - F5 ~ - F5 ~ C6 ~ ~ ~ A5 ~ F5 ~ |
-          G5 ~ ~ ~ ~ ~ E5 ~ B5 ~ ~ ~ - - - - |
-          C6 ~ ~ B5 ~ ~ A5 ~ E5 ~ ~ ~ G5 ~ A5 ~ |
-          B5 ~ ~ A5 ~ ~ G#5 ~ ~ ~ ~ ~ - - - -
+          C5 ~ ~ ~ F5 ~ G5 ~ A5 ~ ~ ~ ~ ~ G5 ~ |
+          G5 ~ ~ ~ D5 ~ ~ ~ B4 ~ ~ ~ - - - - |
+          B4 ~ ~ ~ E5 ~ F#5 ~ G5 ~ ~ ~ ~ ~ E5 ~ |
+          E5 ~ ~ ~ C5 ~ ~ ~ A4 ~ ~ ~ - - - - |
+          D5 ~ ~ ~ F5 ~ G5 ~ A5 ~ ~ ~ ~ ~ F5 ~ |
+          B5 ~ ~ ~ G5 ~ ~ ~ E5 ~ ~ ~ - - - - |
+          C6 ~ ~ ~ A5 ~ ~ ~ F5 ~ ~ ~ A5 ~ ~ ~ |
+          B5 ~ ~ ~ G#5 ~ ~ ~ B5 ~ ~ ~ - - - -
+      soarb:
+        length: 0.25
+        groove: >-
+          C5 ~ ~ ~ F5 ~ G5 ~ A5 ~ ~ ~ C6 ~ ~ ~ |
+          B5 ~ ~ ~ G5 ~ ~ ~ D5 ~ ~ ~ - - - - |
+          B4 ~ ~ ~ E5 ~ F#5 ~ G5 ~ ~ ~ B5 ~ ~ ~ |
+          A5 ~ ~ ~ E5 ~ ~ ~ C5 ~ ~ ~ - - - - |
+          D5 ~ ~ ~ F5 ~ G5 ~ A5 ~ ~ ~ D6 ~ ~ ~ |
+          B5 ~ ~ ~ G5 ~ ~ ~ E5 ~ ~ ~ - - - - |
+          C6 ~ ~ ~ ~ ~ B5 ~ A5 ~ ~ ~ F5 ~ ~ ~ |
+          G#5 ~ ~ ~ B5 ~ ~ ~ E6 ~ ~ ~ - - - -
       float:
         length: 0.25
         groove: >-
-          E5@reed ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ G5@reed ~ E5@reed ~ |
-          D5@reed ~ ~ C5@reed ~ ~ A4@reed ~ ~ ~ ~ ~ - - - - |
-          C5@reed ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ E5@reed ~ C5@reed ~ |
-          B4@reed ~ ~ A4@reed ~ ~ G4@reed ~ ~ ~ ~ ~ - - - - |
-          G5@reed ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ B5@reed ~ A5@reed ~ |
-          G5@reed ~ ~ E5@reed ~ ~ D5@reed ~ ~ ~ ~ ~ - - - - |
-          D5@reed ~ ~ ~ ~ ~ ~ ~ B4@reed ~ ~ ~ D5@reed ~ ~ ~ |
-          A5@reed ~ ~ G5@reed ~ ~ D5@reed ~ ~ ~ ~ ~ - - - -
+          G5@reed ~ ~ ~ G5@reed ~ ~ ~ E5@reed ~ ~ ~ ~ ~ ~ ~ |
+          A5@reed ~ ~ ~ G5@reed ~ ~ ~ E5@reed ~ ~ ~ C5@reed ~ ~ ~ |
+          F5@reed ~ ~ ~ F5@reed ~ ~ ~ C5@reed ~ ~ ~ ~ ~ ~ ~ |
+          A5@reed ~ ~ ~ ~ ~ G5@reed ~ F5@reed ~ ~ ~ C5@reed ~ ~ ~ |
+          G5@reed ~ ~ ~ G5@reed ~ ~ ~ E5@reed ~ ~ ~ ~ ~ ~ ~ |
+          C6@reed ~ ~ ~ ~ ~ B5@reed ~ G5@reed ~ ~ ~ E5@reed ~ ~ ~ |
+          D5@reed ~ ~ ~ G5@reed ~ ~ ~ B5@reed ~ ~ ~ ~ ~ ~ ~ |
+          A5@reed ~ ~ ~ G5@reed ~ ~ ~ D5@reed ~ ~ ~ - - - -
       rise:
         length: 0.25
         groove: >-
-          E4 ~ ~ ~ ~ ~ ~ ~ F4 ~ ~ ~ ~ ~ ~ ~ |
-          G#4 ~ ~ ~ ~ ~ B4 ~ ~ ~ ~ ~ D5 ~ ~ ~ |
-          E5 ~ ~ ~ F5 ~ ~ ~ G#5 ~ ~ ~ B5 ~ ~ ~ |
-          B5 ~ G#5 ~ B5 ~ G#5 ~ B5 G#5 B5 G#5 B5 ~ - -
+          E4 ~ ~ ~ ~ ~ ~ ~ G#4 ~ ~ ~ ~ ~ ~ ~ |
+          B4 ~ ~ ~ ~ ~ ~ ~ D5 ~ ~ ~ ~ ~ ~ ~ |
+          D5 ~ ~ ~ F5 ~ ~ ~ G#5 ~ ~ ~ B5 ~ ~ ~ |
+          D6 ~ B5 ~ D6 ~ B5 ~ D6 B5 D6 B5 D6 ~ ~ ~
       runner:
         length: 0.25
         groove: >-
-          G4 ~ G4 E4 ~ A4 G5 ~ E5 D5 C5 ~ - - - - |
-          A4 ~ A4 F#4 ~ C5 A5 ~ F#5 E5 D5 ~ - - - - |
-          C5 ~ C5 A4 ~ E5 C6 ~ A5 G5 E5 ~ - - - - |
-          D5 ~ D5 A4 ~ F#5 A5 ~ F#5 D5 C5 ~ - - - - |
-          G5 ~ ~ E5 ~ ~ A5 ~ ~ ~ G5 ~ E5 ~ ~ ~ |
-          F#5 ~ ~ D5 ~ ~ A5 ~ ~ ~ F#5 ~ D5 ~ ~ ~ |
-          G5 ~ ~ E5 ~ ~ C6 ~ ~ ~ A5 ~ G5 ~ ~ ~ |
-          A5 ~ ~ F#5 ~ ~ D5 ~ ~ ~ C5 ~ A4 ~ ~ ~ |
-          E5 ~ G5 ~ A5 ~ ~ ~ G5 ~ E5 ~ C5 ~ ~ ~ |
-          D5 ~ F#5 ~ A5 ~ ~ ~ F#5 ~ D5 ~ C5 ~ ~ ~ |
-          E5 ~ G5 ~ C6 ~ ~ ~ A5 ~ G5 ~ E5 ~ ~ ~ |
-          F#5 ~ A5 ~ D6 ~ ~ ~ C6 ~ A5 ~ F#5 ~ ~ ~ |
-          G5 ~ G5 E5 ~ A5 G5 ~ ~ ~ E5 ~ - - - - |
-          A5 ~ A5 F#5 ~ B5 A5 ~ ~ ~ F#5 ~ - - - - |
-          G5 ~ G5 ~ E5 ~ ~ ~ A5 ~ ~ ~ G5 ~ E5 ~ |
-          A5 ~ A5 ~ F#5 ~ ~ ~ C6 ~ ~ ~ A5 ~ F#5 ~
-      hookb:
-        length: 0.25
-        groove: >-
-          G4 ~ G4 E4 ~ A4 G5 ~ ~ ~ E5 ~ - - - - |
-          - - E5 D5 C5 ~ A4 ~ C5 ~ ~ A4 ~ ~ - - |
-          C5 ~ C5 A4 ~ E5 C6 ~ ~ ~ A5 ~ - - - - |
-          - - A5 G5 F#5 ~ D5 E5 A4 ~ ~ ~ ~ ~ - - |
-          A4 ~ A4 F4 ~ C5 A5 ~ ~ ~ E5 ~ - - - - |
-          G4 ~ G4 E4 ~ B4 G5 ~ ~ ~ D5 ~ - - - - |
-          - - C5 D5 /E5 ~ G5 ~ C6 ~ ~ ~ ~ ~ A5 ~ |
-          G#5 ~ ~ B5 ~ ~ E5 ~ ~ ~ ~ ~ - - - -
-      homel:
-        length: 0.25
-        groove: >-
-          G4 ~ G4 E4 ~ A4 G5 ~ ~ ~ E5 ~ - - - - |
-          - - E5 D5 C5 ~ A4 ~ C5 ~ ~ A4 ~ ~ - - |
-          - - C5 E5 ~ A5 ~ ~ G5 ~ E5 ~ C5 ~ - - |
-          G#5 ~ ~ E5 ~ ~ D5 ~ B4 ~ - - - - - -
+          G5 ~ G5 ~ E5 ~ A5 ~ - - - - - - - - |
+          F#5 ~ F#5 ~ D5 ~ A5 ~ - - - - - - - - |
+          G5 ~ E5 ~ A5 ~ C6 ~ - - - - - - - - |
+          A5 ~ F#5 ~ D5 ~ ~ ~ - - - - - - - - |
+          G5 ~ G5 ~ - - - - E5 ~ A5 ~ - - - - |
+          F#5 ~ F#5 ~ - - - - D5 ~ A5 ~ - - - - |
+          A5 ~ C6 ~ - - - - G5 ~ E5 ~ - - - - |
+          F#5 ~ A5 ~ - - - - D6 ~ C6 ~ - - - - |
+          C5 ~ ~ ~ E5 ~ ~ ~ G5 ~ ~ ~ A5 ~ ~ ~ |
+          A5 ~ ~ ~ F#5 ~ ~ ~ D5 ~ ~ ~ C5 ~ ~ ~ |
+          E5 ~ ~ ~ G5 ~ ~ ~ C6 ~ ~ ~ A5 ~ ~ ~ |
+          F#5 ~ ~ ~ A5 ~ ~ ~ D6 ~ ~ ~ C6 ~ ~ ~ |
+          G5 ~ G5 ~ E5 ~ ~ ~ A5 ~ G5 ~ E5 ~ ~ ~ |
+          A5 ~ A5 ~ F#5 ~ ~ ~ B5 ~ A5 ~ F#5 ~ ~ ~ |
+          C6 ~ C6 ~ A5 ~ ~ ~ D6 ~ C6 ~ A5 ~ ~ ~ |
+          D6 ~ C6 ~ A5 ~ F#5 ~ D5 ~ ~ ~ - - - -
       peek:
         length: 0.25
         groove: >-
           - - - - - - - - - - - - - - - - |
-          - - - - - - - - - - - - G5 ~ E5 - |
+          - - - - - - - - A5 ~ A5 ~ F#5 ~ ~ ~ |
           - - - - - - - - - - - - - - - - |
-          - - - - - - - - A5 ~ G5 ~ E5 ~ - -
+          - - - - - - - - G#5 ~ G#5 ~ B5 ~ ~ ~
+      hookb:
+        length: 0.25
+        groove: >-
+          G4 ~ G4 ~ E4 ~ A4 ~ G5 ~ ~ ~ E5 ~ - - |
+          - - - - E5 ~ D5 ~ C5 ~ ~ ~ A4 ~ - - |
+          C5 ~ C5 ~ A4 ~ E5 ~ C6 ~ ~ ~ A5 ~ - - |
+          - - - - A5 ~ A5 ~ F#5 ~ ~ ~ D5 ~ ~ ~ |
+          A4 ~ A4 ~ E4 ~ C5 ~ A5 ~ ~ ~ E5 ~ - - |
+          G4 ~ G4 ~ E4 ~ B4 ~ G5 ~ ~ ~ D5 ~ - - |
+          - - - - C5 ~ E5 ~ A5 ~ ~ ~ C6 ~ ~ ~ |
+          B5 ~ ~ ~ G#5 ~ B5 ~ E5 ~ ~ ~ - - - -
+      homel:
+        length: 0.25
+        groove: >-
+          G4 ~ G4 ~ E4 ~ A4 ~ G5 ~ ~ ~ E5 ~ - - |
+          - - - - E5 ~ D5 ~ C5 ~ ~ ~ A4 ~ - - |
+          - - - - C5 ~ E5 ~ A5 ~ ~ ~ G5 ~ E5 ~ |
+          G#5 ~ ~ ~ B4 ~ ~ ~ E5 ~ ~ ~ - - - -
 timeline:
-  - { section: sneak, bars: 4, layers: { v1: "sneak", v2: "clav", v3: "calls" } }
-  - { section: hook, bars: 8, layers: { v1: "strut", v2: "keys", v3: "hook" } }
+  - { section: sneak, bars: 4, layers: { v1: "funk4", v2: "chak", v3: "calls" } }
+  - { section: hook, bars: 8, layers: { v1: "funk", v2: "keys", v3: "hook" } }
   - { section: chorus, bars: 8, layers: { v1: "run", v2: "pump", v3: "soar" } }
   - { section: float, bars: 8, layers: { v1: "float", v2: "drops", v3: "float" } }
   - { section: climb, bars: 4, layers: { v1: "climb", v2: "tense", v3: "rise" } }
-  - { section: chorus2, bars: 8, layers: { v1: "run", v2: "pump", v3: "soar" }, transpose: 3 }
-  - { section: chase, bars: 16, layers: { v1: "vamp", v2: "chaser", v3: "runner" } }
-  - { section: slap, bars: 4, layers: { v1: "solo", v2: "slap", v3: "peek" } }
-  - { section: hook4, bars: 8, layers: { v1: "strutb", v2: "keys", v3: "hookb" } }
+  - { section: chorus2, bars: 8, layers: { v1: "run", v2: "pump", v3: "soarb" }, transpose: 3 }
+  - { section: chase, bars: 16, layers: { v1: "chase", v2: "chaser", v3: "runner" } }
+  - { section: slap, bars: 4, layers: { v1: "slap", v2: "slap", v3: "peek" } }
+  - { section: hook4, bars: 8, layers: { v1: "funkb", v2: "keys", v3: "hookb" } }
   - { section: home, bars: 4, layers: { v1: "home", v2: "keyh", v3: "homel" } }
