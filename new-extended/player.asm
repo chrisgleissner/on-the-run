@@ -17,7 +17,7 @@ firstPitch      = 12                          ; As FIRST_PITCH in art/music.py.
 songPointer     = pixelPointer                ; Free between two ticks.
 
 ; A song starts with a header, the addresses of its bars and the three lists of bars.
-songBufferSize  = 2816
+songBufferSize  = 2688
 songTicks       = 0                           ; Ticks of even and odd rows.
 songFilter      = 2
 songVoice       = 3                           ; Instrument of each voice.

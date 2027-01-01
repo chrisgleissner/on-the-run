@@ -444,8 +444,9 @@ animateImage    stx savedOwner
                 bcs _ghost
                 and #31                       ; The light runs over the gold, then it rests.
                 cmp #goldSteps+2              ; By now both images show the gold at rest.
-                bcs _resting
-                cmp #goldSteps
+                bcc +
+                jmp _resting
++               cmp #goldSteps
                 bcc +
                 lda #0
 +               adc #starSteps

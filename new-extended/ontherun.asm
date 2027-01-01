@@ -14,9 +14,9 @@
         * = variablesEnd                      ; Here the loader has done its work.
 imageStart
         .include "../build/instruments.asm"
-        .align 256
+        .cerror * > $0b40, "the instruments overlap the song"
+        * = $0b40
 songHeader                                    ; The song of the round is unpacked here. build.sh names the address.
-        .cerror * != $0b00, "build.sh expects the song at $0b00"
                 .fill songBufferSize
 storeOne
         .if PASS == 2

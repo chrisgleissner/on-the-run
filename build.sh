@@ -62,7 +62,7 @@ python3 shared/sprites.py build/sprites-extended.bin ext
 python3 shared/sprites.py build/steps.bin steps
 python3 new-extended/art/font.py build/font.bin
 python3 new-extended/art/title.py build/title.bin
-python3 -B new-extended/art/music.py build base=0xb00 new-extended/music/*.sidsource.yaml
+python3 -B new-extended/art/music.py build base=0xb40 new-extended/music/*.sidsource.yaml
 
 # The first pass tells where the parts of the store begin.
 assemble ontherun-new-extended new-extended/ontherun.asm 1
@@ -75,6 +75,6 @@ wait
 # The order is that of the block numbers in constants.asm.
 python3 tools/store.py build/ontherun-new-extended.sym picture=build/title.zx02@0xa000 \
     arenas=build/arenas.zx02@0xa000 \
-    $(for name in $songs; do echo "$name=build/song-$name.zx02@0xb00"; done)
+    $(for name in $songs; do echo "$name=build/song-$name.zx02@0xb40"; done)
 build_packed ontherun-new-extended new-extended/ontherun.asm 1 51199
 python3 tools/make_d64.py build/ontherun-new-extended.prg build/ontherun-new-extended.d64 "on the run" "on the run"
