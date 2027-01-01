@@ -2524,6 +2524,17 @@ function extendedRules() {
             run(2);
             ok("ghost visibility at danger " + danger, sprites() === (danger < 2 ? 31 : 63), sprites());
         }
+        // Every step of the ghost and the gold needs a picture: an empty one makes the figure blink.
+        const pixels = [[], []];
+        for (let tick = 0; tick < 40; tick++) {
+            run(1);
+            [5, 3].forEach((sprite, index) => {
+                const image = peek(CONST.fieldScreen + CONST.spritePointerOffset + sprite);
+                pixels[index].push(bytes(0x8000 + 64 * image, 63).filter(Boolean).length);
+            });
+        }
+        ok("the ghost has a picture in every tick", Math.min(...pixels[0]) >= 35, pixels[0]);
+        ok("the gold has a picture in every tick", Math.min(...pixels[1]) >= 25, pixels[1]);
         // A runner in one corner of the open field, the chaser far off, the ghost placed by hand.
         const haunt = (runner, level, ghost, at_ = [40, 40], rest = 0) => {
             const heads = [[144, 80], [144, 80]];

@@ -50,6 +50,7 @@ storeOne
         .include "movement.asm"
         .include "movementData.asm"
         .include "serpents.asm"
+        .include "look.asm"
         .include "contact.asm"
         .include "catch.asm"
         .include "strategy.asm"

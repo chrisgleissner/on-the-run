@@ -97,6 +97,10 @@ prepareLevel
                 sta starSearch
                 sta slideFlag
                 sta slideFlag+1
+                ldx #windowCount-1
+-               sta windowRight,x
+                dex
+                bpl -
                 ldx #1
 _resetPlayerTrail
                 lda #0
@@ -164,6 +168,8 @@ _seed           lda bannerSkipped
                 bpl -
                 jmp _count
 _black          jsr blackenField              ; The banner used the colours until now.
+                jsr relightSerpents
+                jsr blackenField
                 jmp _count
 _ready          lda #0
                 sta revealColumn

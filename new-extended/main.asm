@@ -191,8 +191,11 @@ _checkLevelTransition
                 bne _completeTick
                 jsr relightSerpents
                 jmp _completeTick
-_moveSerpents   jsr eraseCut
-                lda frame                     ; The serpents take turns, for at a crossing this is long work.
+_moveSerpents   lda frame                     ; The serpents take turns, for at a crossing this is long work.
+                and #1
+                beq +
+                jsr eraseCut                  ; A cut tail loses its stamps faster than any head can follow.
++               lda frame
                 and #1
                 tax
                 jsr shrinkTail
@@ -214,12 +217,13 @@ _moveChaser     ldx chaser
 _collectGold    jsr advanceGhost
                 jsr updateStar
                 jsr collectGold
+                jsr paintSerpents             ; Before the plans of the computers: those can wait for a tick.
                 jsr updateComputers
                 lda #decorationDeadline       ; After heavy drawing the light on the walls waits for a tick.
                 jsr timeLeft
                 bcs _completeTick
                 jsr gleamWalls
-_completeTick
+_completeTick   jsr paintSerpents
 
 ; Publish the completed match tick to the test harness.
 ; In: match state. Out: incremented frame completion counter.

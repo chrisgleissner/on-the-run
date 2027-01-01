@@ -38,9 +38,7 @@ _place          sta targetX
                 sta trailY,y
                 sty trailTail,x
                 inc visibleLength,x
-                lda #0                        ; The opening trails lie level.
-                sta stampUpright
-                jmp drawSegment
+                jmp countSegment              ; drawOpening shows them all at once.
 _done           rts
 
 ; Raise the target trail length up to its cap.
@@ -82,23 +80,6 @@ _distance
 _done           rts
 _sample         sbc #trailSampleDistance
                 sta trailDistance,x
-                ldy trailHead,x               ; Upright or level, by the way since the last sample.
-                lda playerX,x
-                sec
-                sbc trailX,y
-                jsr absoluteDifference
-                sta scratchByte
-                lda playerY,x
-                sec
-                sbc trailY,y
-                jsr absoluteDifference
-                cmp scratchByte
-                beq +                         ; Exactly between both: as before.
-                lda #0
-                rol
-                sta bodyUpright,x
-+               lda bodyUpright,x
-                sta stampUpright
                 inc visibleLength,x           ; shrinkTail takes the last stamp away in the next tick.
                 ldy trailHead,x
                 jsr nextTrailIndex
@@ -111,7 +92,9 @@ _sample         sbc #trailSampleDistance
                 sta targetY
 
 ; Draw a whole stamp and light the cells it touches. In: X owner, Y ring index, target. Clobbers: A.
-drawSegment     lda #1
+drawSegment     jsr lightCells
+countSegment    stx drawSlot
+                lda #1
                 sta coverageDelta
                 lda #stampWidth
                 sta rectWidth
@@ -125,7 +108,6 @@ drawSegment     lda #1
                 sec
                 sbc #stampTop
                 sta rectY
-                jsr lightCells
                 jmp changeRectangle
 
 ; Take the last stamp away once the trail is longer than it may be. Drawing and erasing fall on different
@@ -193,6 +175,11 @@ eraseSegment    lda trailX,y
                 sta coverageDelta
                 stx savedOwner
                 ldx restSlot
+                inx
+                inx
+                stx drawSlot
+                dex
+                dex
                 lda restWidth,x
                 sta rectWidth
                 lda restHeight,x
@@ -261,6 +248,11 @@ _still          rts
                 sta targetX
                 lda trailY,y
                 sta targetY
+                inx
+                inx
+                stx drawSlot
+                dex
+                dex
                 jsr nextTrailIndex
                 lda trailX,y
                 sec
@@ -328,48 +320,54 @@ _done           rts
 
 ; Each logical pixel is two physical raster lines. Half a byte per pixel counts the stamps of both
 ; players, two bits each. Three means three or more; recount finds out when such a pixel loses a stamp.
-; Mixed pixels use a checkerboard so that neither identity is hidden.
 
-; Update the counts of a rectangle and paint the pixels whose look changes. The tables at the end of this
-; file give for each column, counted from the last multiple of eight, all offsets and masks. Their second
-; half belongs to the second player.
-; In: coverageDelta 1 or 255, X owner, rectX, rectY, rectWidth, rectHeight, target for recounts,
-; stampUpright for new stamps. Out: updated coverage and bitmap; X and Y restored. Clobbers: A.
+; Update the counts of a rectangle. Where a body begins or ends the window of drawSlot grows, and
+; paintSerpents draws it from the finished shape later in the tick. The tables at the end of this file give
+; for each column, counted from the last multiple of eight, all offsets and masks. Their second half belongs
+; to the second player.
+; In: coverageDelta 1 or 255, X owner, rectX, rectY, rectWidth, rectHeight, target for recounts, drawSlot.
+; Out: updated coverage and window; X and Y restored. Clobbers: A.
 changeRectangle stx stampPlayer
                 sty stampIndex
+                lda #0
+                sta shapeChanged
                 lda rectY
                 sta stampRow
                 lda rectHeight
                 sta stampRows
-                lda rectX
-                and #7
-                ora stampTable,x
-                sta stampBase
+                lda rectX                     ; The pixels of the rectangle in up to three bytes.
+                and #1
+                asl
+                asl
+                ora unitTable,x
+                clc
+                adc rectWidth
                 tay
-                dey
-                sty stampLimit
+                lda firstUnits-1,y
+                sta stampUnits
+                lda secondUnits-1,y
+                sta stampUnits+1
+                lda thirdUnits-1,y
+                sta stampUnits+2
                 lda targetX                   ; From a column of the tables to one of the stamp.
                 sec
                 sbc #stampLeft
                 sta columnShift
                 lda rectX
+                and #$f8
                 sec
                 sbc columnShift
                 sec
-                sbc stampBase
+                sbc stampTable,x
                 sta columnShift
-                ldx #0
                 lda rectX
                 and #$f8
-                tay
                 lsr
                 sta counterBase
-                tya
-                asl
-                sta pictureBase
-                bcc +
-                inx
-+               stx pictureBase+1
+                lda rectX
+                and #7
+                lsr
+                sta firstByte
 _row            ldy stampRow
                 lda coverageLow,y
                 clc
@@ -378,103 +376,191 @@ _row            ldy stampRow
                 lda coverageHigh,y
                 adc #0
                 sta pixelPointer+1
-                lda bitmapLow,y
-                clc
-                adc pictureBase
-                sta bitmapPointer
-                lda bitmapHigh,y
-                adc pictureBase+1
-                sta bitmapPointer+1
-                lda stampBase
-                clc
-                adc rectWidth
-                tax
-                dex
-_pixel          ldy counterOffset,x
+                ldy firstByte
+                ldx #0
+_byte           lda stampUnits,x
+                beq _rowDone
+                sta stampUnit
                 lda (pixelPointer),y
                 sta counterByte
+                lsr
+                and counterByte
+                and stampUnit
+                bne _full                     ; A pixel at the limit.
+                bit coverageDelta
+                bmi _remove
+                lda counterByte
+                lsr
+                ora counterByte
+                and stampUnit
+                cmp stampUnit
+                beq +
+                inc shapeChanged              ; The first stamp on a pixel.
++               lda counterByte
+                clc
+                adc stampUnit
+                sta (pixelPointer),y
+_next           iny
+                inx
+                cpx #3
+                bcc _byte
+_rowDone        inc stampRow
+                dec stampRows
+                bne _row
+                ldx stampPlayer
+                lda shapeChanged
+                beq +
+                lda levelPause                ; The banner has the colours now.
+                bne +
+                jsr markWindow
++               ldy stampIndex
+                rts
+_remove         lda counterByte
+                sec
+                sbc stampUnit
+                sta (pixelPointer),y
+                sta counterByte
+                lsr
+                ora counterByte
+                and stampUnit
+                cmp stampUnit
+                beq _next
+                inc shapeChanged
+                bne _next
+_full           sty fullByte                  ; Look at both pixels on their own.
+                stx unitIndex
+                tya
+                asl
+                ldx stampPlayer
+                ora stampTable,x
+                tax
+                lda stampUnit
+                and #$0f
+                beq +
+                jsr changePixel
++               inx
+                lda stampUnit
+                and #$f0
+                beq +
+                jsr changePixel
++               ldy fullByte
+                ldx unitIndex
+                jmp _next
+
+; In: X column in the tables, fullByte, counterByte, coverageDelta. Out: count and counterByte updated.
+; Clobbers: A, Y; X preserved.
+changePixel     lda counterByte
                 and ownMask,x
                 cmp ownMask,x                 ; The largest count means this many or more.
-                bne +
-                jmp _full
-+               bit coverageDelta
-                bpl +
-                jmp _remove
-+               cmp #1                        ; Carry clear: the first stamp here.
-                lda counterByte
-                bcc _first
+                beq _full
+                bit coverageDelta
+                bmi _remove
+                cmp #1                        ; Carry clear: the first stamp here.
+                bcs +
+                inc shapeChanged
+                clc
++               lda counterByte
                 clc
                 adc ownUnit,x
+_store          sta counterByte
+                ldy fullByte
                 sta (pixelPointer),y
-_next           dex
-                cpx stampLimit
-                bne _pixel
-                inc stampRow
-                dec stampRows
-                beq +
-                jmp _row
-+               ldx stampPlayer
-                ldy stampIndex
-                rts
-_first          adc ownUnit,x
-                sta (pixelPointer),y
-                and otherMask,x
-                bne _mixed
-                lda stampUpright              ; The light comes from the upper left.
-                bne _upright
-                lda stampRows
-                cmp #stampHeight
-                bne _own
-                beq _light
-_upright        cpx stampBase
-                bne _own
-_light          lda clearMask,x
-                eor #255
-                bne _paint
-_mixed          txa                           ; Both are here: a checkerboard.
-                eor stampRow
-                and #1
-                cmp stampPlayer
-                bne _other
-_own            lda ownInk,x
-_paint          sta stampInk
-                ldy pictureOffset,x
-                lda (bitmapPointer),y
-                and clearMask,x
-                ora stampInk
-                sta (bitmapPointer),y
-                iny                           ; The floor may differ in the second line.
-                lda (bitmapPointer),y
-                and clearMask,x
-                ora stampInk
-                sta (bitmapPointer),y
-                jmp _next
-_other          lda otherInk,x
-                bne _paint
+_done           rts
 _full           bit coverageDelta
-                bpl _next
+                bpl _done
                 jsr recount
+                sta counterByte
                 jmp _removed
 _remove         lda counterByte
                 sec
                 sbc ownUnit,x
-                sta (pixelPointer),y
-_removed        sta counterByte
-                and ownMask,x
-                beq +
-                jmp _next
-+               lda counterByte
-                and otherMask,x
-                bne _other
-                ldy pictureOffset,x           ; darkenCells puts the floor back once the cell is free.
-                lda (bitmapPointer),y
-                and clearMask,x
-                sta (bitmapPointer),y
-                iny
-                lda (bitmapPointer),y
-                and clearMask,x
-                sta (bitmapPointer),y
-                jmp _next
+                jsr _store
+_removed        and ownMask,x
+                bne _done
+                inc shapeChanged
+                rts
+
+; Add the changed rectangle to the window of drawSlot. A window that would grow too large goes
+; to a spare one.
+; In: rectangle, drawSlot. Out: window. Clobbers: A, Y; X preserved.
+markWindow      stx windowOwner
+                ldx drawSlot
+                lda rectX
+                clc
+                adc rectWidth
+                sec
+                sbc #1
+                sta newRight
+                lda rectY
+                clc
+                adc rectHeight
+                sec
+                sbc #1
+                sta newBottom
+                lda windowRight,x
+                beq _fresh
+                cmp newRight
+                bcc +
+                sta newRight
++               lda windowBottom,x
+                cmp newBottom
+                bcc +
+                sta newBottom
++               lda windowLeft,x
+                cmp rectX
+                bcc +
+                lda rectX
++               sta newLeft
+                lda windowTop,x
+                cmp rectY
+                bcc +
+                lda rectY
++               sta newTop
+                lda newRight
+                sec
+                sbc newLeft
+                cmp #windowWidth
+                bcs _far
+                lda newBottom
+                sec
+                sbc newTop
+                cmp #windowHeight
+                bcc _keep
+_far            ldy #windowCount-1            ; Put the old window aside for the painter.
+-               lda windowRight,y
+                beq _free
+                dey
+                cpy #firstSpare
+                bcs -
+                jsr paintWindow               ; None is free, which is rare.
+                jmp _again
+_free           lda windowLeft,x
+                sta windowLeft,y
+                lda windowTop,x
+                sta windowTop,y
+                lda windowRight,x
+                sta windowRight,y
+                lda windowBottom,x
+                sta windowBottom,y
+                lda #0
+                sta windowRight,x
+_again
+                ldx windowOwner
+                jmp markWindow
+_fresh          lda rectX
+                sta newLeft
+                lda rectY
+                sta newTop
+_keep           lda newLeft
+                sta windowLeft,x
+                lda newTop
+                sta windowTop,x
+                lda newRight
+                sta windowRight,x
+                lda newBottom
+                sta windowBottom,x
+                ldx windowOwner
+                rts
 
 ; Set a counter at its limit to the number of stamps that remain on the pixel, up to three. The stamp that
 ; goes is still in the ring.
@@ -621,28 +707,35 @@ _far            ldx recountLeft
 ; In: X owner, target. X, Y preserved. Clobbers: A.
 lightCells      stx savedOwner
                 sty savedIndex
-                lda playerColours,x
+                txa
+                eor #1
                 tax
-                lda lightOf,x
+                jsr serpentLight
+                sta otherLight
+                ldx savedOwner
+                jsr serpentLight
                 sta cellColour
-                eor arenaLight                ; The colour tells lit cells from others, so it must differ.
-                and #15
-                bne _differs
-                lda #whiteColour
-                cmp cellColour
-                bne +
-                lda #lightGreyColour
-+               sta cellColour
-_differs
                 ldx #3
-_cell           jsr pointToCell
-                lda (colourPointer),y
-                eor cellColour
-                and #15
-                bne +
-                lda levelPause                ; Before the field appears its colours belong to the banner.
+_cell           lda targetX                   ; Corners in the same cell count once.
+                and cornerMask,x
+                cmp cornerSkip,x
+                beq _lit
+                cpx #2
+                bcc +
+                lda targetY
+                eor #1                        ; One and two become zero and three.
+                and #3
+                beq _lit
+                cmp #3
                 beq _lit
 +
+                jsr pointToCell
+                lda (colourPointer),y
+                and #15
+                cmp cellColour
+                beq _lit
+                cmp otherLight                ; The other serpent came first and keeps its colour.
+                beq _lit
                 lda cellColour
                 sta (colourPointer),y
                 jsr pointToFloor              ; Empty a cell that shows nothing but floor.
@@ -663,6 +756,21 @@ _lit            dex
                 ldx savedOwner
                 ldy savedIndex
                 rts
+
+; In: X player. Out: A the light colour of the serpent. It tells lit cells from others, so it differs from
+; the floor's. Clobbers: Y.
+serpentLight    ldy playerColours,x
+                lda lightOf,y
+                eor arenaLight
+                and #15
+                beq +
+                lda lightOf,y
+                rts
++               lda #whiteColour
+                cmp lightOf,y
+                bne +
+                lda #lightGreyColour
++               rts
 
 ; In: X corner, Y column and cellLine as pointToCell leaves them. Out: bitmapPointer at the cell, Y 7,
 ; X at the last byte of its floor in floorCells; the corner in cellCorner. Clobbers: A.
@@ -699,7 +807,20 @@ pointToFloor    stx cellCorner
 darkenCells     stx savedOwner
                 sty savedIndex
                 ldx #3
-_cell           jsr pointToCell
+_cell           lda targetX
+                and cornerMask,x
+                cmp cornerSkip,x
+                beq _used
+                cpx #2
+                bcc +
+                lda targetY
+                eor #1
+                and #3
+                beq _used
+                cmp #3
+                beq _used
++
+                jsr pointToCell
                 lda (colourPointer),y
                 eor arenaLight
                 and #15
@@ -777,7 +898,8 @@ pointToCell     lda targetY
                 tay
                 rts
 
-; Light the cells of both serpents again after the arena got its colours. Clobbers: A, X, Y.
+; Draw both serpents while the field is black, and light them again after the arena got its colours.
+; Clobbers: A, X, Y.
 relightSerpents ldx #1
 _serpent        lda visibleLength,x
                 beq _next
@@ -787,15 +909,40 @@ _stamp          lda trailX,y
                 lda trailY,y
                 sta targetY
                 jsr lightCells
+                stx drawSlot
+                lda targetX
+                sec
+                sbc #stampLeft
+                sta rectX
+                lda targetY
+                sec
+                sbc #stampTop
+                sta rectY
+                lda #stampWidth
+                sta rectWidth
+                lda #stampHeight
+                sta rectHeight
+                sty stampIndex
+                jsr markWindow
+                ldy stampIndex
                 tya
                 cmp trailHead,x
                 beq _next
                 jsr nextTrailIndex
                 jmp _stamp
-_next           dex
+_next           lda windowRight,x
+                beq +
+                stx stampPlayer
+                jsr paintWindow
+                ldx stampPlayer
++               dex
                 bpl _serpent
                 rts
 
+; The right corners share a cell with the left ones if X is two above a multiple of four, and the lower
+; ones with the upper ones if Y is one or two above it. Zero in a mask with 255 never matches.
+cornerMask      .byte 0,3,0,3
+cornerSkip      .byte 255,stampLeft,255,stampLeft
 cornerRow       .char -stampTop,-stampTop,stampHeight-stampTop-1,stampHeight-stampTop-1
 cornerColumn    .char -stampLeft,stampWidth-stampLeft-1,-stampLeft,stampWidth-stampLeft-1
 lightOf         .byte 12,1,10,1,10,13,14,1,7,8,1,12,15,1,3,1 ; A lighter neighbour of every colour.
@@ -825,6 +972,11 @@ sharedPixels    .byte sharedOf(0)
 ; Columns 0 to 10 from a multiple of eight, for the first player and from 16 on for the second. An even
 ; column has its counters in the lower half of a byte, and the first player comes first in each half.
 stampTable      .byte 0,16
+unitTable       .byte 0,8
+; The units of a rectangle one to four pixels wide that begins at an even or an odd column, byte by byte.
+firstUnits      .byte $01,$11,$11,$11,$10,$10,$10,$10, $04,$44,$44,$44,$40,$40,$40,$40
+secondUnits     .byte $00,$00,$01,$11,$00,$01,$11,$11, $00,$00,$04,$44,$00,$04,$44,$44
+thirdUnits      .byte $00,$00,$00,$00,$00,$00,$00,$01, $00,$00,$00,$00,$00,$00,$00,$04
 perColumn       .macro                        ; Name of the function that gives the value.
                 .for stampOwner := 0, stampOwner < 2, stampOwner += 1
                 .for tableColumn := 0, tableColumn < 11, tableColumn += 1
@@ -839,18 +991,8 @@ maskOf          .sfunction column, owner, 3 << (4*(column & 1) + 2*owner)
 counterOffset   .perColumn counterAt
 counterAt       .sfunction column, owner, column >> 1
 ownMask         .perColumn maskOf
-otherMask       .perColumn otherMaskOf
-otherMaskOf     .sfunction column, owner, maskOf(column, 1-owner)
 ownUnit         .perColumn unitOf
 unitOf          .sfunction column, owner, maskOf(column, owner)/3
-pictureOffset   .perColumn pictureAt
-pictureAt       .sfunction column, owner, (column >> 2)*8
-clearMask       .perColumn clearOf
-clearOf         .sfunction column, owner, 255-(3 << (6-2*(column & 3)))
-ownInk          .perColumn inkOf
-inkOf           .sfunction column, owner, (owner+1) << (6-2*(column & 3))
-otherInk        .perColumn otherInkOf
-otherInkOf      .sfunction column, owner, inkOf(column, 1-owner)
 
 ; The rows lie one behind the other in the RAM below the KERNAL.
 firstCoverageRow = fieldMinY-1
@@ -874,9 +1016,3 @@ coverageLow .fill firstCoverageRow,0
         .byte <coveragePlane
 coverageHigh .fill firstCoverageRow,0
         .byte >coveragePlane
-bitmapLow .for logicalRow := 0, logicalRow < 100, logicalRow += 1
-        .byte <(fieldBitmap+(logicalRow/4)*320+(logicalRow%4)*2)
-        .endfor
-bitmapHigh .for logicalRow := 0, logicalRow < 100, logicalRow += 1
-        .byte >(fieldBitmap+(logicalRow/4)*320+(logicalRow%4)*2)
-        .endfor
