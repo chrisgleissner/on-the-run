@@ -1,5 +1,6 @@
 # On the Run: Catch Me If You Can. Funk in A minor: two notes of the bass, two of the chords.
 # In the chase the second voice follows the lead at eight rows, then at four, and at last they run together.
+# Hook: G4 G4 E4 A4 G5 E5: the playground taunt, but the last call jumps up to the octave.
 # Voice 1: bass and drums. Voice 2: chords, hats and the follower. Voice 3: the lead, which effects may borrow.
 sidsource: 1.8
 title: "On the Run: Catch Me If You Can"
@@ -45,7 +46,7 @@ voices:
           k&F1 - F1 - s - F2@pop - k&F1 - F1 - s - D1 - |
           k&E1 - E1 - s - E2@pop - k&E1 - E1 - s - G1 - |
           k&A1 - A1 - s - A2@pop - k&A1 - A1 - s - D1 - |
-          k&E1 - E1 - s - E2@pop - k&E1 - E1 - s - B1 -
+          k&E1 - E1 - s - E2@pop - k&E1 - E1 - s - s s
       funkb:
         length: 0.25
         groove: >-
@@ -89,22 +90,22 @@ voices:
       chase:
         length: 0.25
         groove: >-
-          k&A1 - A1 A1 s - G2@pop - k&A1 - A1 A1 s - A2@pop - |
-          k&D2 - D2 D2 s - C3@pop - k&D2 - D2 D2 s - D3@pop - |
-          k&A1 - A1 A1 s - G2@pop - k&A1 - A1 A1 s - A2@pop - |
-          k&D2 - D2 D2 s - C3@pop - k&D2 - D2 D2 s - D3@pop - |
-          k&A1 - A1 A1 s - G2@pop - k&A1 - A1 A1 s - A2@pop - |
-          k&D2 - D2 D2 s - C3@pop - k&D2 - D2 D2 s - D3@pop - |
-          k&A1 - A1 A1 s - G2@pop - k&A1 - A1 A1 s - A2@pop - |
-          k&D2 - D2 D2 s - C3@pop - k&D2 - D2 D2 s - D3@pop - |
-          k&A1 - A1 A1 s - G2@pop - k&A1 - A1 A1 s - A2@pop - |
-          k&D2 - D2 D2 s - C3@pop - k&D2 - D2 D2 s - D3@pop - |
-          k&A1 - A1 A1 s - G2@pop - k&A1 - A1 A1 s - A2@pop - |
-          k&D2 - D2 D2 s - C3@pop - k&D2 - D2 D2 s - D3@pop - |
-          k&A1 - A1 A1 s - G2@pop - k&A1 - A1 A1 s - A2@pop - |
-          k&D2 - D2 D2 s - C3@pop - k&D2 - D2 D2 s - D3@pop - |
-          k&A1 - A1 A1 s - G2@pop - k&A1 - A1 A1 s - A2@pop - |
-          k&D2 - D2 D2 s - C3@pop - k&D2 - s - s - t t
+          k&A1 - A1 A1 s - E2@pop - k&A1 - A1 A1 s - A2@pop - |
+          k&D2 - D2 D2 s - A2@pop - k&D2 - D2 D2 s - D3@pop - |
+          k&A1 - A1 A1 s - E2@pop - k&A1 - A1 A1 s - A2@pop - |
+          k&D2 - D2 D2 s - A2@pop - k&D2 - D2 D2 s - D3@pop - |
+          k&F1 - F1 F1 s - C2@pop - k&F1 - F1 F1 s - F2@pop - |
+          k&G1 - G1 G1 s - D2@pop - k&G1 - G1 G1 s - G2@pop - |
+          k&E1 - E1 E1 s - B1@pop - k&E1 - E1 E1 s - E2@pop - |
+          k&A1 - A1 A1 s - E2@pop - k&A1 - A1 A1 s - A2@pop - |
+          k&D2 - D2 D2 s - A2@pop - k&D2 - D2 D2 s - D3@pop - |
+          k&G1 - G1 G1 s - D2@pop - k&G1 - G1 G1 s - G2@pop - |
+          k&C2 - C2 C2 s - G2@pop - k&C2 - C2 C2 s - C3@pop - |
+          k&F1 - F1 F1 s - C2@pop - k&F1 - F1 F1 s - F2@pop - |
+          k&A1 - A1 A1 s - E2@pop - k&A1 - A1 A1 s - A2@pop - |
+          k&F1 - F1 F1 s - C2@pop - k&F1 - F1 F1 s - F2@pop - |
+          k&D2 - D2 D2 s - A2@pop - k&D2 - D2 D2 s - D3@pop - |
+          k&E1 - E1 E1 s - B1@pop - k&E1 - s - s - t t
       slap:
         length: 0.25
         groove: >-
@@ -188,22 +189,22 @@ voices:
       chaser:
         length: 0.25
         groove: >-
-          - - - - - - - - G4@hunt ~ G4@hunt ~ E4@hunt ~ A4@hunt ~ |
-          - - - - - - - - F#4@hunt ~ F#4@hunt ~ D4@hunt ~ A4@hunt ~ |
-          - - - - - - - - G4@hunt ~ E4@hunt ~ A4@hunt ~ C5@hunt ~ |
-          - - - - - - - - A4@hunt ~ F#4@hunt ~ D4@hunt ~ ~ ~ |
-          - - - - G4@hunt ~ G4@hunt ~ - - - - E4@hunt ~ A4@hunt ~ |
-          - - - - F#4@hunt ~ F#4@hunt ~ - - - - D4@hunt ~ A4@hunt ~ |
-          - - - - A4@hunt ~ C5@hunt ~ - - - - G4@hunt ~ E4@hunt ~ |
-          - - - - F#4@hunt ~ A4@hunt ~ - - - - D5@hunt ~ C5@hunt ~ |
-          - - - - C4@hunt ~ ~ ~ E4@hunt ~ ~ ~ G4@hunt ~ ~ ~ |
-          A4@hunt ~ ~ ~ A4@hunt ~ ~ ~ F#4@hunt ~ ~ ~ D4@hunt ~ ~ ~ |
-          C4@hunt ~ ~ ~ E4@hunt ~ ~ ~ G4@hunt ~ ~ ~ C5@hunt ~ ~ ~ |
-          A4@hunt ~ ~ ~ F#4@hunt ~ ~ ~ A4@hunt ~ ~ ~ D5@hunt ~ ~ ~ |
+          h h h h C3:6 h C3:6 h G4@hunt h G4@hunt h E4@hunt h A4@hunt h |
+          h h h h A2:m6 h A2:m6 h F#4@hunt h F#4@hunt h D4@hunt h A4@hunt h |
+          h h h h C3:6 h C3:6 h G4@hunt h E4@hunt h A4@hunt h C5@hunt h |
+          h h h h A2:m6 h A2:m6 h A4@hunt h F#4@hunt h D4@hunt h h h |
+          - - - - A4@hunt ~ A4@hunt ~ - - - - F4@hunt ~ C5@hunt ~ |
+          - - - - B4@hunt ~ B4@hunt ~ - - - - G4@hunt ~ D5@hunt ~ |
+          - - - - G4@hunt ~ B4@hunt ~ - - - - E4@hunt ~ G4@hunt ~ |
+          - - - - C5@hunt ~ A4@hunt ~ - - - - E4@hunt ~ A4@hunt ~ |
+          - - D3:m - D4@hunt ~ D3:m - F4@hunt ~ D3:m - A4@hunt ~ D3:m - |
+          F4@hunt ~ G3: - G4@hunt ~ G3: - B4@hunt ~ G3: - D5@hunt ~ G3: - |
+          G4@hunt ~ C3:6 - C5@hunt ~ C3:6 - G4@hunt ~ C3:6 - E4@hunt ~ C3:6 - |
+          G4@hunt ~ F3: - A4@hunt ~ F3: - F4@hunt ~ F3: - C5@hunt ~ F3: - |
           E5@hunt ~ E5@hunt ~ C5@hunt ~ ~ ~ E5@hunt ~ E5@hunt ~ C5@hunt ~ ~ ~ |
-          F#5@hunt ~ F#5@hunt ~ D5@hunt ~ ~ ~ F#5@hunt ~ F#5@hunt ~ D5@hunt ~ ~ ~ |
-          A5@hunt ~ A5@hunt ~ E5@hunt ~ ~ ~ A5@hunt ~ A5@hunt ~ E5@hunt ~ ~ ~ |
-          D5@hunt ~ C5@hunt ~ A4@hunt ~ F#4@hunt ~ D4@hunt ~ ~ ~ - - - -
+          F5@hunt ~ F5@hunt ~ C5@hunt ~ ~ ~ F5@hunt ~ F5@hunt ~ C5@hunt ~ ~ ~ |
+          A5@hunt ~ A5@hunt ~ F5@hunt ~ ~ ~ D5@hunt ~ F5@hunt ~ A5@hunt ~ ~ ~ |
+          E5@hunt ~ D5@hunt ~ B4@hunt ~ G#4@hunt ~ E4@hunt ~ ~ ~ - - - -
   - id: 3
     name: lead
     instrument: lead
@@ -274,18 +275,18 @@ voices:
           F#5 ~ F#5 ~ D5 ~ A5 ~ - - - - - - - - |
           G5 ~ E5 ~ A5 ~ C6 ~ - - - - - - - - |
           A5 ~ F#5 ~ D5 ~ ~ ~ - - - - - - - - |
-          G5 ~ G5 ~ - - - - E5 ~ A5 ~ - - - - |
-          F#5 ~ F#5 ~ - - - - D5 ~ A5 ~ - - - - |
-          A5 ~ C6 ~ - - - - G5 ~ E5 ~ - - - - |
-          F#5 ~ A5 ~ - - - - D6 ~ C6 ~ - - - - |
-          C5 ~ ~ ~ E5 ~ ~ ~ G5 ~ ~ ~ A5 ~ ~ ~ |
-          A5 ~ ~ ~ F#5 ~ ~ ~ D5 ~ ~ ~ C5 ~ ~ ~ |
-          E5 ~ ~ ~ G5 ~ ~ ~ C6 ~ ~ ~ A5 ~ ~ ~ |
-          F#5 ~ ~ ~ A5 ~ ~ ~ D6 ~ ~ ~ C6 ~ ~ ~ |
+          A5 ~ A5 ~ - - - - F5 ~ C6 ~ - - - - |
+          B5 ~ B5 ~ - - - - G5 ~ D6 ~ - - - - |
+          G5 ~ B5 ~ - - - - E5 ~ G5 ~ - - - - |
+          C6 ~ A5 ~ - - - - E5 ~ A5 ~ - - - - |
+          D5 ~ ~ ~ F5 ~ ~ ~ A5 ~ ~ ~ F5 ~ ~ ~ |
+          G5 ~ ~ ~ B5 ~ ~ ~ D6 ~ ~ ~ G5 ~ ~ ~ |
+          C6 ~ ~ ~ G5 ~ ~ ~ E5 ~ ~ ~ G5 ~ ~ ~ |
+          A5 ~ ~ ~ F5 ~ ~ ~ C6 ~ ~ ~ A5 ~ ~ ~ |
           G5 ~ G5 ~ E5 ~ ~ ~ A5 ~ G5 ~ E5 ~ ~ ~ |
-          A5 ~ A5 ~ F#5 ~ ~ ~ B5 ~ A5 ~ F#5 ~ ~ ~ |
-          C6 ~ C6 ~ A5 ~ ~ ~ D6 ~ C6 ~ A5 ~ ~ ~ |
-          D6 ~ C6 ~ A5 ~ F#5 ~ D5 ~ ~ ~ - - - -
+          A5 ~ A5 ~ F5 ~ ~ ~ C6 ~ A5 ~ F5 ~ ~ ~ |
+          D6 ~ D6 ~ A5 ~ ~ ~ F5 ~ A5 ~ D6 ~ ~ ~ |
+          E6 ~ D6 ~ B5 ~ G#5 ~ E5 ~ ~ ~ - - - -
       peek:
         length: 0.25
         groove: >-
