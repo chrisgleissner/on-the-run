@@ -58,8 +58,7 @@ start           sei
                 bne +
                 ldx #8                        ; Emulators can start a program without one.
 +               stx loadDevice
-                jsr storeFront
-                jsr loadFront                 ; Read the career first: the drive needs the interrupts off.
+                jsr quietScreen               ; Read the career first: the drive needs the interrupts off.
                 jsr startCareer
                 jsr showTitle
 
@@ -73,13 +72,27 @@ main            lda #frameRaster
                 jsr updateSprites
                 lda videoStandard
                 bne gameFrame
+                ldx #0
+                ldy framesPassed
+                stx framesPassed
+                cpy #2                        ; A tick that took two frames has used up the spare one.
+                bne +
                 inc videoPhase
++               inc videoPhase
                 lda videoPhase
                 cmp #ntscPhaseCount
                 bcc gameFrame
-                lda #0
+                sbc #ntscPhaseCount
                 sta videoPhase
-                jmp videoDone
+                cpy #2
+                beq gameFrame
+                lda state
+                cmp #matchState
+                bne +
+                lda planMissed                ; The spare frame makes up for a plan that found no time.
+                beq +
+                jsr updateComputers
++               jmp videoDone
 
 ; Dispatch a game tick to a match or the title and result input.
 ; In: game state. Out: one logical tick.
@@ -120,17 +133,8 @@ readMenuStick
 ; In: selected mode, demo flag. Out: first level banner and initialized match.
 ; Clobbers: A, X, Y.
 startMatch      jsr darkenScreen
-                jsr loadArenas
                 jsr initialiseSound
                 jsr clearTextScreens
-                ldx #purpleColour             ; Every rival has a colour of its own.
-                lda mode
-                bne +
-                ldy rival
-                ldx rivalColour,y
-+               stx playerColours+1
-                stx figureColour+1
-                jsr initialiseField
                 lda #fieldSpriteMulticolourMask
                 sta vicSpriteMulticolour
                 ldx #spriteCount              ; The interface used the same sprites.
@@ -155,34 +159,25 @@ startMatch      jsr darkenScreen
                 inx
                 cpx #demo-chaser
                 bne -
-                ldx #7
--               sta earnedLow,x
-                sta earnedHigh,x
-                dex
-                bpl -
+                sta catchTime
                 sta paused
                 sta exhausted
                 sta exhausted+1
                 lda #1
                 sta openingLevel
                 sta state
-                sta chaser
-                lda mode
+                lda mode                      ; Player 1 chases first.
                 bne +
                 inc computerControlled+1
 +               lda demo
                 beq +
                 inc computerControlled
-                ldx demoLevel                 ; Show another layout in every demonstration.
-                stx levelIndex
-                stx nextLevel
                 lda #<demoTicks
                 sta demoTime
                 lda #>demoTicks
                 sta demoTime+1
-+               lda #openingHeadStart
-                sta framesToSecond
-                ; The opening head start and initial clock divider share one load.
++               jsr firstRound
+                lda #openingHeadStart
                 sta headStart
                 inc tagArmed
                 ldx #1
@@ -232,19 +227,21 @@ _run            lda catchTime
 +               lda levelPause                ; The clock waits for the banner.
                 bne _checkLevelTransition
                 jsr measureGap
+                lda revealColumn
+                cmp #screenColumns/2
+                bcc _checkLevelTransition
                 jsr updateMatchClock
-                lda state
-                cmp #matchState
+                lda catchTime
                 bne _completeTick
 _checkLevelTransition
                 lda levelPause
                 beq +
                 jsr levelFrame
                 jmp _completeTick
-+               lda nextLevel
-                cmp levelIndex
-                beq _moveSerpents
-                jsr startLevel
++               lda revealColumn
+                cmp #screenColumns/2
+                bcs _moveSerpents
+                jsr revealArena
                 jmp _completeTick
 _moveSerpents   jsr eraseCut
                 ldx chaser
@@ -257,8 +254,6 @@ _moveSerpents   jsr eraseCut
                 jsr checkContact
                 dec headStart
                 bne _collectGold
-                lda #0
-                sta tagNotice
                 inc tagArmed                  ; A runner that never moved away can be caught again.
                 jmp _collectGold
 _moveChaser     ldx chaser
@@ -268,6 +263,7 @@ _collectGold    jsr advanceGhost
                 jsr updateStar
                 jsr collectGold
                 jsr updateComputers
+                jsr gleamWalls
 _completeTick
 
 ; Publish the completed match tick to the test harness.

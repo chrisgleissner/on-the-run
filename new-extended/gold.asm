@@ -23,16 +23,10 @@ _player         lda playerX,x
                 cmp #2*goldContactRadius+1
                 bcs _next
                 sty goldSlot
-                lda #lootAward
-                sta awardKind
                 cpy #starSlot
                 beq _star
                 lda #goldPoints
-                cpx chaser
-                bne +
-                lda #chaserGoldPoints         ; A chaser must not live off gold instead of hunting.
-+
-                jsr addScore
+                jsr collectPoints
                 lda #goldGrowth
                 jsr growSerpent
                 inc goldCount
@@ -41,7 +35,7 @@ _player         lda playerX,x
                 jsr startEffect
                 jmp _collected
 _star           lda #starPoints
-                jsr addScore
+                jsr collectPoints
                 lda #maxSprintEnergy
                 sta sprintEnergy,x
                 lda #0
@@ -58,6 +52,13 @@ _nextPiece
                 dey
                 bpl _piece
                 rts
+
+; Add points for a find and show them. In: A tens, X player. Clobbers: A, Y; X preserved.
+collectPoints   pha
+                ldy #0
+                jsr addScore
+                pla
+                jmp showPoints
 
 ; Choose two separated gold positions at the start of a level.
 ; In: wall map and head positions. Out: two gold positions.
@@ -150,7 +151,7 @@ _store          sta goldTile
                 tay
                 rts
 
-; Offer a star twice per level on the tile that both heads can reach about equally soon.
+; Offer a star once per turn on the tile that both heads can reach about equally soon.
 ; One tile is rated per tick, so the search costs no noticeable raster time.
 ; In: match clock and heads. Out: star position and remaining time.
 ; Clobbers: A, X, Y.
@@ -170,11 +171,9 @@ _absent         lda starSearch
                 cmp #gameFramesPerSecond
                 bne _done
                 lda levelElapsed
-                cmp #starFirstSecond
-                beq +
-                cmp #starSecondSecond
+                cmp #starSecond
                 bne _done
-+               lda #starSearchTries
+                lda #starSearchTries
                 sta starSearch
                 lda #255
                 sta starRating

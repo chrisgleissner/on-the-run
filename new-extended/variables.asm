@@ -58,18 +58,11 @@ popupText               .fill 3
 imageBase               .fill 1
 spriteX                 .fill spriteCount+1
 spriteY                 .fill spriteCount+1
-drawTop                 .fill 1
+framesPassed            .fill 1   ; Fields shown since the last tick, counted during a match.
         ; banner.asm
 shine                   .fill 1
         ; scoring.asm
-awardKind               .fill 1
 awardPoints             .fill 1
-segmentOnes             .fill 1
-lossPlayer              .fill 1
-lossPoints              .fill 1
-lossTime                .fill 1   ; Ticks left for the notice beside the score.
-tailBonus               .fill 2
-earnedLow               .fill 8
         ; serpents.asm and unpack.asm
 stampPresent            .fill 1
 savedMode               .fill 1
@@ -78,12 +71,9 @@ savedRival              .fill 1
         .endvirtual
         .virtual $02a7               ; unused by the KERNAL
 variablesTwo
-earnedHigh              .fill 8
         ; walls.asm
 layoutBits              .fill 2
 layoutIndex             .fill 1
-wallShade               .fill 1
-wallPattern             .fill 16
 savedPlayer             .fill 1
 wallLeft                .fill 1
 wallRight               .fill 1
@@ -153,4 +143,37 @@ stampPixels             .fill 1
 stampInk                .fill 1
         ; unpack.asm
         .cerror * > variablesTwo+variableAreaSize, "the second area is full"
+        .endvirtual
+; The loader leaves the RAM below the game free. Nothing here needs a cleared start.
+        .virtual $0800
+stampCount              .fill 1
+recountCut              .fill 1
+        ; rounds.asm
+round                   .fill 1   ; Round from 1 on in packed decimal.
+chosenRival             .fill 1
+pace                    .fill 1   ; Ticks of 256 in which a computer moves.
+paceCount               .fill 2
+fieldShake              .fill 1   ; Horizontal scroll of the field, 0..7 pixels.
+arenaStart              .fill 1   ; Arena of round 1.
+planMissed              .fill 1   ; Set when a computer had no time for its plan.
+turnWinner              .fill 1
+burstOwner              .fill 1   ; Index of the serpent that bursts.
+turnChaser              .fill 1   ; Who chased in the turn that has just ended.
+        ; paint.asm
+arena                   .fill 1   ; Index of the current arena.
+arenaRecord
+arenaRows               .fill 22  ; Mirrored rows.
+arenaTheme              .fill 1
+arenaWall               .fill 1   ; Dark and middle colour.
+arenaLight              .fill 1   ; Light colour and the floor's.
+arenaName               .fill 8
+        .cerror * - arenaRecord != arenaSize, "the record differs from layouts.asm"
+floorCells              .fill 32
+revealColumn            .fill 1
+shineColumn             .fill 1
+wallPair                .fill 1
+wallInk                 .fill 1
+floorPair               .fill 1
+floorInk                .fill 1
+floorRow                .fill 1
         .endvirtual

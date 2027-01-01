@@ -11,10 +11,8 @@ fieldMinY    = 9
 fieldMaxY    = 90
 ; Maximum sprint energy before breath costs.
 maxSprintEnergy = 48
-; Frames spent building and announcing the first level.
-pauseFrames    = 50
 ; Later levels also show what each tail paid.
-bonusPauseFrames = 110
+bonusPauseFrames = 90
 ; Low seven bits select a slot within one trail ring.
 trailMask = 127
 ; Starting target length in stamps.
@@ -25,18 +23,14 @@ minimumLength = 2
 maximumLength = 64
 ; Stamps gained for collecting one piece of gold.
 goldGrowth = 4
-; Packed decimal points for a catch, and what it costs the caught serpent.
-catchPoints = $15
-caughtPoints = $10
-; How long a loss stays beside the score.
-lossTicks = 75
 ; Fixed logical game ticks per second, including on NTSC.
 gameFramesPerSecond = 50
-levelSeconds = 54
-lastLevel = 4
+; Runner-only movement at the start of the second turn, in ticks.
+turnLead = 100
+; The heads look tense while they are this close.
+nearRange = 32
 ; Runner-only movement at the start of a match, in ticks.
 openingHeadStart = gameFramesPerSecond
-tagHeadStart = 175
 ; Speeds in 1/256 unit per tick and axis. Diagonals are the straight speed over the root of two.
 walkSpeed = 192
 walkDiagonalSpeed = 136
@@ -46,22 +40,12 @@ sprintDiagonalSpeed = 215
 idleRechargeMask = 3
 movingRechargeMask = 7
 breathDebtUnit = maximumLength - initialLength
-; Score paid per gold piece in packed decimal.
-goldPoints = 5
-chaserGoldPoints = 2
-; The star pays more, refills the sprint bar and leaves after a while.
-starPoints = $10
 starSlot = 2
 starLifetime = 225                 ; Units of two ticks.
+starSecond = 6                      ; Second of a turn at which the search for a fair tile starts.
+pauseFrames = 100                    ; The banner of the first round.
 starWarning = 60                   ; Blinks for the last units.
-starFirstSecond = 14               ; Level seconds at which the search for a fair tile starts.
-starSecondSecond = 34
 starSearchTries = 48
-; The runner earns two and four points a second while a free chaser is this close.
-dareRange = 56
-dareNearRange = 32
-; Segments beyond the starting length pay one point per pair at the end of a level.
-tailSegmentsPerPoint = 2
 warningSeconds = 5
 ; Distance travelled before appending a new stamp, in half-step units.
 trailSampleDistance = 6
@@ -80,14 +64,11 @@ goldRelaxTries = 24                ; Then the other piece may be close.
 goldDesperateTries = 60            ; Then any open tile will do.
 
 ; Budget deadlines are raster lines before the next video tick.
-computerWorkDeadline = 86
+computerWorkDeadline = 98
 computerWorkDeadlineNtsc = 62
 statusRefreshDeadline = 122
 ; Level construction paints at most this many character rows per tick.
-wallRowsPerTick = 3
-; Minimum lead time and height of one stamp in physical raster lines.
-stampLeadRasterLines = 24
-stampHeightRasterLines = 6
+wallRowsPerTick = 1
 ; Cooldown for a stationary target to override an indirect chase plan.
 stationaryTargetFrames = 10
 
@@ -146,7 +127,7 @@ noticeRow = 24
 spaceGlyph = 32
 starFullGlyph = 64
 starEmptyGlyph = 65
-lockGlyph = 66
+heartGlyph = 66
 crownGlyph = 67
 arrowRightGlyph = 70
 dotGlyph = 71
@@ -194,8 +175,8 @@ statusVicMemory = (statusScreen >> 6) | (characterRam >> 10)
 bannerVicMemory = (bannerScreen >> 6) | (characterRam >> 10)
 ; The bitmap and trail rings have their own VIC-bank ranges. The coverage
 ; planes use the remaining RAM, leaving the loader and interrupt vectors intact.
-coverageBlocks = [$0800,$1000,$6100,$8a00,$c800,$e000]
-coverageLimits = [$0c00,$2000,$8000,$a000,$cb00,$ff00]
+coverageBlocks = [$8a00,$e000]
+coverageLimits = [$a000,$ff00]
 .cerror maximumLength > trailMask + 1, "trail must fit its ring"
 
 ; Packed sprite art and screen coordinates.
@@ -205,7 +186,6 @@ spriteImageCount = 20
 spriteBankSplit = 16               ; Images below this lie at $8000, the others at $8800.
 spriteOriginX = 12
 spriteOriginY = 41
-stampRasterOrigin = 49
 fieldSpriteMulticolourMask = $1b
 fieldLastRow = 23
 clearPagesPerTick = 4

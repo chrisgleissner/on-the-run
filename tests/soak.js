@@ -1,5 +1,5 @@
 // Play matches back to back in C64 Bridge and check movement and frame progress.
-const extended = "levelIndex" in ZP;
+const extended = "roundIndex" in ZP;
 const directions = [
     "",
     "left",
@@ -15,8 +15,9 @@ const directions = [
 const mode = typeof MODE === "undefined" ? (extended ? 1 : 3) : MODE;
 const rival = typeof RIVAL === "undefined" ? 0 : RIVAL;
 const twoPlayers = extended ? mode === 1 : mode === 3;
-// START (0..4) skips the earlier levels of every match, so that results and rematches recur sooner.
-const startLevel = typeof START === "undefined" ? 0 : START;
+// START (1..9) shortens every match, so that results and rematches recur sooner: two people skip that
+// many rounds, against the computer only one life is left.
+const startRound = typeof START === "undefined" ? 0 : START;
 let skipped = false;
 const frameLimit = typeof FRAMES === "undefined" ? 34000 : FRAMES;
 let randomState = typeof SEED === "undefined" ? 19 : SEED;
@@ -54,7 +55,6 @@ function sendInput(state, frame) {
         if (state === 0 && extended) {
             poke(ZP.choice, mode);
             poke(ZP.rival, rival);
-            poke(LABELS.lastRival, 7);
             poke(LABELS.page, 0);
         }
     } else if (frame % 9 === 0) {
@@ -138,22 +138,28 @@ function reportFreeze(frame) {
     shot("frozen");
 }
 
-// Every score is the sum of its sources less its losses at every tick, unless it hit 999.
-let unbalanced;
-let balanced = 0;
-function checkBalance() {
-    if (!extended || peek(ZP.state) !== 1) return false;
-    const bcd = (value) => 10 * (value >> 4) + (value & 15);
-    const low = bytes(LABELS.earnedLow, 8);
-    const high = bytes(LABELS.earnedHigh, 8);
-    const total = (kind, player) => 100 * bcd(high[kind + player]) + bcd(low[kind + player]);
-    for (let player = 0; player < 2; player++) {
-        const score = 100 * peek(ZP.scoreHundreds + player) + bcd(peek(ZP.score + player));
-        const sum = total(CONST.runAward, player) + total(CONST.lootAward, player) +
-            total(CONST.huntAward, player) - total(CONST.lostAward, player);
-        if (score !== sum && score !== 999) unbalanced ??= `player ${player + 1} score ${score} sum ${sum}`;
+// Scores only grow, by ten for gold, fifty for the star and a hundred times the round for a turn.
+let wrongScore;
+let checked = 0;
+let before;
+function checkScores() {
+    if (!extended || peek(ZP.state) !== 1) {
+        before = undefined;
+        return false;
     }
-    balanced++;
+    const bcd = (value) => 10 * (value >> 4) + (value & 15);
+    const scores = [0, 1].map((player) =>
+        10 * (100 * bcd(peek(ZP.scoreHundreds + player)) + bcd(peek(ZP.score + player))));
+    const round = bcd(peek(LABELS.round));
+    const finds = [0, 10, 20, 50, 60, 70];
+    for (let player = 0; before && player < 2; player++) {
+        const gained = scores[player] - before[player];
+        if (!finds.includes(gained) && !finds.includes(gained - 100 * round) && scores[player] !== 99990) {
+            wrongScore ??= `player ${player + 1} from ${before[player]} to ${scores[player]} in round ${round}`;
+        }
+    }
+    before = scores;
+    checked++;
     return false;
 }
 // The field and the scores are read between ticks, when neither is half written.
@@ -162,7 +168,7 @@ function checkTick() {
     if (peek(ZP.state) === 1 && (!extended || !peek(ZP.openingLevel))) {
         outsideErrors ||= extended ? extendedBoundsErrors() : compactBoundsErrors();
     }
-    return checkBalance();
+    return checkScores();
 }
 run(200);
 at(MAIN, checkTick);
@@ -180,8 +186,13 @@ const stopped = run(frameLimit, () => {
     sendInput(state, frames);
     if (state !== 1) {
         skipped = false;
-    } else if (extended && !skipped && startLevel && !peek(ZP.openingLevel) && !peek(ZP.levelPause)) {
-        poke(ZP.nextLevel, startLevel);
+    } else if (extended && !skipped && startRound && !peek(ZP.openingLevel) && !peek(ZP.levelPause)) {
+        if (peek(ZP.mode)) {
+            poke(ZP.roundIndex, startRound);
+            poke(LABELS.round, startRound + 1);
+        } else {
+            poke(ZP.lives, 1);
+        }
         skipped = true;
     }
     if (outsideErrors) {
@@ -201,9 +212,9 @@ const stopped = run(frameLimit, () => {
 });
 log(stopped ? "STOPPED" : `no freeze in ${frames} frames, ${finished} completed matches`);
 log(`longest wait for a game tick: ${longestGap} video frames`);
-if (extended) log(`score breakdown checked at ${balanced} ticks: ${unbalanced ?? "always equal"}`);
-if (unbalanced) throw new Error("score and breakdown disagree: " + unbalanced);
+if (extended) log(`scores checked at ${checked} ticks: ${wrongScore ?? "only known awards"}`);
+if (wrongScore) throw new Error("unexpected change of a score: " + wrongScore);
 if (stopped) throw new Error("the soak stopped early: " + (outsideErrors || "the game loop froze"));
-if (!stopped && (frameLimit >= 17000 || startLevel) && !finished) {
+if (!stopped && (frameLimit >= 34000 || startRound) && !finished) {
     throw new Error("the soak never completed a match");
 }

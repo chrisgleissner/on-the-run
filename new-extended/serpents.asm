@@ -1,5 +1,5 @@
 ; Store trail samples in two circular buffers and draw them on the shared bitmap.
-; Per-player coverage counts preserve pixels when stamp shapes overlap.
+; A count of up to fifteen stamps per pixel and player preserves pixels when stamp shapes overlap.
 
 spawnX .byte 39,116
 spawnY .byte 12,12
@@ -140,9 +140,8 @@ eraseSegment
                 lda #255
                 jmp stampSegment
 
-; Each logical pixel is two physical raster lines. An exact byte count per
-; owner survives even 128 coincident stamps. Mixed pixels use a checkerboard
-; so a shared site never turns into a wall or hides either identity.
+; Each logical pixel is two physical raster lines. One byte per pixel counts the stamps of both
+; players, four bits each. Mixed pixels use a checkerboard so that neither identity is hidden.
 
 ; Update coverage counts and paint the visible three-row diamond.
 ; In: A +1 or 255, X owner, Y ring index, target coordinates.
@@ -152,7 +151,6 @@ stampSegment
                 sta coverageDelta
                 stx stampPlayer
                 sty stampIndex
-                jsr safeStampTime
                 lda targetY
                 sec
                 sbc #1
@@ -164,24 +162,21 @@ _row            ldy stampRow
                 sta bitmapPointer
                 lda bitmapHigh,y
                 sta bitmapPointer+1
-                ldx stampPlayer
-                beq _green
-                lda purpleLow,y
+                tya                           ; The same row in the pattern of the floor.
+                asl
+                eor #8                        ; Tiles start one character below the top.
+                pha
+                and #7
+                sta floorRow
+                pla
+                and #8
+                asl
+                ora floorRow
+                sta floorRow
+                lda coverageLow,y
                 sta pixelPointer
-                lda purpleHigh,y
+                lda coverageHigh,y
                 sta pixelPointer+1
-                lda greenLow,y
-                sta otherPointer
-                lda greenHigh,y
-                jmp _other
-_green          lda greenLow,y
-                sta pixelPointer
-                lda greenHigh,y
-                sta pixelPointer+1
-                lda purpleLow,y
-                sta otherPointer
-                lda purpleHigh,y
-_other          sta otherPointer+1
                 lda targetX
                 ldx stampRows
                 sec
@@ -190,20 +185,44 @@ _other          sta otherPointer+1
                 lda stampWidth,x
                 sta stampPixels
 _pixel          ldy stampColumn
+                ldx stampPlayer
+                lda (pixelPointer),y
+                and coverageMask,x
+                cmp coverageMask,x            ; The largest count means this many or more.
+                beq _full
+                bit coverageDelta
+                bmi _remove
+                cmp #0
+                php                           ; Z: the first stamp here.
                 lda (pixelPointer),y
                 clc
-                adc coverageDelta
+                adc coverageUnit,x
                 sta (pixelPointer),y
-        ; Only a zero-to-one or one-to-zero transition changes a pixel.
-                cmp #2
-                bcs _next
-                cmp coverageDelta
+                plp
                 beq _paint
-                cmp #0
+                jmp _next
+_full           bit coverageDelta
+                bpl _next
+                jsr recount
+                jmp _removed
+_remove         lda (pixelPointer),y
+                sec
+                sbc coverageUnit,x
+                sta (pixelPointer),y
+_removed        and coverageMask,x
                 bne _next
-_paint          sta stampPresent
+_paint          lda coverageDelta             ; One for a new pixel, zero for one that is gone.
+                bpl +
+                lda #0
++               sta stampPresent
+                txa
+                eor #1
+                tax
+                lda (pixelPointer),y
+                and coverageMask,x
+                php
                 ldx stampPlayer
-                lda (otherPointer),y
+                plp
                 beq _own
                 lda stampPresent
                 beq _opposite
@@ -218,10 +237,9 @@ _opposite
                 tax
                 bpl _ink
 _own            lda stampPresent
-                beq _blank
+                bne _ink
+                jmp _blank
 _ink            inx
-                bne _colour
-_blank          ldx #0
 _colour         tya
                 and #3
                 ora inkOffset,x
@@ -242,14 +260,19 @@ _colour         tya
                 and pairClear,x
                 ora stampInk
                 sta (bitmapPointer),y
-                iny
+                iny                           ; The floor may differ in the second line.
+                lda (bitmapPointer),y
+                and pairClear,x
+                ora stampInk
                 sta (bitmapPointer),y
                 plp
                 bcc _next
                 dec bitmapPointer+1
 _next           inc stampColumn
                 dec stampPixels
-                bne _pixel
+                beq +
+                jmp _pixel
++
                 inc stampRow
                 dec stampRows
                 beq _done
@@ -257,7 +280,116 @@ _next           inc stampColumn
 _done           ldx stampPlayer
                 ldy stampIndex
                 rts
+_blank          tya                           ; Put the floor back.
+                and #4
+                asl
+                ora floorRow
+                sta scratchByte
+                tya
+                and #3
+                tax
+                tya
+                and #$fc
+                asl
+                tay
+                bcc +
+                inc bitmapPointer+1
++               php
+                lda pairClear,x
+                eor #255
+                sta stampInk
+                lda pairClear,x
+                ldx scratchByte
+                sta scratchByte
+                lda floorCells,x
+                and stampInk
+                sta secondScratchByte
+                lda (bitmapPointer),y
+                and scratchByte
+                ora secondScratchByte
+                sta (bitmapPointer),y
+                iny
+                lda floorCells+1,x
+                and stampInk
+                sta secondScratchByte
+                lda (bitmapPointer),y
+                and scratchByte
+                ora secondScratchByte
+                sta (bitmapPointer),y
+                plp
+                bcc +
+                dec bitmapPointer+1
++               jmp _next
 
+; Count the stamps on a pixel whose counter is at its limit. The stamp that goes is still in the ring.
+; Rare: a serpent has to turn to and fro on the spot for this.
+; In: X owner, Y column, stampRow. Out: counter updated, A its byte; X, Y preserved.
+recount         lda #0
+                sta stampCount
+                ldy trailTail,x
+                lda cutCount                  ; A tail that is being cut comes first.
+                sta recountCut
+                beq _stamp
+                cpx cutPlayer
+                bne _whole
+                ldy cutTail
+                jmp _stamp
+_whole          lda #0
+                sta recountCut
+_stamp          sty scratchByte
+                lda trailY,y
+                sec
+                sbc stampRow
+                clc
+                adc #1
+                cmp #3
+                bcs _next
+                tax
+                lda stampColumn
+                sec
+                sbc trailX,y
+                clc
+                adc stampInset+1,x
+                cmp stampWidth+1,x
+                bcs _next
+                inc stampCount
+                lda stampCount
+                cmp #16
+                beq _still                    ; Fifteen or more remain without the one that goes.
+_next           ldx stampPlayer
+                lda recountCut
+                beq _live
+                dec recountCut
+                bne _older
+                ldy trailTail,x
+                jmp _stamp
+_live           lda scratchByte
+                cmp trailHead,x
+                beq _counted
+_older          ldy scratchByte
+                jsr nextTrailIndex
+                jmp _stamp
+_counted        ldy stampColumn
+                lda (pixelPointer),y
+                eor coverageMask,x            ; All bits were set: clear them.
+                ldx stampCount
+-               dex
+                beq +
+                ldy stampPlayer
+                clc
+                adc coverageUnit,y
+                bne -
++               ldy stampColumn
+                sta (pixelPointer),y
+                ldx stampPlayer
+                rts
+_still          ldx stampPlayer
+                ldy stampColumn
+                lda (pixelPointer),y
+                rts
+
+coverageMask    .byte $0f,$f0
+coverageUnit    .byte $01,$10
 stampInset .byte 0,1,2,1
 stampWidth .byte 0,2,4,2
 pairClear .byte $3f,$cf,$f3,$fc
@@ -271,7 +403,7 @@ coverageAddresses .function firstRow
 addresses := []
 bank := 0
 address := coverageBlocks[bank]
-        .for logicalRow := 0, logicalRow < coverageRows*2, logicalRow += 1
+        .for logicalRow := 0, logicalRow < coverageRows, logicalRow += 1
         .if address+160 > coverageLimits[bank]
 bank := bank+1
 address := coverageBlocks[bank]
@@ -280,16 +412,11 @@ addresses ..= [address]
 address += 160
         .endfor
         .endf addresses[firstRow:firstRow+coverageRows]
-greenAddresses = coverageAddresses(0)
-purpleAddresses = coverageAddresses(coverageRows)
-greenLow .fill firstCoverageRow,0
-        .byte <greenAddresses
-greenHigh .fill firstCoverageRow,0
-        .byte >greenAddresses
-purpleLow .fill firstCoverageRow,0
-        .byte <purpleAddresses
-purpleHigh .fill firstCoverageRow,0
-        .byte >purpleAddresses
+coveragePlane = coverageAddresses(0)
+coverageLow .fill firstCoverageRow,0
+        .byte <coveragePlane
+coverageHigh .fill firstCoverageRow,0
+        .byte >coveragePlane
 bitmapLow .for logicalRow := 0, logicalRow < 100, logicalRow += 1
         .byte <(fieldBitmap+(logicalRow/4)*320+(logicalRow%4)*2)
         .endfor

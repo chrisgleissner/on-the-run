@@ -20,10 +20,9 @@ const screenRow = (y) =>
         .map((v) => String.fromCharCode(v < 32 ? v + 64 : v))
         .join("");
 const hudNotice = () => screenRow(24).slice(17, 22);
-// The level marks of the centre: passed levels, the running one and those to come.
-const levelMarks = () => bytes(0x400 + 24 * 40 + 17, 5).join();
-const marksOf = (level) => [0, 1, 2, 3, 4].map((mark) =>
-    mark < level ? CONST.dotGlyph : mark === level ? CONST.starFullGlyph : 46).join();
+// The centre of the lower row against the computer: a heart for every life.
+const hearts = () => bytes(0x400 + 24 * 40 + 17, 5).join();
+const heartsOf = (lives) => [32, ...[0, 1, 2].map((x) => (x < lives ? CONST.heartGlyph : CONST.dotGlyph)), 32].join();
 // The menu entry and the opponent it stands for.
 const choice = () => [get("choice"), get("mode"), get("rival")].join();
 // Start a match from the title with the current choice.
@@ -95,16 +94,16 @@ const release = () => {
 // Everything that must stand still while the match is halted.
 const snapshot = () => {
     const zero = ["chaser", "playerX", "playerY", "trailHead", "trailTail", "visibleLength", "serpentLength",
-        "sprintEnergy", "movementFraction", "headStart", "framesToSecond", "levelElapsed", "survivalFrames",
-        "score", "scoreHundreds", "levelPause", "levelIndex", "clearIndex", "paintLine", "starTime",
-        "starSearch", "goldPositionX", "goldPositionY", "tagNotice", "cutCount", "breathDebt"];
+        "sprintEnergy", "movementFraction", "headStart", "framesToSecond", "levelElapsed", "turn", "lives",
+        "score", "scoreHundreds", "levelPause", "roundIndex", "clearIndex", "paintLine", "starTime",
+        "starSearch", "goldPositionX", "goldPositionY", "cutCount", "breathDebt"];
     const values = {};
     for (const name of zero) {
         values[name] = bytes(ZP[name], 3).slice(0, name.startsWith("goldPosition") ? 3 :
             ["playerX", "playerY", "trailHead", "trailTail", "visibleLength", "serpentLength", "sprintEnergy",
-                "movementFraction", "survivalFrames", "score", "scoreHundreds", "breathDebt"].includes(name) ? 2 : 1).join();
+                "movementFraction", "score", "scoreHundreds", "breathDebt"].includes(name) ? 2 : 1).join();
     }
-    for (const name of ["ghostRest", "ghostX", "ghostY", "ghostFraction", "ghostFreeze"]) {
+    for (const name of ["ghostRest", "ghostX", "ghostY", "ghostFraction", "ghostFreeze", "revealColumn", "catchTime"]) {
         values[name] = peek(LABELS[name]);
     }
     values.field = bytes(0xa000, 8000).join();
@@ -118,7 +117,7 @@ videoRun(1500);  // The title appears after an attempt to read the disk.
 const part = typeof PART === "undefined" ? "all" : PART;
 if (part === "all" || part === "halt") {
     checkPause();
-    checkBannerPause();
+    checkRoundPause();
     checkQuit();
     checkCatch();
 }
@@ -137,13 +136,13 @@ function checkPause() {
     ok("a halted opening build does not advance", !differences(before, snapshot()).length,
         differences(before, snapshot()).join());
     resume();
-    step(60);
+    step(CONST.pauseFrames + 25);
     ok("the opening build resumes", get("paused") === 0 && get("levelPause") === 0 && get("openingLevel") === 0);
 
-    // Heads close enough to hum, a star alive, the ghost layout and the stick held.
+    // Heads close enough to hum, a star alive, a haunted round and the stick held.
+    step(30);
     set("headStart", 0);
-    set("levelIndex", 2);
-    set("nextLevel", 2);
+    set("danger", 2);
     set("playerX", 40);
     set("playerY", 14);
     set("playerX", 125, 1);
@@ -173,7 +172,7 @@ function checkPause() {
     resume();
     ok("fire resumes", get("paused") === 0);
     ok("the hum returns", peek(LABELS.padLevel) > 0);
-    ok("the HUD shows the level again", levelMarks() === marksOf(2), levelMarks());
+    ok("the HUD shows the lives again", hearts() === heartsOf(3), hearts());
     joy2("left");
     step(20);
     release();
@@ -181,11 +180,11 @@ function checkPause() {
         [x, get("playerX"), get("chaser")]);
 }
 
-function checkBannerPause() {
-    set("levelElapsed", CONST.levelSeconds - 1);
-    set("framesToSecond", 1);
+function checkRoundPause() {
+    set("turn", 1);
+    poke(LABELS.catchTime, 1);
     step(1);
-    ok("the level ends behind a banner", get("levelPause") === CONST.bonusPauseFrames, get("levelPause"));
+    ok("the next round opens behind a banner", get("levelPause") === CONST.bonusPauseFrames, get("levelPause"));
     step(10);
     tap(RUN_STOP);
     const before = snapshot();
@@ -195,8 +194,17 @@ function checkBannerPause() {
         pause > 0 && !differences(before, snapshot()).length, differences(before, snapshot()).join());
     resume();
     ok("the banner resumes", get("paused") === 0 && get("levelPause") < pause);
-    step(CONST.bonusPauseFrames);
-    ok("play follows the banner", get("levelPause") === 0 && get("levelIndex") === 3, get("levelIndex"));
+    step(pause + 10, () => get("levelPause") === 0);
+    step(5);
+    tap(RUN_STOP);
+    const column = peek(LABELS.revealColumn);
+    step(50);
+    ok("the reveal of the arena can be halted too", get("paused") === 1 && column > 0 && column < 20 &&
+        peek(LABELS.revealColumn) === column, [column, peek(LABELS.revealColumn)]);
+    resume();
+    step(30);
+    ok("play follows the banner", get("levelPause") === 0 && peek(LABELS.revealColumn) === 20 &&
+        get("roundIndex") === 1, [get("levelPause"), peek(LABELS.revealColumn), get("roundIndex")]);
 }
 
 function checkQuit() {
@@ -206,7 +214,7 @@ function checkQuit() {
     ok("the second one quits to the title", get("state") === 0 && get("paused") === 0 &&
         peek(0xd017) === 0 && peek(0xd01d) === 0, [get("state"), get("paused"), peek(0xd017)]);
     startByFire();
-    step(60);
+    step(CONST.pauseFrames + 75);  // The chaser has to wait at first.
     const x = get("playerX");
     joy2("right");
     step(10);
@@ -219,6 +227,7 @@ function checkQuit() {
 // Put the heads side by side, player 2 about to catch.
 function touchHeads() {
     set("levelElapsed", 1);
+    set("turn", 0);
     set("headStart", 0);
     set("tagArmed", 1);
     set("chaser", 1);
@@ -234,10 +243,10 @@ function touchHeads() {
 function checkCatch() {
     chooseTwoPlayers();
     startByFire();
-    step(60);
+    step(CONST.pauseFrames + 25);
     touchHeads();
     const left = peek(LABELS.catchTime);
-    ok("a catch is being celebrated", left > 0 && left < CONST.catchTicks, left);
+    ok("a catch is being celebrated", left > 0 && left < CONST.celebrationTicks, left);
     tap(RUN_STOP);
     const paused = peek(LABELS.catchTime);
     step(100);
@@ -247,7 +256,7 @@ function checkCatch() {
         [peek(0xd015), peek(0xd017)]);
     resume();
     ok("it resumes", get("paused") === 0 && peek(LABELS.catchTime) < paused);
-    step(CONST.catchTicks);
+    step(CONST.celebrationTicks);
     ok("and ends", peek(LABELS.catchTime) === 0 && peek(0xd017) === 0);
     touchHeads();
     set("chaser", 1);
@@ -278,7 +287,7 @@ function checkDemo() {
     const exits = [["fire", joy2], ["left", joy1], ["up", joy2]];
     for (const [keys, joystick] of exits) {
         ok("the idle title starts a demonstration", awaitDemo() > 0);
-        layouts.push(get("levelIndex"));
+        layouts.push(peek(LABELS.arena));
         ok("both sides of the demonstration are computers",
             get("computerControlled") === 1 && get("computerControlled", 1) === 1);
         step(80);
@@ -299,7 +308,7 @@ function checkDemo() {
         release();
         step(2);
     }
-    ok("every demonstration shows another layout", new Set(layouts).size === layouts.length, layouts.join());
+    ok("every demonstration shows another arena", new Set(layouts).size === layouts.length, layouts.join());
 
     ok("the demonstration starts again", awaitDemo() > 0);
     const ticks = step(CONST.demoTicks + 100, () => get("state") !== 1);
@@ -319,6 +328,7 @@ function checkDemo() {
     videoRun(300);
     const game = (get("frame") - frame + 256) & 255;
     const video = (get("videoFrame") - videoFrame + 256) & 255;
+    // PAL: 300 ticks in 300 frames. NTSC: five in six on average, at least 0.81 per frame.
     ok("300 video frames advance the right number of ticks",
-        video === 44 && game === (get("videoStandard") ? 44 : 250), [game, video].join("/"));
+        get("videoStandard") ? video === 44 && game === 44 : game >= 243 && game <= 251, [game, video].join("/"));
 }

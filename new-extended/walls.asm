@@ -64,35 +64,20 @@ testWallRow     lda mapRow,x
                 lda wallMap,y
 _done           rts
 
-; Select the pending level and start its transition.
-; In: pending level index. Out: level prepared and banner drawn.
-; Clobbers: A, X, Y.
-startLevel
-                jsr payTails
-                lda nextLevel
-                sta levelIndex
-                lda #openingHeadStart
-                sta headStart
-                jsr prepareLevel
-                lda #bonusPauseFrames
-                sta levelPause
-                lda #levelEffect
-                jsr startEffect
-                jmp levelBanner
-
 ; Reset the field, trail cursors and routes for the selected layout.
 ; In: level index and previous positions. Out: transition initialized.
 ; Clobbers: A, X, Y.
 prepareLevel
+                jsr clearBanner               ; The last banner must not show again before the new one is drawn.
                 jsr resetGhost
+                lda #0
+                sta vicSpriteEnable           ; The banner's bank has other sprite pointers.
                 lda #pauseFrames
                 sta levelPause
                 lda #0
                 sta cutCount
-                sta tagNotice
                 sta popupTime
                 sta catchTime
-                sta lossTime
                 sta tagArmed
                 sta clearIndex
                 sta paintLine
@@ -114,6 +99,7 @@ _resetPlayerTrail
                 dex
                 bpl _resetPlayerTrail
                 jsr resetComputerRoutes
+                jsr selectArena
                 jsr buildWallMap
                 jmp relocateSerpents
 
@@ -142,16 +128,18 @@ _paintNextWallRow
 _seed           lda levelPause
                 cmp #2
                 bcc _ready
-                beq _colour
+                beq _black
                 ldx #1
 -               jsr spawnSegment
                 jsr spawnSegment
                 dex
                 bpl -
                 jmp _count
-_colour         jsr colourWalls               ; The banner used the colours until now.
+_black          jsr blackenField              ; The banner used the colours until now.
                 jmp _count
-_ready          jsr placeGold
+_ready          lda #0
+                sta revealColumn
+                jsr placeGold
                 lda #0
                 sta openingLevel
 _count          lda levelPause
@@ -161,36 +149,8 @@ _count          lda levelPause
 +               dec levelPause
                 rts
 
-; Give the walls light upper and dark lower halves.
-; In: level, rival colour. Out: colour RAM below the status row. Clobbers: A, X, Y.
-colourWalls     lda levelIndex
-                asl
-                tax
-                lda wallColour+1,x
-                cmp playerColours+1           ; Never paint walls in the colour of a serpent.
-                bne +
-                ldx #0
-+               lda wallColour,x
-                sta wallShade
-                lda wallColour+1,x
-                ldx #1
-_row            sta scratchByte
-                jsr pointToScreenRow
-                lda scratchByte
-                ldy #screenColumns-1
--               sta (colourPointer),y
-                dey
-                bpl -
-                ldy wallShade                 ; Swap both shades for the next row.
-                sta wallShade
-                tya
-                inx
-                cpx #noticeRow
-                bne _row
-                rts
-
 ; Expand the mirrored rows of a layout into a byte-per-tile collision map.
-; In: level index. Out: wall map.
+; In: arenaRows. Out: wall map.
 ; Clobbers: A, X, Y.
 buildWallMap
                 ldx #0
@@ -198,14 +158,12 @@ buildWallMap
 -               sta wallMap,x
                 inx
                 bne -
-                ldy levelIndex
-                lda layoutOffset,y
-                sta layoutIndex
+                stx layoutIndex
 _row            stx rectangleRow
                 ldy layoutIndex
-                lda layoutRows,y
+                lda arenaRows,y
                 sta layoutBits
-                lda layoutRows+1,y
+                lda arenaRows+1,y
                 sta layoutBits+1
                 iny
                 iny
@@ -232,74 +190,6 @@ _filled         ldx rectangleRow
                 bne _row
                 rts
 
-layoutOffset    .byte 0,22,44,66,88
-
-; Paint one character-height strip of the bitmap.
-; In: next wall row. Out: rendered strip and advanced row index.
-; Clobbers: A, X, Y.
-paintWallRow
-                ldx paintLine
-                bne _row
-                inc paintLine
-                inx
-_row            jsr pointToScreenRow
-                lda fieldRowLow,x
-                sta bitmapPointer
-                lda fieldRowHigh,x
-                sta bitmapPointer+1
-                txa
-                sec
-                sbc #1
-                lsr
-                tay
-                lda mapRow,y
-                sta rectangleRow
-                stx savedPlayer
-                txa                           ; Odd rows show the upper half of a tile.
-                lsr
-                lda levelIndex
-                rol
-                eor #1
-                asl
-                asl
-                asl
-                asl
-                tay
-                ldx #0
--               lda wallPatterns,y
-                sta wallPattern,x
-                iny
-                inx
-                cpx #16
-                bne -
-                ldy #0
-                ldx #mapWidth
-_tile           stx rectangleIndex
-                ldx rectangleRow
-                lda wallMap,x
-                beq _skip
-        .for offset := 0, offset < 16, offset += 1 ; The left cell, then the right one.
-                lda wallPattern+(offset & 7)*2+(offset >> 3)
-                sta (bitmapPointer),y
-                iny
-        .endfor
-                jmp _next
-_skip           tya
-                clc
-                adc #16
-                tay
-_next           inc rectangleRow
-                cpy #0
-                bne +
-                inc bitmapPointer+1
-+               ldx rectangleIndex
-                dex
-                beq +
-                jmp _tile
-+               ldx savedPlayer
-                inc paintLine
-                rts
-
 fieldRowLow .for characterRow := 0, characterRow < 25, characterRow += 1
         .byte <(fieldBitmap+320*characterRow)
         .endfor
@@ -309,10 +199,3 @@ fieldRowHigh .for characterRow := 0, characterRow < 25, characterRow += 1
 mapRow  .for tileRow := 0, tileRow <= mapHeight, tileRow += 1
         .byte tileRow*mapWidth
         .endfor
-; The five arenas of the current match, chosen by loadArenas.
-levelCount      = 5
-layoutRows      .fill levelCount*2*mapHeight,0 ; Mirrored rows.
-wallPatterns    .fill levelCount*32,0         ; Four cells per arena.
-wallColour      .fill levelCount*2,0          ; Dark and light shade.
-layoutNames     .fill levelCount*8,0
-

@@ -16,40 +16,66 @@ const career = () => bytes(LABELS.career, CONST.careerSize - 1).join(" ");
 const text = (address, length) => bytes(address, length)
     .map((code) => String.fromCharCode(code < 32 ? code + 64 : code)).join("");
 
-// Finish the current match with these packed decimal scores.
+// Finish the current match with these packed decimal thousands: the last turn of the tenth round, or
+// the last life.
 function finish(mine, theirs) {
-    run(200, () => peek(ZP.state) === 1 && !peek(ZP.openingLevel));
-    poke(ZP.scoreHundreds, [mine >> 8, theirs >> 8]);
-    poke(ZP.score, [mine & 255, theirs & 255]);
-    poke(ZP.levelIndex, 4);
-    poke(ZP.nextLevel, 4);
-    poke(ZP.levelElapsed, 53);
+    run(400, () => peek(ZP.state) === 1 && !peek(ZP.openingLevel) && !peek(ZP.levelPause));
+    poke(ZP.scoreHundreds, [mine, theirs]);
+    poke(ZP.score, [0, 0]);
+    if (peek(ZP.mode)) {
+        poke(ZP.roundIndex, CONST.roundsForTwo - 1);
+        poke(ZP.turn, 1);
+    } else {
+        poke(ZP.lives, 0);
+    }
+    poke(LABELS.catchTime, 1);
     check(run(200, () => peek(ZP.state) === 2), "the match must end");
     run(130);
 }
+const entry = (table, place) => LABELS.hall + table * CONST.hallSize + place * CONST.hallEntrySize;
+const points = (address) => bytes(address + CONST.hallScore, 2).join();
 
 run(500 + delay);
 check(peek(ZP.state) === 0, "the title must appear");
 const fresh = career();
-check(peek(LABELS.lastRival) === 2 && peek(ZP.rival) === 2, "the third rival must wait at first");
-press("left");
-press("left");
+check(peek(LABELS.lastRival) === 0 && peek(ZP.rival) === 0, "the first rival must wait at first");
+// Two people both reach their table.
+poke(ZP.choice, 1);
 press("fire");
-check(peek(ZP.state) === 1, "the first rival must play");
-finish(0x300, 0x100);
-// 600 + 2 * 200 = 1000, a point or two more while the match ends, and three times the points earn three stars.
-const rating = bytes(LABELS.rating, 2).map((byte) => byte.toString(16).padStart(2, "0")).join("");
-check(Math.abs(Number(rating) - 1000) <= 6, "wrong rating " + rating);
-check(peek(LABELS.careerStars) === 3, "three stars expected");
-check(peek(LABELS.lastRival) === 1 && peek(ZP.rival) === 1, "the next rival must follow");
+check(peek(ZP.state) === 1 && peek(ZP.mode) === 1, "two people must play");
+finish(0x90, 0x80);
+for (let player = 0; player < 2; player++) {
+    press("up");
+    for (let letter = player; letter >= 0; letter--) press("up");
+    press("fire");
+    press("fire");
+    press("fire");
+}
+check(!peek(LABELS.entering), "both must be asked and done");
+check(points(entry(1, 0)) === "144,0" && points(entry(1, 1)) === "128,0", "both scores must be in the table of two");
+const names = [text(entry(1, 0), 3), text(entry(1, 1), 3)];
+check(names[0] !== names[1], "each has its own initials " + names);
+press("up");
+check(run(1200, () => peek(ZP.state) === 0), "the title must return after the first save");
+run(50);
+const first = career();
+// Then one person against the second rival.
+poke(ZP.choice, 0);
+press("right");
+check(peek(ZP.rival) === 1, "the second rival must be chosen");
+press("fire");
+check(peek(ZP.state) === 1 && peek(ZP.mode) === 0, "the computer must play");
+finish(0x75, 0x01);
 press("up");
 press("fire");
 press("down");
 press("fire");
 press("fire");
+check(peek(LABELS.lastRival) === 1, "the rival must be remembered");
 const place = LABELS.hall + peek(LABELS.entryOffset);
-check(text(place, 3) === "ZNU", "wrong initials " + text(place, 3));
-check(peek(place + CONST.hallRival) === 0, "the entry must name the rival of this match");
+check(place === entry(0, 0) && points(place) === "117,0", "the entry must head the table of one");
+const typed = text(place, 3);
+check(peek(place + CONST.hallRound) === 3, "the entry must name the round reached");
 shot("result");
 run(delay * 3 % 7);
 if (drive) disk(drive);
@@ -65,5 +91,6 @@ reset();
 run(700);
 shot("restarted");
 if (expected) check(career() === saved, "the career must survive the power switch");
+else if (drive) check(career() === first, "the last entry cannot have been saved");
 else check(career() === fresh, "a failed save must leave the defaults");
 log("ALL OK");

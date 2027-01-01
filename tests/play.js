@@ -1,4 +1,4 @@
-// Play full matches of the 2K game with simulated people. tests/arena.js covers the extended game.
+// Play full matches of the 2K game with simulated people. tests/sim covers the extended game.
 //   node tools/bridge.mjs --prg build/ontherun-new-2k.prg tests/play.js
 // CONFIG entries contain mode, first skill, second skill or null, and match count.
 // Use CONFIG = [] or COMPUTER_MATCHES = 0 to run either part on its own.

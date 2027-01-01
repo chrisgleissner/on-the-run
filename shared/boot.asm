@@ -9,7 +9,7 @@ outputPointer     = decoderZeroPage+3 ; Next output byte, 16-bit address.
 bitBuffer    = decoderZeroPage+5    ; Buffered control bits plus refill marker, byte 0..255.
 matchPointer    = decoderZeroPage+6 ; Split back-reference address, two bytes.
 basicLoadAddress = $0801
-gameLoadAddress = $2000
+gameLoadAddress = EXT ? $1000 : $2000
 basicSysToken = $9e
         * = basicLoadAddress
         .word +, 1991
@@ -21,7 +21,7 @@ basicSysToken = $9e
 ; Clobbers: A, X, Y.
 bootGame        sei
 .if EXT                         ; first move the packed data clear of the game
-                lda #$36                      ; Reveal the RAM below the BASIC ROM.
+                lda #$34                      ; All RAM: the packed data reaches below the I/O registers.
                 sta $01
 packedPages   = (>(packedSize - 1)) + 1
                 ldx #packedPages
@@ -134,5 +134,5 @@ initialDecoderState     .byte 0
 packedGame    .binary "../build/game.zx02"
 packedSize    = * - packedGame
 .if EXT
-        .cerror packedSize > $4000, "the packed data would reach other data"
+        .cerror packedSize > $6000, "the packed data would reach other data"
 .endif

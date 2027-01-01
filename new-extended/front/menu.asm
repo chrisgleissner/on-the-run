@@ -52,11 +52,6 @@ drawTitle       jsr clearTextScreens
                 sta fieldScreen+spritePointerOffset+7
                 jsr loadFaces
                 jsr lockTimer
-                ldx #pauseTextLength-1        ; The match has no room for this text.
--               lda pauseText,x
-                sta pausedText,x
-                dex
-                bpl -
                 lda #0
                 tax
                 jsr startMusic
@@ -143,22 +138,13 @@ drawCard        ldx #0
                 jsr putTrait
                 lda #traitColumn+16
                 jsr padText
-                ldx #panelRow+3
-                lda #nameColumn+9
+                ldx #panelRow+3               ; The round this rival starts with.
+                lda #nameColumn+16
                 ldy #whiteColour
                 jsr moveTo
                 ldx rival
-                lda rivalStrength,x
+                lda firstRounds,x
                 jsr putRating
-                lda #0
-                jsr putDecimal
-                ldx #panelRow+3
-                lda #nameColumn+15
-                ldy #yellowColour
-                jsr moveTo
-                ldx rival
-                lda careerStars,x
-                jsr putStars
                 ldx #panelRow+3               ; Position in the ladder.
                 lda #34
                 ldy #greyColour
@@ -171,20 +157,28 @@ drawCard        ldx #0
                 jsr putCharacter
                 lda #rivalCount
                 jsr putDigit
-                lda hall+hallRating           ; The table's best rating, a goal in plain sight.
-                pha
-                ldx #bestLine
-                lda #21
+                ldx #bestLine                 ; The best score, a goal in plain sight.
+                lda #22
                 ldy #whiteColour
                 jsr moveTo
-                pla
-                jsr putDecimal
-                lda hall+hallRating+1
-                jsr putDecimal
+                lda hall+hallScore
+                ldy hall+hallScore+1
+                ldx choice
+                cpx #1
+                bne +
+                lda hall+hallSize+hallScore
+                ldy hall+hallSize+hallScore+1
++               jsr putPoints
                 lda #spaceGlyph
                 jsr putCharacter
                 ldx #0
-                jmp putInitials
+                lda choice
+                cmp #1
+                bne +
+                ldx #hallSize
++               jmp putInitials
+                .cerror roundsPerRival != 2, "the list below assumes two"
+firstRounds     .byte $01,$03,$05,$07,$09,$11,$13,$15
 
 ; Blank the rest of a field. In: A column behind it, position. Clobbers: A.
 padText         sta counter
@@ -218,56 +212,47 @@ _skip           iny
                 bne _character
                 rts
 
-; Write three stars. In: A number of full ones, position. Clobbers: A, X.
-putStars        sta savedGlyph
-                ldx #0
--               lda #starEmptyGlyph
-                cpx savedGlyph
-                bcs +
-                lda #starFullGlyph
-+               jsr putCharacter
-                inx
-                cpx #3
-                bne -
-                rts
-
-; Draw the best results. In: hall. Clobbers: A, X, Y.
+; Draw the best scores of both ways to play side by side. In: hall. Clobbers: A, X, Y.
 drawHall        lda #<hallTexts
                 ldy #>hallTexts
                 jsr printList
                 lda #0
                 sta hallPlace
 _place          lda hallPlace
+                and #hallEntries-1
+                tay
                 clc
                 adc #panelRow+2
                 tax
-                ldy hallPlace
                 lda placeColour,y
                 tay
-                lda #7
+                lda #4
+                sta hallColumn
+                lda hallPlace
+                cmp #hallEntries
+                bcc +
+                lda #23
+                sta hallColumn
++               lda hallColumn
                 jsr moveTo
                 lda hallPlace
+                and #hallEntries-1
                 clc
                 adc #1
                 jsr putDigit
-                lda #10
-                sta screenColumn
+                inc screenColumn
+                inc screenColumn
                 ldy hallPlace
                 ldx hallOffset,y
                 jsr putInitials
-                lda #18
-                sta screenColumn
-                lda hall+hallRating,x
-                jsr putRating
-                lda hall+hallRating+1,x
-                jsr putDecimal
-                lda #26
-                sta screenColumn
-                lda hall+hallRival,x
-                jsr putRival
+                inc screenColumn
+                inc screenColumn
+                ldy hall+hallScore+1,x
+                lda hall+hallScore,x
+                jsr putPoints
                 inc hallPlace
                 lda hallPlace
-                cmp #hallEntries
+                cmp #2*hallEntries
                 bne _place
                 rts
 
@@ -425,15 +410,16 @@ drawnChoice     .byte 0
 hallPlace       .byte 0
 helpIndex       .byte 0
 placeColour     .byte yellowColour,whiteColour,whiteColour,lightGreyColour,lightGreyColour,greyColour,greyColour,greyColour
-hallOffset      .for place := 0, place < hallEntries, place += 1
+hallColumn      .byte 0
+hallOffset      .for place := 0, place < 2*hallEntries, place += 1
                 .byte place*hallEntrySize
                 .endfor
-helpColour      .byte greenColour,purpleColour,whiteColour,0
+helpColour      .byte lightRedColour,greenColour,yellowColour,0
                 .byte yellowColour,whiteColour,greenColour,0
-                .byte 3,greenColour,lightGreyColour,0
-helpKind        .byte headKind,headKind,ringImage,0
+                .byte 3,purpleColour,greenColour,0
+helpKind        .byte ringImage,headKind,goldImage,0
                 .byte goldImage,starImage,headKind,0
-                .byte ghostImage,headKind,sleepKind,0
+                .byte ghostImage,headKind,headKind,0
 
 menuTexts       .byte panelRow,nameColumn-1,whiteColour
                 .text " 1 PLAYER VS COMPUTER ",0
@@ -448,9 +434,9 @@ menuTexts       .byte panelRow,nameColumn-1,whiteColour
                 .byte choiceLine,27,14
                 .text " HOW TO PLAY",0
                 .byte panelRow+3,nameColumn,lightGreyColour
-                .text "STRENGTH",0
+                .text "STARTS AT ROUND",0
                 .byte bestLine,11,greyColour
-                .text "TOP RATED",0
+                .text "BEST SCORE",0
                 .byte 255
 hintLow         .byte <soloHint,<twoHint,<openHint,<openHint
 hintHigh        .byte >soloHint,>twoHint,>openHint,>openHint
@@ -463,40 +449,36 @@ twoHint         .byte hintLine,1,lightGreyColour
 openHint        .byte hintLine,1,lightGreyColour
                 .text "       FIRE: OPEN  UP/DOWN: BACK",0
                 .byte 255
-        ; Forty characters for the lowest row of a halted match.
-pauseText       .text " PAUSED  FIRE: PLAY ON  RUN/STOP: QUIT  "
-pauseTextLength = * - pauseText
-                .cerror pauseTextLength != screenColumns, "the text must fill the row"
 hallTexts       .byte panelRow,4,whiteColour
-                .text "      NAME   RATING   RIVAL",0
+                .text "1 PLAYER           2 PLAYERS",0
                 .byte 255
 helpLow         .byte <helpOne,<helpTwo,<helpThree
 helpHigh        .byte >helpOne,>helpTwo,>helpThree
 helpOne         .byte 15,8,whiteColour
-                .text "THE RUNNER SCORES EVERY SECOND",0
-                .byte 16,8,lightGreyColour
-                .text "STAY CLOSE FOR X2 AND EVEN X4",0
-                .byte 18,8,whiteColour
-                .text "THE CHASER HUNTS THE HEAD",0
-                .byte 19,8,lightGreyColour
-                .text "A CATCH PAYS 15 AND COSTS 10",0
-                .byte 21,8,whiteColour
                 .text "THE RING MARKS THE CHASER",0
+                .byte 16,8,lightGreyColour
+                .text "CATCH THE OTHER IN TIME",0
+                .byte 18,8,whiteColour
+                .text "THE RUNNER MUST GET AWAY",0
+                .byte 19,8,lightGreyColour
+                .text "THEN BOTH CHANGE ROLES",0
+                .byte 21,8,whiteColour
+                .text "WIN A TURN: 100 X ROUND",0
                 .byte 22,8,lightGreyColour
-                .text "IT WAITS WHILE THE RUNNER FLEES",0
+                .text "LOSE ONE: A LIFE IS GONE",0
                 .byte 255
 helpTwo         .byte 15,8,whiteColour
-                .text "GOLD: 5 FOR RUNNER, 2 FOR CHASER",0
+                .text "GOLD: 10 POINTS",0
                 .byte 16,8,lightGreyColour
-                .text "IT GROWS TAILS THAT PAY LATER",0
+                .text "BUT YOUR TAIL GROWS",0
                 .byte 18,8,whiteColour
-                .text "THE STAR PAYS 10",0
+                .text "STAR: 50 POINTS",0
                 .byte 19,8,lightGreyColour
-                .text "AND FILLS YOUR BREATH AT ONCE",0
+                .text "AND A FULL BREATH",0
                 .byte 21,8,whiteColour
                 .text "BITE A TAIL TO CUT IT OFF",0
                 .byte 22,8,lightGreyColour
-                .text "TWO SEGMENTS: +1 YOU, -1 IT",0
+                .text "EVERY SEGMENT GIVES YOU BREATH",0
                 .byte 255
 helpThree       .byte 15,8,whiteColour
                 .text "THE GHOST FREEZES WHO IT TOUCHES",0
@@ -507,9 +489,7 @@ helpThree       .byte 15,8,whiteColour
                 .byte 19,8,lightGreyColour
                 .text "BREATH RETURNS WHILE YOU WALK",0
                 .byte 21,8,whiteColour
-                .text "THE CROWN "
-                .byte crownGlyph
-                .text " MARKS THE LEADER",0
-                .byte 22,8,lightGreyColour
                 .text "RUN/STOP PAUSES OR ENDS A MATCH",0
+                .byte 22,8,lightGreyColour
+                .text "THE GREEN HEAD IS PLAYER 1",0
                 .byte 255

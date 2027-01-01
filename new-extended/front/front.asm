@@ -1,6 +1,4 @@
 ; Everything outside a match: title, menu, help, hall of fame, results and the tune.
-; This part is packed. It is unpacked over the unused coverage planes before the title or a result
-; appears, and the next match clears it again. Nothing here may be called during a match.
 
 ; Print a list of texts. Each entry holds row, column, colour and the characters up to a zero.
 ; In: A/Y address of a list that ends with a row of 255. Out: texts. Clobbers: A, X, Y.
@@ -50,7 +48,7 @@ putCharacter    sty savedColumn
                 rts
 
 ; Write a digit pair or a single digit. In: A packed decimal. Clobbers: A.
-putRating       cmp #$10                      ; Four digits, the first may stay blank.
+putRating       cmp #$10                      ; The first digit may stay blank.
                 bcs putDecimal
                 pha
                 lda #spaceGlyph
@@ -69,10 +67,31 @@ putDigit        and #15
                 ora #"0"
                 jmp putCharacter
 
-; Write three digits. In: A hundreds, Y tens and ones. Clobbers: A.
-putPoints       jsr putDigit
-                tya
-                jmp putDecimal
+; Write a score of five digits without leading zeros. In: X player. Clobbers: A, X, Y.
+putScore        lda scoreHundreds,x
+                ldy score,x
+putPoints       sty savedGlyph
+                ldx #0
+                jsr _pair
+                lda savedGlyph
+                jsr _pair
+                lda #"0"                      ; Points come in tens.
+                jmp putCharacter
+_pair           pha
+                lsr
+                lsr
+                lsr
+                lsr
+                jsr _digit
+                pla
+                and #15
+_digit          bne +
+                cpx #0
+                bne +
+                lda #spaceGlyph
+                jmp putCharacter
++               inx
+                jmp putDigit
 
 ; Write a rival's name without its leading blanks. In: A rival. Clobbers: A, Y.
 putRival        asl
@@ -284,9 +303,3 @@ counter         .byte 0
 frameLeft       .byte 2
 frameRight      .byte 37
 
-        .include "scene.asm"
-        .include "arenas.asm"
-        .include "menu.asm"
-        .include "result.asm"
-        .include "career.asm"
-        .include "../music.asm"

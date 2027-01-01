@@ -106,6 +106,7 @@ _bitmap         lda #$14                      ; Both banks show the character RO
                 lda #fieldVicMemory
                 sta vicMemory
                 lda #vicBitmapControlX
+                ora fieldShake
                 sta vicControlX
                 lda #vicBitmapControlY
                 sta vicControlY
@@ -113,7 +114,8 @@ _bitmap         lda #$14                      ; Both banks show the character RO
 _banner         lda #bannerVicMemory
                 sta vicMemory
                 bne _done
-_bottom         lda #fieldTop
+_bottom         inc framesPassed
+                lda #fieldTop
                 sta vicRaster
 _text           lda #vicBlackControlY         ; An invalid mode stays black during the change.
                 sta vicControlY
@@ -235,7 +237,7 @@ _writeSpritePosition
                 ldx catchTime
                 bne _write
                 lda #baseSprites
-                ldx levelIndex
+                ldx danger
                 cpx #2
                 bcc +
                 ora #ghostSprite
@@ -276,35 +278,13 @@ movePopup       lda popupTime
                 dec spriteY+7
 _done           rts
 
-; Announce points above a head. In: A packed decimal points, X player, Y award kind.
-; Out: notice started for gold, stars and bites. X preserved. Clobbers: A, Y.
-showPoints      cpy #lootAward
-                beq +
-                cpy #huntAward
-                bne _silent
-+               pha
-                ldy #spaceGlyph
-                and #$f0
-                beq +
-                lsr
-                lsr
-                lsr
-                lsr
-                ora #"0"
-                tay
-+               pla
-                and #15
-                ora #"0"
-                sty popupText+1
-                sta popupText+2
-                lda #"+"
-                cpy #spaceGlyph               ; Keep the sign next to a single digit.
-                bne +
+; Announce points above a head. In: A tens below ten, X player. X preserved. Clobbers: A, Y.
+showPoints      ora #"0"
                 sta popupText+1
-                tya
-+               sta popupText
-                bne startPopup                ; A glyph code is never zero here.
-_silent         rts
+                lda #"+"
+                sta popupText
+                lda #"0"
+                sta popupText+2
 
 ; Draw popupText into the last sprite at a head. In: X player. Clobbers: A, Y; X preserved.
 startPopup      lda playerColours,x
@@ -389,15 +369,22 @@ _head           lda ghostFreeze,x
                 bne _setHead
 _awake          lda figureColour,x
                 sta vicSpriteColour,x
+                lda catchTime                 ; Whoever lost the turn shuts its eyes.
+                beq +
+                cpx turnWinner
+                beq +
+                lda #closedEyes
+                bne _setHead
++
                 cpx chaser
                 bne _runner
                 lda headStart
                 beq _look
                 lda #closedEyes               ; The chaser waits out the lead.
                 bne _setHead
-_runner         lda dareRate
-                cmp #1
-                beq _look
+_runner         lda headGap
+                cmp #nearRange
+                bcs _look
                 lda #wideEyes
                 bne +
 _look           lda #0
@@ -445,9 +432,7 @@ _setHead        jsr setImage
                 inx
                 jsr setImage
                 pla
-                ora #starImage
-                inx
-                jsr setImage
+                jsr turnStar
                 lda videoFrame
                 lsr
                 lsr
@@ -464,6 +449,59 @@ _setHead        jsr setImage
                 lda #(popupImage-fieldSprites)/spriteBytes
                 sta fieldScreen+spritePointerOffset+7
                 rts
+
+; Turn the star: while one image shows, the next of eight steps goes into the other, a quarter per frame.
+; In: videoFrame. Out: pointer of sprite 6. Clobbers: A, X, Y.
+turnStar        lda videoFrame
+                lsr
+                lsr
+                pha
+                clc
+                adc #1
+                pha
+                and #7                        ; Address of the next step: 64 bytes each.
+                lsr
+                sta sourcePointer+1
+                lda #0
+                ror
+                sta sourcePointer
+                lsr sourcePointer+1
+                ror sourcePointer
+                clc
+                lda sourcePointer
+                adc #<starFrames
+                sta sourcePointer
+                lda sourcePointer+1
+                adc #>starFrames
+                sta sourcePointer+1
+                lda videoFrame
+                and #3
+                asl
+                asl
+                asl
+                asl
+                tay
+                pla
+                and #1
+                beq +
+                lda #spriteBytes
++               sta scratchByte
+                tya
+                ora scratchByte
+                tax
+                lda #16
+                sta scratchByte
+-               lda (sourcePointer),y
+                sta fieldSpritesHigh+(starImage-16)*spriteBytes,x
+                sta spriteGraphics+starImage*spriteBytes,x
+                inx
+                iny
+                dec scratchByte
+                bne -
+                pla
+                and #1
+                ora #starImage
+                ldx #6
 
 ; Point one sprite at an image in both VIC banks.
 ; In: A image, X sprite. Out: pointers set; A, X preserved. Clobbers: Y.
@@ -493,35 +531,6 @@ starSprite      = %1000000
 frozenColour    .byte 0,3
 figureColour .byte 5,4,10,7,7,3,1,1
 starColour      .byte 1,7,1,15
-
-; Keep bitmap colours uniform so both identities can share a cell.
-
-; Set every bitmap cell to the same pair of trail colours.
-; In: field screen address. Out: colour nibbles for both players.
-; Clobbers: A, X.
-initialiseField
-                lda playerColours
-                asl
-                asl
-                asl
-                asl
-                ora playerColours+1
-                ldx #0
-_initializeScreenPages
-                sta fieldScreen,x
-                sta fieldScreen+$100,x
-                sta fieldScreen+$200,x
-                sta fieldScreen+$300,x
-                inx
-                cpx #248
-                bne _initializeScreenPages
-                ldx #7
--               sta fieldScreen+248,x
-                sta fieldScreen+$100+248,x
-                sta fieldScreen+$200+248,x
-                dex
-                bpl -
-                rts
 
 ; Clear four pages at a time while the transition hides the old field.
 ; Run-time memory includes the loader's old copy of the compressed program.
@@ -556,9 +565,7 @@ _fourth         sta clearPagePlaceholder,y
 
 ; Keep the vector page outside the clear.
 clearPageTable
-        .for clearPage := $a0, clearPage < $c0, clearPage += 1
-        .byte clearPage
-        .endfor
+        .byte $a0,$a1,$bc,$bd,$be,$bf         ; Rows of the bitmap that no arena covers.
         .for region := 0, region < len(coverageBlocks), region += 1
         .for clearPage := coverageBlocks[region] >> 8, clearPage < coverageLimits[region] >> 8, clearPage += 1
         .byte clearPage
@@ -566,31 +573,4 @@ clearPageTable
         .endfor
         .fill (-( *-clearPageTable)) & 3,$fe
 clearPageEnd
-
-; Never edit a stamp while the VIC is fetching any of its three row pairs.
-; A draw can encounter several bad lines, so allow 24 lines before its top.
-
-; Wait if the raster can fetch a stamp while it is being changed.
-; In: target Y and raster position. Out: safe drawing window.
-; Clobbers: A.
-safeStampTime
-                lda levelPause
-                bne _safe
-                lda vicControlY
-                bmi _safe
-                lda targetY
-                asl
-                clc
-                adc #stampRasterOrigin
-                sta drawTop
-                sec
-                sbc #stampLeadRasterLines
-                cmp vicRaster
-                bcs _safe
-                lda drawTop
-                clc
-                adc #stampHeightRasterLines
--               cmp vicRaster
-                bcs -
-_safe           rts
 
