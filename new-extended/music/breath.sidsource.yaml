@@ -14,7 +14,7 @@ instruments:
   tom: { waveform: tri, adsr: [0, 8, 0, 1], wavetable: [{ wave: noise, note: A5 }, { wave: tri, note: A3 }, { wave: tri, note: F3 }, { wave: tri, note: D3 }, { wave: tri, note: A2 }], filtertable: [{ cutoff: 1900, resonance: 3 }] }
   hat: { waveform: noise, adsr: [0, 2, 0, 0], wavetable: [{ wave: noise, note: A#7 }, { wave: noise, note: G7 }] }
   pop: { waveform: pulse, pulse_width: 0.3, adsr: [0, 6, 2, 1], filtertable: [{ cutoff: 1900, resonance: 12 }, { add: -140, frames: 9 }] }
-  pad: { waveform: pulse, adsr: [7, 8, 9, 7], wavetable: [{ note: chord, frames: 2 }], pulsetable: { loop: 1, steps: [{ set: 0.3 }, { add: 12, frames: 60 }, { add: -12, frames: 60 }] } }
+  pad: { waveform: pulse, adsr: [4, 8, 9, 7], wavetable: [{ note: chord, frames: 2 }], pulsetable: { loop: 1, steps: [{ set: 0.3 }, { add: 12, frames: 60 }, { add: -12, frames: 60 }] } }
   hunt: { waveform: saw, adsr: [0, 6, 7, 3], wavetable: [{ note: "+12" }, { note: "+0" }] }
   drive: { waveform: saw, adsr: [0, 9, 11, 2], filtertable: [{ cutoff: 560, resonance: 11 }, { add: -40, frames: 10 }] }
   arp: { waveform: pulse, adsr: [0, 9, 5, 5], wavetable: [{ note: chord }], pulsetable: { loop: 1, steps: [{ set: 0.2 }, { add: 16, frames: 50 }, { add: -16, frames: 50 }] } }
