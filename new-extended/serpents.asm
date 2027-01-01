@@ -898,7 +898,7 @@ pointToCell     lda targetY
                 tay
                 rts
 
-; Draw both serpents while the field is black, and light them again after the arena got its colours.
+; Draw both serpents while the field is black, and light them again as the arena gets its colours.
 ; Clobbers: A, X, Y.
 relightSerpents ldx #1
 _serpent        lda visibleLength,x
@@ -908,9 +908,20 @@ _stamp          lda trailX,y
                 sta targetX
                 lda trailY,y
                 sta targetY
-                jsr lightCells
                 lda levelPause
-                beq _drawn                    ; The second time only the colours are missing.
+                bne +
+                lda targetX                   ; Now only the colours are missing. Wait for those of the arena.
+                lsr
+                lsr
+                sec
+                sbc #screenColumns/2
+                bcs _right
+                eor #255
+_right          cmp revealColumn
+                bcs _drawn
+                jsr lightCells
+                jmp _drawn
++               jsr lightCells
                 stx drawSlot
                 lda targetX
                 sec

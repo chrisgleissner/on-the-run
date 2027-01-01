@@ -184,9 +184,6 @@ _checkLevelTransition
                 cmp #screenColumns/2
                 bcs _moveSerpents
                 jsr revealArena
-                lda revealColumn
-                cmp #screenColumns/2
-                bne _completeTick
                 jsr relightSerpents
                 jmp _completeTick
 _moveSerpents   lda frame                     ; The serpents take turns, for at a crossing this is long work.

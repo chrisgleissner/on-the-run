@@ -1793,6 +1793,12 @@ function extendedRules() {
                 const trails = [trail(0), trail(1)];
                 fixture([trails[0][0], trails[1][0]], trails, [64, 64], true);
             };
+            // The painter may leave a part for the next tick.
+            const waiting = (x, y) => {
+                const [left, top, right, bottom] = ["Left", "Top", "Right", "Bottom"]
+                    .map((side) => bytes(CONST["window" + side], CONST.windowCount));
+                return right.some((edge, w) => edge && x >= left[w] && x <= edge && y >= top[w] && y <= bottom[w]);
+            };
             full();
             let safe = true;
             let samples = 0;
@@ -1825,7 +1831,9 @@ function extendedRules() {
                         safe =
                             safe &&
                             trail.every((segment) =>
-                                footprint(segment).some(([x, y]) => [p + 1, 3].includes(bitmap(x, y))),
+                                footprint(segment).some(
+                                    ([x, y]) => [p + 1, 3].includes(bitmap(x, y)) || waiting(x, y),
+                                ),
                             );
                     }
                 }
