@@ -70,10 +70,10 @@ How far does one get? The simulator below played 160 games from round 1, half of
 
 | Simulated player | Median last round | Best round | Mean score | Mean length |
 |---|---:|---:|---:|---:|
-| Beginner | 3 | 8 | 990 | 2:08 |
-| Average | 7 | 11 | 3,730 | 3:33 |
-| Good | 8 | 15 | 6,400 | 4:17 |
-| Expert | 14 | 21 | 18,250 | 6:46 |
+| Beginner | 3 | 5 | 680 | 1:58 |
+| Average | 6 | 9 | 3,140 | 3:22 |
+| Good | 8 | 13 | 6,700 | 4:43 |
+| Expert | 13 | 16 | 14,340 | 6:29 |
 
 ## Playing the new versions
 
