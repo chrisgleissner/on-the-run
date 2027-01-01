@@ -227,9 +227,9 @@ voices:
         length: 0.25
         groove: >-
           - - h - - - h - - - h - - - h - |
-          G4@mallet ~ G4@mallet ~ E4@mallet ~ ~ ~ A4@mallet ~ G4@mallet ~ E4@mallet ~ ~ ~ |
+          G4@hunt ~ G4@hunt ~ E4@hunt ~ ~ ~ A4@hunt ~ G4@hunt ~ E4@hunt ~ ~ ~ |
           - - h - - - h - - - h - - - h - |
-          C5@mallet ~ ~ ~ ~ ~ D5@mallet ~ E5@mallet ~ ~ ~ C5@mallet ~ ~ ~
+          C5@hunt ~ ~ ~ ~ ~ D5@hunt ~ E5@hunt ~ ~ ~ C5@hunt ~ ~ ~
       close:
         length: 0.25
         groove: >-
@@ -261,7 +261,7 @@ voices:
           B3@drop D#4@drop F#4@drop A4@drop B4@drop A4@drop F#4@drop D#4@drop B3@drop D#4@drop F#4@drop A4@drop B4@drop A4@drop F#4@drop D#4@drop
   - id: 3
     name: lead
-    instrument: fiddle
+    instrument: lead
     role: lead
     patterns:
       riff:
