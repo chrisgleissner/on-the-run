@@ -118,6 +118,7 @@ const part = typeof PART === "undefined" ? "all" : PART;
 if (part === "all" || part === "halt") {
     checkPause();
     checkRoundPause();
+    checkSkip();
     checkQuit();
     checkCatch();
 }
@@ -205,6 +206,43 @@ function checkRoundPause() {
     step(30);
     ok("play follows the banner", get("levelPause") === 0 && peek(LABELS.revealColumn) === 20 &&
         get("roundIndex") === 1, [get("levelPause"), peek(LABELS.revealColumn), get("roundIndex")]);
+}
+
+// The screen before a round stays for five seconds, and a new press of fire ends it early.
+function checkSkip() {
+    const open = (held) => {
+        joy2(held ? "fire" : "");
+        step(2);
+        set("turn", 1);
+        poke(LABELS.catchTime, 1);
+        step(2);
+    };
+    open(false);
+    ok("the screen before a round is set to five seconds", CONST.pauseFrames === 250 &&
+        get("levelPause") > 245, get("levelPause"));
+    ok("it stays without a key", step(260, () => get("levelPause") === 0) > 240);
+    step(30);
+    open(true);
+    ok("fire that is still held from the turn before does not skip it", step(80, () => get("levelPause") < 150) === 0,
+        get("levelPause"));
+    joy2("");
+    step(2);
+    joy2("fire");
+    const ticks = step(100, () => get("levelPause") === 0);
+    joy2("");
+    ok("a new press skips it", ticks > 0 && ticks < 40, ticks);
+    step(30);
+    // The raster interrupt shows the field and plays the song, so both stop with it.
+    const fields = peek(LABELS.framesPassed);
+    let notes = 0;
+    let last = "";
+    const song = () => bytes(LABELS.frequencyLow, 3).join();
+    step(40, () => {
+        notes += song() !== last;
+        last = song();
+    });
+    ok("the raster interrupt runs on after the change of round", peek(LABELS.framesPassed) !== fields);
+    ok("the music plays on after the change of round", notes > 5, notes);
 }
 
 function checkQuit() {
