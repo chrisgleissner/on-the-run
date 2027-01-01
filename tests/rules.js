@@ -1115,8 +1115,7 @@ function extendedRules() {
             ok("both roles sprint equally and tire at length " + length,
                 duration === expectedTicks && get("playerX") - 24 === steps &&
                 get("playerX", 1) - 88 === steps, [duration, get("playerX") - 24]);
-            release();
-            run(2);  // After heavy drawing the bars follow a tick later.
+            call(LABELS.updateStatus);  // After heavy drawing the bars would follow a tick later.
             checkField("with empty bars at length " + length);
             run(8);
             const after = Math.floor((expectedTicks * CONST.sprintSpeed + 8 * CONST.walkSpeed) / 256);
