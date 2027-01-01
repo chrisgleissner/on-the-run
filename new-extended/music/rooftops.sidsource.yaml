@@ -22,7 +22,7 @@ instruments:
   arp: { waveform: pulse, adsr: [0, 9, 5, 5], wavetable: [{ note: chord }], pulsetable: { loop: 1, steps: [{ set: 0.2 }, { add: 16, frames: 50 }, { add: -16, frames: 50 }] } }
   lead: { waveform: pulse, adsr: [0, 7, 9, 4], pulsetable: { loop: 1, steps: [{ set: 0.3 }, { add: 24, frames: 30 }, { add: -24, frames: 30 }] }, vibrato: { depth: 0.25, rate: 6, delay: 8, fade: 8 } }
   fiddle: { waveform: saw, adsr: [0, 8, 10, 4], wavetable: [{ wave: pulse, note: "+12" }, { wave: saw, note: "+0" }], vibrato: { depth: 0.25, rate: 6, delay: 8, fade: 8 } }
-  flute: { waveform: tri, adsr: [1, 7, 11, 5], wavetable: [{ wave: noise, note: A#7 }, { wave: tri, note: "+0" }], vibrato: { depth: 0.25, rate: 6, delay: 9, fade: 8 } }
+  flute: { waveform: tri, adsr: [0, 7, 11, 5], wavetable: [{ wave: tri, note: "+0" }], vibrato: { depth: 0.25, rate: 6, delay: 9, fade: 8 } }
 voices:
   - id: 1
     name: bass
