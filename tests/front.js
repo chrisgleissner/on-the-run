@@ -126,8 +126,8 @@ const showsBigWord = (word, column) => bigWord(word).every((codes, row) =>
 const CARD = CONST.panelRow + 1;
 const FACTS = CONST.panelRow + 3;
 const WORDS = CONST.choiceLine;
-const words = [[1, "2 PLAYERS"], [14, "HALL OF FAME"], [28, "HOW TO PLAY"]];
-const arrowColumns = [0, 13, 27];
+const words = [[1, "2 PLAYERS"], [13, "SCORES"], [21, "RULES"], [28, "MUSIC: ON"]];
+const arrowColumns = [0, 12, 20, 27];
 
 // Only the chosen word carries the arrow and is white.
 const marked = (choice) => words.every(([column], index) =>
@@ -172,21 +172,21 @@ function checkBest(index, name) {
         line(CONST.bestLine));
 }
 function checkMenu() {
-    ok("the three words stand side by side", words.every(([column, word]) => text(WORDS, column, word.length) === word),
+    ok("the four words stand side by side", words.every(([column, word]) => text(WORDS, column, word.length) === word),
         line(WORDS));
     checkBest(0, "against the computer");
     moveTo(1);
     checkBest(1, "of two people");
     moveTo(0);
     // Choice wraps in both directions.
-    for (const [keys, expected] of [["down", 1], ["down", 2], ["down", 3], ["down", 0], ["up", 3], ["up", 2],
-        ["up", 1], ["up", 0]]) {
+    for (const [keys, expected] of [["down", 1], ["down", 2], ["down", 3], ["down", 4], ["down", 0], ["up", 4],
+        ["up", 3], ["up", 2], ["up", 1], ["up", 0]]) {
         press(keys);
         ok("menu " + keys + " reaches " + expected, get("choice") === expected && marked(expected), get("choice"));
     }
     press("down");
     // Left and right step along the words and leave the rival alone.
-    for (const [keys, expected] of [["right", 2], ["right", 3], ["left", 2], ["left", 1]]) {
+    for (const [keys, expected] of [["right", 2], ["right", 3], ["right", 4], ["left", 3], ["left", 2], ["left", 1]]) {
         press(keys);
         ok("menu " + keys + " on the words reaches " + expected,
             get("choice") === expected && get("rival") === 0 && marked(expected), menu());
@@ -194,10 +194,20 @@ function checkMenu() {
     press("right");
     press("right");
     press("right");
+    press("right");
     ok("right from the last word returns to the card", get("choice") === 0 && get("rival") === 0, menu());
     press("down");
     press("left");
     ok("left from the first word returns to the card", get("choice") === 0 && get("rival") === 0, menu());
+    moveTo(4);
+    ok("music starts on", peek(LABELS.musicOn) === 1 && text(WORDS, 28, 9) === "MUSIC: ON", text(WORDS, 28, 9));
+    press("fire");
+    ok("fire turns music off and stays on the title", onTitle() && get("choice") === 4 && peek(LABELS.musicOn) === 0 &&
+        text(WORDS, 28, 10) === "MUSIC: OFF", text(WORDS, 28, 10));
+    press("fire");
+    ok("fire turns music on again", onTitle() && get("choice") === 4 && peek(LABELS.musicOn) === 1 &&
+        text(WORDS, 28, 9) === "MUSIC: ON", text(WORDS, 28, 9));
+    moveTo(0);
     press("down");
     joy2("down");
     step(40);
@@ -218,7 +228,8 @@ function checkMenu() {
     press("right");
     ok("right stays at the strongest rival", get("rival") === 7);
     chooseRival(0);
-    for (const [choice, hint] of [[1, "FIRE: PLAY  P1: PORT 2  P2: PORT 1"], [2, "FIRE: OPEN  UP/DOWN: BACK"]]) {
+    for (const [choice, hint] of [[1, "FIRE: PLAY  P1: PORT 2  P2: PORT 1"], [2, "FIRE: OPEN  UP/DOWN: BACK"],
+        [3, "FIRE: OPEN  UP/DOWN: BACK"], [4, "FIRE: CHANGE  KEY M: AT ANY TIME"]]) {
         moveTo(choice);
         ok("hint of menu entry " + choice, line(CONST.hintLine) === hint, line(CONST.hintLine));
     }

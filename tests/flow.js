@@ -140,6 +140,8 @@ function checkPause() {
     step(CONST.pauseFrames + 25);
     ok("the opening build resumes", get("paused") === 0 && get("levelPause") === 0 && get("openingLevel") === 0);
 
+    const musicOn = peek(LABELS.musicOn);
+    poke(LABELS.musicOn, 0);
     // Heads close enough to hum, a star alive, a haunted round and the stick held.
     step(30);
     set("headStart", 0);
@@ -179,6 +181,7 @@ function checkPause() {
     release();
     ok("the match moves again", get("playerX") < x && differences(before, snapshot()).includes("starTime"),
         [x, get("playerX"), get("chaser")]);
+    poke(LABELS.musicOn, musicOn);
 }
 
 function checkRoundPause() {
