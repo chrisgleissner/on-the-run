@@ -36,7 +36,8 @@ bestDistance            .fill 1
 directionIndex          .fill 1
 candidateNode           .fill 1
 originNode              .fill 1
-searchBudget            .fill 1
+headNode                .fill 1   ; Tile of the other head.
+escapeTarget            .fill 1   ; Best tile of the search for an escape so far.
 sightLeft               .fill 1
 sightWidth              .fill 1
 sightBottom             .fill 1
@@ -44,12 +45,12 @@ sightRow                .fill 1
         ; sound.asm
 padPhase                .fill 1
 padLevel                .fill 1
-effectHold              .fill 1
-effectWait              .fill 1
-effectStep              .fill 1
-effectWave              .fill 1
+effectHold              .fill 1   ; An effect has the voice of the lead.
+effectWait              .fill 1   ; Ticks left of its current step.
 effectPriority          .fill 1
-savedEffectX            .fill 1
+effectSlide             .fill 1
+musicOn                 .fill 1
+chipTwo                 .fill 2   ; Address of a second SID, or zero.
         ; video.asm
 popupTime               .fill 1
 popupColour             .fill 1
@@ -64,7 +65,6 @@ shine                   .fill 1
         ; scoring.asm
 awardPoints             .fill 1
         ; serpents.asm and unpack.asm
-stampPresent            .fill 1
 savedMode               .fill 1
 savedRival              .fill 1
         .cerror * > variablesOne+variableAreaSize, "the first area is full"
@@ -110,6 +110,7 @@ nodeCentreX             .fill 1
 nodeCentreY             .fill 1
         ; strategy.asm
 starAllowance           .fill 1
+escapeRating            .fill 1
         ; relocation.asm
 relocateIndex           .fill 1
 originalX               .fill 1
@@ -138,16 +139,65 @@ stampPlayer             .fill 1
 stampIndex              .fill 1
 stampRow                .fill 1
 stampRows               .fill 1
-stampColumn             .fill 1
-stampPixels             .fill 1
 stampInk                .fill 1
         ; unpack.asm
         .cerror * > variablesTwo+variableAreaSize, "the second area is full"
         .endvirtual
-; The loader leaves the RAM below the game free. Nothing here needs a cleared start.
+; The loader leaves the RAM below the game free. The start clears it.
         .virtual $0800
-stampCount              .fill 1
-recountCut              .fill 1
+variablesThree
+counterByte             .fill 1
+stampBase               .fill 1   ; First column of the stamp in the tables.
+stampLimit              .fill 1   ; Column behind the last one of the row.
+counterBase             .fill 1
+pictureBase             .fill 2
+recountColumn           .fill 1
+nearKnown               .fill 1   ; The sums below belong to this stamp.
+nearLeft                .fill 1
+recountLeft             .fill 1
+nearCarry               .fill 1
+countOnes               .fill 2   ; Sums of the stamps on twelve pixels, one bit each.
+countTwos               .fill 2
+countFours              .fill 2
+columnShift             .fill 1
+headStepX               .fill 2   ; The last step of each head: 255, 0 or 1.
+headStepY               .fill 2
+ghostStep               .fill 2
+fineX                   .fill spriteCount+1 ; Half units of the sprites, 0 or 1.
+fineY                   .fill spriteCount+1
+animationTick           .fill 1
+newStick                .fill 1   ; Joystick bits pressed since the last tick of a match.
+bannerSkipped           .fill 1
+songLoading             .fill 1   ; A song is being unpacked, flag 0 or 1.
+soundPhase              .fill 1   ; Divides the frames of an NTSC machine, 0..5.
+burstTime               .fill 1   ; Ticks left of a burst.
+burstStep               .fill 1
+burstSprite             .fill 1
+burstBit                .fill 1   ; Its bit in the sprite registers, 0 without a burst.
+burstPair               .fill 1   ; First of its two images.
+burstColour             .fill 1
+burstX                  .fill 1
+burstY                  .fill 1
+starFlight              .fill 1   ; Ticks until the star has arrived.
+rectX                   .fill 1   ; The part of a stamp that is drawn or removed.
+rectY                   .fill 1
+rectWidth               .fill 1
+rectHeight              .fill 1
+stampUpright            .fill 1   ; The newest stamp belongs to an upright part of the body.
+restSlot                .fill 1
+restLeft                .fill 3   ; What is left of the last stamp of both serpents and of a cut tail.
+restTop                 .fill 3
+restWidth               .fill 3
+restHeight              .fill 3
+tailStepX               .fill 1
+tailStepY               .fill 1
+savedOwner              .fill 1
+savedIndex              .fill 1
+cellColour              .fill 1
+cellRow                 .fill 1
+cellLine                .fill 1
+cellCorner              .fill 1
+bodyUpright             .fill 2   ; The newest part of each body is upright.
         ; rounds.asm
 round                   .fill 1   ; Round from 1 on in packed decimal.
 chosenRival             .fill 1
@@ -175,5 +225,51 @@ wallPair                .fill 1
 wallInk                 .fill 1
 floorPair               .fill 1
 floorInk                .fill 1
-floorRow                .fill 1
+themeBuffer             .fill 192 ; Cells of the current theme.
+        ; sound.asm
+effectPointer           .fill 2   ; Next step of the effect.
+effectKey               .fill 1   ; Semitones from A minor to the key of the song.
+effectFrequencyLow      .fill 3
+effectFrequencyHigh     .fill 3
+previousMusicKey        .fill 1
+musicHeld               .fill 1   ; The song stands still.
+musicOpen               .fill 1   ; How far the bass filter is opened by the chase.
+        ; player.asm
+playerState
+rowTick                 .fill 1   ; Ticks left of the row.
+rowHalf                 .fill 1
+leadMuted               .fill 1   ; The lead waits for its next note after an effect.
+cutoff                  .fill 1
+cutoffFall              .fill 1
+cutoffFloor             .fill 1
+rowsLeft                .fill 3
+orderStep               .fill 3
+barLow                  .fill 3
+barHigh                 .fill 3
+barStep                 .fill 3
+noteRows                .fill 3
+nextKind                .fill 3
+nextNote                .fill 3
+nextHit                 .fill 3
+nextRows                .fill 3
+voiceKey                .fill 3
+voiceNote               .fill 3
+voiceInstrument         .fill 3
+voiceChord              .fill 3
+voiceGate               .fill 3
+voiceWave               .fill 3
+voiceAttack             .fill 3
+voiceSustain            .fill 3
+waveStep                .fill 3
+waveAfter               .fill 3
+chordStep               .fill 3
+slideLeft               .fill 3
+vibratoWait             .fill 3
+vibratoStep             .fill 3
+pulseWidth              .fill 3
+pulseSpeed              .fill 3
+frequencyLow            .fill 3
+frequencyHigh           .fill 3
+playerStateEnd
+variablesEnd
         .endvirtual

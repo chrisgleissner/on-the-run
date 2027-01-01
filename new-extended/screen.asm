@@ -34,10 +34,6 @@ clearTextScreens
                 sta statusScreen+$100,x
                 sta statusScreen+$200,x
                 sta statusScreen+$2f8,x
-                sta bannerScreen,x
-                sta bannerScreen+$100,x
-                sta bannerScreen+$200,x
-                sta bannerScreen+$2f8,x
                 lda #greyColour
                 sta colourRam,x
                 sta colourRam+$100,x

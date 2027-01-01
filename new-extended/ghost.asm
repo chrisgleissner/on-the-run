@@ -9,6 +9,8 @@ ghostStartTicks = 100
 
 resetGhost      lda #0
                 sta ghostFraction
+                sta ghostStep
+                sta ghostStep+1
                 sta ghostFreeze
                 sta ghostFreeze+1
                 lda #ghostStartTicks
@@ -50,7 +52,18 @@ _hunt           lda chaser
                 sta targetX
                 lda playerY,y
                 sta targetY
-_move           lda ghostFraction
+_move           ldy #1                        ; The way of the next step, for the drawing between two units.
+_way            lda targetX,y
+                sec
+                sbc ghostX,y
+                beq +
+                lda #1
+                bcs +
+                lda #255
++               sta ghostStep,y
+                dey
+                bpl _way
+                lda ghostFraction
                 clc
                 adc ghostSpeed,x
                 sta ghostFraction

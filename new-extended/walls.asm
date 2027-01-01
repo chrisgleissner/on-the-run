@@ -68,13 +68,22 @@ _done           rts
 ; In: level index and previous positions. Out: transition initialized.
 ; Clobbers: A, X, Y.
 prepareLevel
-                jsr clearBanner               ; The last banner must not show again before the new one is drawn.
+                lda musicOn
+                beq +
+                jsr holdMusic                 ; No note may hang while the next song is unpacked.
++               jsr clearBanner               ; The last banner must not show again before the new one is drawn.
                 jsr resetGhost
                 lda #0
                 sta vicSpriteEnable           ; The banner's bank has other sprite pointers.
                 lda #pauseFrames
-                sta levelPause
+                ldy demo
+                beq +
+                lda #demoPauseFrames
++               sta levelPause
                 lda #0
+                sta bannerSkipped
+                sta burstTime
+                sta starFlight
                 sta cutCount
                 sta popupTime
                 sta catchTime
@@ -93,21 +102,33 @@ _resetPlayerTrail
                 lda #0
                 sta visibleLength,x
                 sta trailDistance,x
+                jsr wholeStamp
                 lda trailOwner,x
                 sta trailHead,x
                 sta trailTail,x
                 dex
                 bpl _resetPlayerTrail
                 jsr resetComputerRoutes
+                jsr blackenField              ; The arenas are unpacked to the bitmap.
                 jsr selectArena
+                lda roundIndex
+-               cmp #levelSongs
+                bcc +
+                sbc #levelSongs
+                bcs -
++               tax
+                jsr selectSong
                 jsr buildWallMap
                 jmp relocateSerpents
 
 ; Clear, paint or seed a slice of the next field.
 ; In: level transition state. Out: advanced transition.
 ; Clobbers: A, X, Y.
-levelFrame
-                lda clearIndex
+levelFrame      lda newStick
+                and #stickFire
+                beq +
+                sta bannerSkipped
++               lda clearIndex
                 cmp #clearPageEnd-clearPageTable
                 bcs _paint
                 jsr clearFieldSlice
@@ -125,7 +146,14 @@ _paintNextWallRow
                 cmp #fieldLastRow
                 bcc _paintNextWallRow
                 bcs _count
-_seed           lda levelPause
+_seed           lda bannerSkipped
+                beq +
+                lda levelPause
+                cmp #skippedFrames
+                bcc +
+                lda #skippedFrames            ; Enough ticks for the opening trails.
+                sta levelPause
++               lda levelPause
                 cmp #2
                 bcc _ready
                 beq _black

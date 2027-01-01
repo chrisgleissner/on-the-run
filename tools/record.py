@@ -25,7 +25,10 @@ VICE_LINE_SIMULATION = "37"  # The only device the monitor can drive. Its lines 
 MONITOR_SET_JOYSTICK = 0xA2
 JOY_FIRE = 16
 ENABLE_SECOND_COMPUTER_DELAY = 3
+CIA_TIME_OF_DAY = 0xDC08
+LONGEST_TICK = 12  # Fields. The clock only tells every sixth.
 
+MONITOR_GET_MEMORY = 0x01
 MONITOR_SET_MEMORY = 0x02
 MONITOR_SET_CHECKPOINT = 0x12
 MONITOR_SET_REGISTERS = 0x32
@@ -88,17 +91,18 @@ class ViceMonitor:
         self.ask(MONITOR_SET_REGISTERS, struct.pack("<BHBBH", 0, 1, 3, 3, address))
 
     def resume_until_stop(self):
-        """Run VICE until the next execution checkpoint stops it."""
+        """Run VICE until the next execution checkpoint stops it. Return the program counter."""
         self.send(MONITOR_RESUME)
-        while self.read_reply()[0] != MONITOR_STOPPED:
-            pass
-
+        while True:
+            kind, _, _, data = self.read_reply()
+            if kind == MONITOR_STOPPED:
+                return struct.unpack_from("<H", data)[0]
 
 def read_labels(path):
-    """Read global symbols without mistaking a scoped label for its parent."""
+    """Read the symbols. A scoped label keeps the name of its parent in front."""
     return {
         name: int(address, 16)
-        for address, name in re.findall(r"^al ([0-9a-f]+) \.(\w+)$", Path(path).read_text(), re.MULTILINE)
+        for address, name in re.findall(r"^al ([0-9a-f]+) \.([\w:]+)$", Path(path).read_text(), re.MULTILINE)
     }
 
 
@@ -230,17 +234,38 @@ def set_sound_scene(monitor, labels, scene, tick):
         write("playerX", 22, 152)
 
 
+def time_of_day(monitor):
+    """Return the time of the first CIA's clock in PAL fields. It counts emulated time without a program."""
+    tenths, seconds, minutes, _ = monitor.ask(
+        MONITOR_GET_MEMORY, struct.pack("<BHHBH", 0, CIA_TIME_OF_DAY, CIA_TIME_OF_DAY + 3, 0, 0))[2:6]
+    decimal = lambda value: 10 * (value >> 4) + (value & 15)
+    total = 600 * decimal(minutes & 127) + 10 * decimal(seconds & 127) + (tenths & 15)
+    # The clock expects a mains of 60 hertz, unless the program chose 50, so a tenth lasts six ticks of 50 hertz.
+    return total * 6 * PAL_FRAMES_PER_SECOND / 50
+
+
 def capture_frames(monitor, labels, video_path, title_frames, game_frames, scene=None):
     """Advance one checkpoint per picture and switch from title to demo on cue."""
     sync_address = labels["main"]
     checkpoint = struct.pack("<HHBBBB", sync_address, sync_address, 1, 1, 4, 0)
     monitor.ask(MONITOR_SET_CHECKPOINT, checkpoint)
+    # In a match an interrupt at the bottom of every field tells how long a tick takes.
+    bottom = labels.get("kernalRasterIrq:_bottom") if video_path else None
+    if bottom:
+        monitor.ask(MONITOR_SET_CHECKPOINT, struct.pack("<HHBBBB", bottom, bottom, 1, 1, 4, 0))
     tables = colour_tables(monitor) if video_path else None
     encoder = None
     monitor.ask(MONITOR_SET_JOYSTICK, struct.pack("<HH", JOY_PORT, 0xFF))
     started = time.time()
+    clock_start = previous = 0
+    written = 0
     for frame in range(title_frames + game_frames):
-        monitor.resume_until_stop()
+        bottoms = 0
+        while monitor.resume_until_stop() == bottom:
+            bottoms += 1
+            if bottoms > 1 and encoder is not None:
+                encoder.stdin.write(b"".join(capture_picture(monitor)[2].translate(table) for table in tables))
+                written += 1
         if "rival" in labels and frame == title_frames - DEMO_START_LEAD:
             monitor.poke_byte(labels["rival"], SHOWCASE_RIVAL)
         # Press fire on port 2 to start the match, then let go.
@@ -257,14 +282,25 @@ def capture_frames(monitor, labels, video_path, title_frames, game_frames, scene
         if encoder is None:
             print("picture", width, height)
             encoder = start_video_encoder(video_path, width, height)
+            monitor.poke_byte(CIA_TIME_OF_DAY, 0)  # Writing the tenths starts the clock.
+            clock_start = previous = time_of_day(monitor)
         planes = b"".join(pixels.translate(table) for table in tables)
-        encoder.stdin.write(planes)
+        # A change of screen takes many fields without a tick. Repeat the picture so that the sound fits.
+        fields = time_of_day(monitor)
+        copies = 1
+        if fields - previous > LONGEST_TICK:
+            copies = max(1, round(fields - clock_start - written))
+        previous = fields
+        written += copies
+        for _ in range(copies):
+            encoder.stdin.write(planes)
     frames_per_second = (title_frames + game_frames) / (time.time() - started)
     print(f"{frames_per_second:.0f} frames per second")
     if encoder is not None:
         encoder.stdin.close()
         if encoder.wait():
             raise SystemExit("frame encoding failed")
+    return written
 
 
 def encode_recording(video_path, wave_path, output, frames, gain_db=0):
@@ -335,10 +371,10 @@ def main():
         port = 6502 + os.getpid() % 1000
         vice = launch_vice(args.program, wave_path, port, args.sid_model)
         monitor = connect_monitor(port)
-        capture_frames(monitor, labels, video_path, title_frames, game_frames, args.scene)
+        written = capture_frames(monitor, labels, video_path, title_frames, game_frames, args.scene)
         monitor.send(MONITOR_QUIT)
         vice.wait(20)
-        frames = title_frames + game_frames
+        frames = written or title_frames + game_frames
         if audio_only:
             seconds = frames / PAL_FRAMES_PER_SECOND
             subprocess.run(

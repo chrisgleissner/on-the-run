@@ -21,8 +21,9 @@ const step = (distance) => {
     check(peek(LABELS.sidInitialValues + 4) === 65 &&
         peek(LABELS.sidInitialValues + 11) === 65, "effects must leave both hum gates on");
 };
+if (LABELS.musicOn !== undefined) set("musicOn", 0);
 set("padPhase", 0);
-set("effectHold", 0);
+if (LABELS.effectHold !== undefined) set("effectHold", 0);
 for (let tick = 0; tick < 110; tick++) step(0);
 const loudest = typeof CONST.approachRange === "number" ? CONST.approachRange : 100;
 check(get("padPhase") === loudest, "near hum must reach its target");
@@ -30,10 +31,21 @@ for (let tick = 0; tick < 110; tick++) step(255);
 check(get("padPhase") === 0, "far hum must fade to zero width");
 for (const distance of [255, 60, 0]) {
     for (let tick = 0; tick < 110; tick++) step(distance);
-    for (const frequency of [[0xcd, 0x22], [0x1c, 0x1a], [0x6b, 0x11]]) {
-        call(LABELS.strike, {a: frequency[0], y: frequency[1]});
-        for (let tick = 0; tick < 60; tick++) step(distance);
-        check(get("effectHold") === 0, "effect must finish");
+    if (LABELS.strike !== undefined) {
+        for (const frequency of [[0xcd, 0x22], [0x1c, 0x1a], [0x6b, 0x11]]) {
+            call(LABELS.strike, {a: frequency[0], y: frequency[1]});
+            for (let tick = 0; tick < 60; tick++) step(distance);
+            check(get("effectHold") === 0, "effect must finish");
+        }
+    } else {
+        for (const effect of [2, 5, 9]) {
+            call(LABELS.startEffect, {a: effect});
+            for (let tick = 0; tick < 130; tick++) {
+                call(LABELS.continueEffect, {});
+                step(distance);
+            }
+            check(get("effectWait") === 0, "effect must finish");
+        }
     }
 }
 check(volumeWrites === 0, "gold, tag and hum must never switch master volume: " + volumeWrites);

@@ -4,9 +4,11 @@
 cellsPerQuarter = 5
 floorOffset     = 4*cellsPerQuarter*8
 
-; Copy the record of the current arena and its floor. In: arena. Out: arenaRecord, themePointer, floorCells.
-; Clobbers: A, X, Y.
-selectArena     lda #<allArenas
+; Unpack all arenas to the bitmap and keep the record and the theme of the current one.
+; In: arena, black field. Out: arenaRecord, themeBuffer, floorCells. Clobbers: A, X, Y.
+selectArena     ldy #arenaBlock
+                jsr unpackBlock
+                lda #<allArenas
                 sta sourcePointer
                 lda #>allArenas
                 sta sourcePointer+1
@@ -30,6 +32,12 @@ _found          ldy #arenaSize-1
                 sta sourcePointer
                 lda themeHigh,x
                 sta sourcePointer+1
+                ldy #themeSize-1
+-               lda (sourcePointer),y
+                sta themeBuffer,y
+                dey
+                cpy #$ff
+                bne -
                 ldy #floorOffset
                 ldx #0
 -               lda (sourcePointer),y
@@ -113,10 +121,9 @@ paintWallRow    ldx paintLine
                 sta bitmapPointer
                 lda fieldRowHigh,x
                 sta bitmapPointer+1
-                ldx arenaTheme
-                lda themeLow,x
+                lda #<themeBuffer
                 sta sourcePointer
-                lda themeHigh,x
+                lda #>themeBuffer
                 sta sourcePointer+1
                 lda paintLine
                 sec
@@ -171,7 +178,7 @@ copyThemeCell   clc
                 adc #0
                 sta _read+2
                 ldy #7
-_read           lda allThemes,y
+_read           lda themeBuffer,y
                 sta (bitmapPointer),y
                 dey
                 bpl _read

@@ -95,10 +95,10 @@ chaseSeconds    .byte 30,29,28,27,25,24,23,22,21,20,20,19
                 .byte 18,18,17,16,16,15,14,14,14,13,12,12
 escapeSeconds   .byte 10,10,11,11,11,11,12,12,12,12,13,13
                 .byte 13,13,14,14,14,14,15,15,15,15,16,16
-fleePace        .byte 165,172,179,186,194,201,208,215,219,224,228,232
+fleePace        .byte 133,134,135,138,150,155,190,198,212,216,224,228
                 .byte 237,241,246,250,251,251,252,252,253,254,254,255
-huntPace        .byte 130,136,142,149,155,162,168,175,181,188,194,200
-                .byte 206,212,219,225,230,235,240,245,248,250,252,255
+huntPace        .byte 130,130,131,133,136,138,154,158,174,178,184,188
+                .byte 216,220,222,226,230,235,240,245,248,250,252,255
 
 ; Let the body of a caught serpent fall to pieces from its tail on. It starts the next turn short.
 ; In: X serpent. Out: detached segments queued. Clobbers: A, Y; X preserved.
@@ -116,6 +116,7 @@ burstSerpent    stx burstOwner
                 sta cutCount
                 sta scratchByte
                 stx cutPlayer
+                jsr cutRest
                 lda trailTail,x
                 sta cutTail
                 lda trailTail,x
@@ -143,6 +144,7 @@ endTurn         stx turnWinner
                 eor #1                        ; Caught: the body bursts.
                 tax
                 jsr burstSerpent
+                jsr startCatchBurst
                 ldx turnWinner
 +               lda #0
                 sta tagArmed
@@ -217,8 +219,6 @@ _nextRound      lda mode
                 lda #openingHeadStart
                 sta headStart
                 jsr prepareLevel
-                lda #bonusPauseFrames
-                sta levelPause
                 lda #levelEffect
                 jsr startEffect
                 jmp levelBanner

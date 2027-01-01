@@ -1,4 +1,4 @@
-; Unpack the title picture and switch between the match and the other screens.
+; Unpack blocks of the store and switch between the match and the other screens.
 ; ZX02 decompressor (c) 2022 DMSC, MIT licence. See ../shared/ZX02-LICENSE.txt.
 
 pictureColours  = fieldBitmap+13*320          ; Two tables of 520 bytes follow the bitmap.
@@ -10,17 +10,24 @@ decoderOutput   = decoder+4
 decoderBits     = decoder+6
 decoderMatch    = decoder+7
 
-; Unpack a block with interrupts off and the screen dark.
-; In: Y offset into blockTable. Out: block unpacked. Clobbers: A, X, Y.
-unpackBlock     sei
+; Unpack a block of the store. The raster interrupt goes on, so a picture stays steady meanwhile.
+; The blocks are numbered in build/store.asm.
+; In: Y block. Out: block unpacked. Clobbers: A, X, Y.
+unpackBlock     lda blockLow,y
+                sta decoderInput
+                lda blockHigh,y
+                sta decoderInput+1
+                lda blockTarget,y
+                sta decoderOutput+1
                 ldx #0
--               lda blockTable,y
-                sta decoderOffset,x
-                iny
-                inx
-                cpx #6
-                bne -
-                stx decoderMatch              ; Any value: the first match sets it.
+                stx decoderOffset
+                cpy #firstSongBlock
+                bcc +
+                ldx #<songHeader              ; The songs do not begin at a page.
++               stx decoderOutput
+                .cerror (<fieldBitmap) != 0, "the other blocks begin at a page"
+                lda #$80
+                sta decoderBits
                 lda #$ff
                 sta decoderMatch
                 lda #allRamMapping
@@ -79,6 +86,27 @@ _get            lda (decoderInput),y
                 inc decoderInput
                 bne _return
                 inc decoderInput+1
+                pha
+                php                           ; The caller needs the carry.
+                lda decoderInput+1            ; The store goes on in another part of memory.
+                cmp #$20
+                bne +
+                lda #<storeTwo
+                sta decoderInput
+                lda #>storeTwo
+                sta decoderInput+1
++               cmp #$80
+                bne +
+                lda #<storeThree
+                sta decoderInput
+                lda #>storeThree
+                sta decoderInput+1
++               cmp #$a0
+                bne +
+                lda #>storeFour
+                sta decoderInput+1
++               plp
+                pla
                 rts
 _put            sta (decoderOutput),y
                 inc decoderOutput
@@ -88,10 +116,14 @@ _put            sta (decoderOutput),y
 +               dex
                 rts
 
-; Distance, source, target and the first control bits.
-blockTable      .byte 0
-                .word packedPicture,fieldBitmap
-                .byte $80
+; Packed blocks and the pages that they are unpacked to.
+        .if PASS == 2
+        .include "../build/store.asm"
+        .else
+blockLow        .fill blockCount
+blockHigh       .fill blockCount
+blockTarget     .fill blockCount
+        .endif
                 .cerror decoder+8 > $ff, "the decoder leaves zero page"
 
 ; Darken the screen without cutting through a picture. Clobbers: A.
@@ -108,8 +140,11 @@ darkenScreen    lda #frameRaster
 
 ; Leave for the title. In: none. Out: title shown. Clobbers: A, X, Y.
 showTitle       jsr quietScreen
-                ldy #0
+                jsr unpackFront
+                ldy #pictureBlock
                 jsr unpackBlock
+                ldx #titleSong
+                jsr selectSong
                 lda #titleState
                 sta state
                 jsr drawTitle
@@ -120,6 +155,9 @@ showTitle       jsr quietScreen
 showResult      lda demo
                 bne endDemo
                 jsr quietScreen
+                jsr unpackFront
+                ldx #resultSong
+                jsr selectSong
                 lda #resultState
                 sta state
                 jsr drawResult
@@ -138,6 +176,10 @@ showText        lda #0
                 sta ciaVicBank
                 cli
                 rts
+
+; Fetch the code of the title and the result. Clobbers: A, X, Y.
+unpackFront     ldy #frontBlock
+                jmp unpackBlock
 
 quietScreen     jsr darkenScreen
                 jmp initialiseSound

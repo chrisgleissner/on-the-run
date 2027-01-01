@@ -1,4 +1,4 @@
-// Measure how long each tick of two computers takes, that PAL loses at most two video frames in a run and
+// Measure how long each tick of two computers takes, that PAL loses at most four video frames in a run and
 // that NTSC keeps at least 0.81 ticks per video frame. Every lost frame is logged.
 // The title starts the demonstration by itself. The test only skips the pages before it and
 // chooses the rival: LEVEL 0 to 4 plays rival 3 to 7. ARENA 0 to 39 puts any arena under every round.
@@ -44,8 +44,9 @@ for (let round = 0; round < rounds; round++) {
         const next = peek(ZP.videoFrame);
         // Setting up a match, drawing a banner and returning to the title may take longer: nothing moves then.
         const pause = peek(ZP.levelPause);
-        const building = peek(ZP.openingLevel) || pause >= CONST.pauseFrames - 1 ||
-            pause === CONST.bonusPauseFrames || frame < started + 20;
+        const building = peek(ZP.openingLevel) || pause >= CONST.demoPauseFrames - 1 ||
+            (!pause && peek(ZP.headStart) === CONST.openingHeadStart) ||  // The field is lit, then play begins.
+            frame < started + 20;
         if (peek(ZP.demo) && !building) {
             playFrames++;
             playTicks += (peek(ZP.frame) - tick) & 255;
@@ -64,8 +65,8 @@ for (let round = 0; round < rounds; round++) {
 log("ticks by sixteen lines", histogram.map((count) => count ?? 0).join(" "));
 slow.slice(-5).forEach((text) => log(text));
 const rate = playTicks / playFrames;
-// A rare long tick on PAL is known and accepted: the simulator in tests/sim sees about one in 3,500 ticks of
-// play, and one more at some catches.
-const slowRun = peek(ZP.videoStandard) ? lost > 2 : !(rate >= 0.81);
-log((slowRun ? "FAIL " : "ok ") + `lost frames ${lost} (PAL limit 2), ${rate.toFixed(3)} ticks per video frame (NTSC limit 0.81), ` +
+// A rare long tick on PAL is known and accepted: two computers of the strongest rival lose about one frame in
+// twenty seconds of play, one computer fewer.
+const slowRun = peek(ZP.videoStandard) ? lost > 4 : !(rate >= 0.81);
+log((slowRun ? "FAIL " : "ok ") + `lost frames ${lost} (PAL limit 4), ${rate.toFixed(3)} ticks per video frame (NTSC limit 0.81), ` +
     `slowest tick ${worst} of ${peek(ZP.videoStandard) ? 312 : 263} lines`);

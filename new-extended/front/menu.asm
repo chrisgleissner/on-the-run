@@ -1,7 +1,7 @@
 ; Show the picture with a changing panel below it: menu, hall of fame and help.
 
 panelRow        = 14
-menuItems       = 4
+menuItems       = 5
 idleTicks       = 200                         ; Units of two ticks before the tour moves on.
 helpPages       = 3
 
@@ -52,9 +52,6 @@ drawTitle       jsr clearTextScreens
                 sta fieldScreen+spritePointerOffset+7
                 jsr loadFaces
                 jsr lockTimer
-                lda #0
-                tax
-                jsr startMusic
 
 ; Draw the current panel. In: page. Clobbers: A, X, Y.
 drawPage        ldx #panelRow
@@ -102,13 +99,33 @@ changeMenu      lda #6                        ; Blue, or cyan while the card is 
                 ldy choiceColumn,x
                 lda #arrowRightGlyph
                 sta (screenPointer),y
-                ldx #13
+                lda choiceWidth,x
+                tax
                 lda #whiteColour
 -               sta (colourPointer),y
                 iny
                 dex
                 bne -
-_hint           ldx choice                    ; Say what the joystick does here.
+_hint           ldx #choiceLine               ; The state of the music behind its word.
+                ldy #14
+                lda choice
+                cmp #musicItem
+                bne +
+                ldy #whiteColour
++               lda #musicStateColumn
+                jsr moveTo
+                ldy #0
+                lda musicOn
+                bne +
+                ldy #4
++               lda #3
+                sta counter
+-               lda musicStates,y
+                jsr putCharacter
+                iny
+                dec counter
+                bne -
+                ldx choice                    ; Say what the joystick does here.
                 lda hintLow,x
                 ldy hintHigh,x
                 jsr printList
@@ -366,9 +383,13 @@ _words          lsr                           ; The words stand side by side.
 +               lsr
                 bcc _redraw
                 inc choice
-_redraw         lda choice
-                and #menuItems-1
-                sta choice
+_redraw         lda choice                    ; Round and round.
+                bpl +
+                lda #menuItems-1
++               cmp #menuItems
+                bcc +
+                lda #0
++               sta choice
                 lda #0
                 sta idleTime
                 lda choice
@@ -384,6 +405,11 @@ _notSolo        cmp #1
                 bne +
                 sta mode
                 jmp startMatch
++               cmp #musicItem
+                bne +
+                jsr toggleMusic
+                inc unsaved
+                jmp changeMenu
 +               sec
                 sbc #1                        ; 2 opens the hall, 3 the help.
                 sta page
@@ -401,7 +427,11 @@ traitColumn     = 21
 choiceLine      = panelRow+6
 hintLine        = panelRow+8
 bestLine        = panelRow+10
-choiceColumn    .byte 0,0,13,27
+choiceColumn    .byte 0,0,12,20,27
+choiceWidth     .byte 0,10,7,6,12
+musicItem       = 4
+musicStateColumn = 35
+musicStates     .text "ON  OFF "
 page            .byte 0
 idleTime        .byte 0
 touring         .byte 0                       ; The title shows its pages by itself.
@@ -429,22 +459,27 @@ menuTexts       .byte panelRow,nameColumn-1,whiteColour
                 .text ">",0
                 .byte choiceLine,0,14
                 .text " 2 PLAYERS",0
-                .byte choiceLine,13,14
-                .text " HALL OF FAME",0
+                .byte choiceLine,12,14
+                .text " SCORES",0
+                .byte choiceLine,20,14
+                .text " RULES",0
                 .byte choiceLine,27,14
-                .text " HOW TO PLAY",0
+                .text " MUSIC:",0
                 .byte panelRow+3,nameColumn,lightGreyColour
                 .text "STARTS AT ROUND",0
                 .byte bestLine,11,greyColour
                 .text "BEST SCORE",0
                 .byte 255
-hintLow         .byte <soloHint,<twoHint,<openHint,<openHint
-hintHigh        .byte >soloHint,>twoHint,>openHint,>openHint
+hintLow         .byte <soloHint,<twoHint,<openHint,<openHint,<musicHint
+hintHigh        .byte >soloHint,>twoHint,>openHint,>openHint,>musicHint
 soloHint        .byte hintLine,1,lightGreyColour
                 .text "FIRE: PLAY  LEFT: EASIER  RIGHT: HARDER",0
                 .byte 255
 twoHint         .byte hintLine,1,lightGreyColour
                 .text "  FIRE: PLAY  P1: PORT 2  P2: PORT 1",0
+                .byte 255
+musicHint       .byte hintLine,1,lightGreyColour
+                .text "  FIRE: CHANGE  KEY M: AT ANY TIME",0
                 .byte 255
 openHint        .byte hintLine,1,lightGreyColour
                 .text "       FIRE: OPEN  UP/DOWN: BACK",0
@@ -493,3 +528,9 @@ helpThree       .byte 15,8,whiteColour
                 .byte 22,8,lightGreyColour
                 .text "THE GREEN HEAD IS PLAYER 1",0
                 .byte 255
+
+; Show a change of the music by its key. In: page. Clobbers: A, X, Y.
+showMusicState  lda page
+                bne +
+                jmp changeMenu
++               rts

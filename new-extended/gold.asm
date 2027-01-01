@@ -7,7 +7,11 @@
 collectGold     ldy #starSlot
 _piece          lda goldPositionX,y
                 beq _nextPiece
-                ldx #1
+                cpy #starSlot                 ; A star in flight cannot be caught.
+                bne +
+                lda starFlight
+                bne _nextPiece
++               ldx #1
 _player         lda playerX,x
                 sec
                 sbc goldPositionX,y
@@ -30,6 +34,8 @@ _player         lda playerX,x
                 lda #goldGrowth
                 jsr growSerpent
                 inc goldCount
+                lda #yellowColour
+                jsr burstPiece
                 jsr newGold
                 lda #goldEffect
                 jsr startEffect
@@ -38,6 +44,8 @@ _star           lda #starPoints
                 jsr collectPoints
                 lda #maxSprintEnergy
                 sta sprintEnergy,x
+                lda #whiteColour
+                jsr burstPiece
                 lda #0
                 sta goldPositionX+starSlot
                 sta starTime
@@ -52,6 +60,21 @@ _nextPiece
                 dey
                 bpl _piece
                 rts
+
+; Burst a piece at its place. In: A colour, goldSlot. X preserved. Clobbers: A, Y.
+burstPiece      ldy goldSlot
+                pha
+                lda goldPositionX,y
+                sta targetX
+                lda goldPositionY,y
+                sta targetY
+                stx savedOwner
+                ldx pieceSprite,y
+                pla
+                jsr startBurst
+                ldx savedOwner
+                rts
+pieceSprite     .byte 3,4,6
 
 ; Add points for a find and show them. In: A tens, X player. Clobbers: A, Y; X preserved.
 collectPoints   pha
@@ -157,7 +180,10 @@ _store          sta goldTile
 ; Clobbers: A, X, Y.
 updateStar      lda starTime
                 beq _absent
-                lda frame
+                lda starFlight
+                beq +
+                dec starFlight
++               lda frame
                 lsr
                 bcs _done
                 dec starTime
@@ -219,6 +245,8 @@ _rated          dec starSearch
                 sta goldPositionY+starSlot
                 lda #starLifetime
                 sta starTime
+                lda #flightTicks
+                sta starFlight
                 lda #starAppearsEffect
                 jmp startEffect
 

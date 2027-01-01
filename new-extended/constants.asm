@@ -12,7 +12,6 @@ fieldMaxY    = 90
 ; Maximum sprint energy before breath costs.
 maxSprintEnergy = 48
 ; Later levels also show what each tail paid.
-bonusPauseFrames = 90
 ; Low seven bits select a slot within one trail ring.
 trailMask = 127
 ; Starting target length in stamps.
@@ -43,14 +42,14 @@ breathDebtUnit = maximumLength - initialLength
 starSlot = 2
 starLifetime = 225                 ; Units of two ticks.
 starSecond = 6                      ; Second of a turn at which the search for a fair tile starts.
-pauseFrames = 100                    ; The banner of the first round.
+pauseFrames = 250                    ; The screen before a round. Fire ends it earlier.
+skippedFrames = 12
+demoPauseFrames = 75                ; The same screen in the demonstration.
 starWarning = 60                   ; Blinks for the last units.
 starSearchTries = 48
 warningSeconds = 5
 ; Distance travelled before appending a new stamp, in half-step units.
 trailSampleDistance = 6
-; Number of queued route nodes expanded per game tick.
-searchNodesPerTick = 7
 
 ; Collection radius per axis, in two-pixel units.
 goldContactRadius = 3
@@ -64,9 +63,11 @@ goldRelaxTries = 24                ; Then the other piece may be close.
 goldDesperateTries = 60            ; Then any open tile will do.
 
 ; Budget deadlines are raster lines before the next video tick.
-computerWorkDeadline = 98
-computerWorkDeadlineNtsc = 62
-statusRefreshDeadline = 122
+computerWorkDeadline = 98           ; No new goal is chosen after this line.
+searchDeadline = 145                ; A search stops here and goes on in the next tick.
+steeringDeadline = 170              ; After this line the last stick is kept.
+statusRefreshDeadline = 170
+decorationDeadline = 205            ; After this line neither the walls nor the status are drawn.
 ; Level construction paints at most this many character rows per tick.
 wallRowsPerTick = 1
 ; Cooldown for a stationary target to override an indirect chase plan.
@@ -168,15 +169,26 @@ ciaDisableInterrupts = $7f
 
 statusScreen  = $0400
 characterRam   = $3800
-bannerScreen = $0c00
+bannerScreen = statusScreen          ; Rows 1 to 23, which the bitmap covers during a match.
 colourRam  = $d800
 sidRegisters = $d400
 statusVicMemory = (statusScreen >> 6) | (characterRam >> 10)
 bannerVicMemory = (bannerScreen >> 6) | (characterRam >> 10)
 ; The bitmap and trail rings have their own VIC-bank ranges. The coverage
 ; planes use the remaining RAM, leaving the loader and interrupt vectors intact.
-coverageBlocks = [$8a00,$e000]
-coverageLimits = [$a000,$ff00]
+coverageBlocks = [$e000]
+; Blocks of the store in the order of build.sh. The first six songs belong to the rounds.
+pictureBlock = 0
+arenaBlock = 1
+frontBlock = 2
+firstSongBlock = 3
+levelSongs = 6
+titleSong = 6
+resultSong = 7
+blockCount = firstSongBlock+8
+frontBase = $e000                  ; The code of the title and the result, where a match counts its stamps.
+careerBase = $8a00                 ; The code that calls the KERNAL cannot lie below its ROM.
+coverageLimits = [$fb00]
 .cerror maximumLength > trailMask + 1, "trail must fit its ring"
 
 ; Packed sprite art and screen coordinates.

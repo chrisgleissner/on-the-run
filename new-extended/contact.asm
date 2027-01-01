@@ -1,5 +1,5 @@
 ; Resolve head tags before tail bites.
-; Use visible pixel contact to decide whether to walk the runner’s trail ring.
+; Use pixel contact to decide whether to walk the runner’s trail ring.
 
 ; Check head silhouettes first, then attempt a body bite.
 ; In: both heads and current chaser. Out: role swap or queued tail cut on contact.
@@ -65,7 +65,7 @@ _checkBody      lda #1
                 bne _returnFromContact
                 lda cutCount
                 bne _returnFromContact
-                jsr bitmapContact
+                jsr bodyContact
                 bcc _returnFromContact
                 jmp findBite
 _returnFromContact
@@ -82,19 +82,12 @@ _disarm         lda #0
                 sta tagArmed
 _done           rts
 
-; Scan only occupied head pairs. The two lines of a bitmap pair row are
-; identical, so the outline of either sprite line can make contact.
-
-; Test occupied head pixel pairs against the runner's bitmap ink.
-; In: chaser position and bitmap. Out: carry set if runner ink is touched.
-; Clobbers: A, X, Y.
-bitmapContact
+; Test the pixels of the head against the counts of the runner's stamps.
+; In: chaser position. Out: carry set if the runner's body is touched. Clobbers: A, X, Y.
+bodyContact     ldx runnerIndex
+                lda runnerCounts,x
+                sta runnerInk
                 ldx chaser
-                lda #firstPlayerInkMask
-                cpx #1
-                beq +
-                lda #secondPlayerInkMask
-+               sta runnerInk
                 lda playerY,x
                 sec
                 sbc #headBiteFirstPairRow
@@ -102,86 +95,53 @@ bitmapContact
                 lda #0
                 sta biteLine
 _row            ldy biteRow
-                lda bitmapLow,y
-                sta bitmapPointer
-                lda bitmapHigh,y
-                sta bitmapPointer+1
+                cpy #firstCoverageRow
+                bcc _nextRow
+                cpy #firstCoverageRow+coverageRows
+                bcs _nextRow
+                lda coverageLow,y
+                sta pixelPointer
+                lda coverageHigh,y
+                sta pixelPointer+1
                 ldx chaser
                 ldy biteLine
-                lda headPairLeft,y
-                clc
-                adc playerX,x
-                sta biteColumn
                 lda headPairRight,y
                 clc
                 adc playerX,x
-                sta biteRightColumn
-                and #pairInByteMask
-                tay
-                lda rightPairs,y
-                and runnerInk
-                sta biteLastMask
-                lda biteColumn
-                and #pairInByteMask
-                tay
-                lda leftPairs,y
-                and runnerInk
-                sta biteMask
-                lda biteRightColumn
-                and #pairByteStartMask
-                sta biteRightColumn
-                lda biteColumn
-                and #pairByteStartMask
-                sta biteColumn
-_testBitmapCell
-                cmp biteRightColumn
-                bne _selectBitmapByte
-                lda biteMask
-                and biteLastMask
-                sta biteMask
-                lda biteColumn
-_selectBitmapByte
-                asl
-                tay
-                bcc _readBitmapByte
-                inc bitmapPointer+1
-                lda (bitmapPointer),y
-                dec bitmapPointer+1
-                jmp _colour
-_readBitmapByte
-                lda (bitmapPointer),y
-        ; Ink counts only where the other bit is clear. The patterns of some walls pass this test as well.
-        ; That only costs a walk along the ring in findBite, which finds no segment there.
-_colour         sta scratchByte
-                ldx runnerInk
-                bmi _upper
                 lsr
-                bpl _ink
-_upper          asl
-_ink            eor #255
-                and scratchByte
-                and biteMask
+                sta biteRightColumn
+                lda #$ff
+                bcs +
+                lda #$0f                      ; The last byte counts with its even column only.
++               sta biteLastMask
+                lda headPairLeft,y
+                clc
+                adc playerX,x
+                lsr
+                tay
+                lda runnerInk
+                bcc _byte
+                and #$f0
+_byte           and (pixelPointer),y
+                cpy biteRightColumn
+                beq _last
+                tax
                 bne _touch
                 lda runnerInk
-                sta biteMask
-                lda biteColumn
-                cmp biteRightColumn
-                beq _nextRow
-                clc
-                adc #pairsPerByte
-                sta biteColumn
-                jmp _testBitmapCell
-_nextRow
-                inc biteRow
+                iny
+                bne _byte
+_last           and biteLastMask
+                bne _touch
+_nextRow        inc biteRow
                 inc biteLine
                 lda biteLine
                 cmp #headBitePairRows
-                beq +
-                jmp _row
-+               clc
+                bne _row
+                clc
                 rts
 _touch          sec
                 rts
+runnerCounts    .byte $33,$cc
 
 ; Only a confirmed pixel touch needs a ring walk. Test newest first, so
 ; overlapping turns are cut at the segment nearest the runner's head.
@@ -239,6 +199,7 @@ _cut            ldx runnerIndex
                 stx cutPlayer
                 jsr nextTrailIndex
                 sty trailTail,x
+                jsr cutRest
                 lda visibleLength,x
                 sec
                 sbc biteAge
@@ -260,12 +221,42 @@ _cut            ldx runnerIndex
                 lda #maxSprintEnergy
 +               sta sprintEnergy,x
                 inc biteCount
-                lda #biteEffect
+                ldy biteIndex
+                lda trailX,y
+                sta targetX
+                lda trailY,y
+                sta targetY
+                ldx runnerIndex
+                lda playerColours,x
+                ldx #6                        ; The sprite of the star, or that of the ghost.
+                ldy starTime
+                beq +
+                dex
+                ldy danger
+                cpy #2
+                bcs _sound                    ; Both are in use.
++               jsr startBurst
+_sound          lda #biteEffect
                 jmp startEffect
 
-headPairLeft .char 0,-2,-3,-3,-3,-3,-2,-1
-headPairRight .byte 0,2,3,3,3,3,2,1
-biteLeft .char 0,2,3,4,4,4,4,3,2,1,-1
-biteWidth .byte 2,6,8,10,10,10,10,8,6,4,0
-leftPairs  .byte $ff,$3f,$0f,$03
-rightPairs .byte $c0,$f0,$fc,$ff
+headPairLeft    .char headLefts
+headPairRight   .byte headRights
+; For each distance in rows: how far left of the head a segment can be and still touch it, and the range.
+biteReach       .function part
+result := []
+                .for distance := -biteSearchRadiusY, distance <= biteSearchRadiusY, distance += 1
+first := 99
+last := -99
+                .for line := 0, line < headBitePairRows, line += 1
+                .if abs(line-headBiteFirstPairRow-distance) <= 1
+first := first <? headLefts[line]-1
+last := last >? headRights[line]+2
+                .endif
+                .endfor
+result ..= [part ? (0 >? last-first+1) : (last < first ? 0 : -first)]
+                .endfor
+                .endf result
+headLefts = [0,-2,-3,-3,-3,-3,-2,-1]
+headRights = [0,2,3,3,3,3,2,1]
+biteLeft        .char biteReach(0)
+biteWidth       .byte biteReach(1)

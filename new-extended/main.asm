@@ -1,65 +1,10 @@
 ; Initialize the C64, then run the video and game ticks.
 ; The match loop orders clock, movement, contact, gold and computer work.
 
-; Initialize the machine, character set and game subsystems.
-; In: none. Out: enters the frame loop.
-; Clobbers: A, X, Y.
-start           sei
-                cld
-                lda #gameRamMapping
-                sta cpuMemoryPort
-                lda #ciaDisableInterrupts
-                sta ciaInterruptControl
-                sta ciaNmiControl
-                lda ciaInterruptControl
-                lda ciaNmiControl
-                ldx #0
-                stx ciaPortADirection
-                stx ciaPortBDirection
-                stx vicInterruptEnable
-                stx vicBorder
-                stx vicBackground
-                stx vicBackground+1           ; The mode changes pass through these colours.
-                stx vicBackground+2
-                stx vicBackground+3
-                stx vicSpriteEnable
-                stx vicSpriteDoubleHeight
-                stx vicSpriteDoubleWidth
-                stx vicSpritePriority
-                stx vicSharedColourOne
-                stx frame
-                stx mode
-                stx rival
-                stx choice
-                stx previousMenuStick
-                stx demo
-                stx paused
-                ldx #variableAreaSize-1
-                lda #0
--               sta variablesOne,x
-                sta variablesTwo,x
-                dex
-                bpl -
-                lda #$a7
-                sta randomSeed
-                lda #vicTextControlY
-                sta vicControlY
-                lda #vicTextControlX
-                sta vicControlX
-                lda ciaVicBankDirection
-                ora #vicBankBits
-                sta ciaVicBankDirection
-                lda ciaVicBank
-                ora #vicTextBank
-                sta ciaVicBank
-                jsr setupVideo
-                jsr setupNavigation
-                ldx lastDevice                ; The device the program came from.
-                bne +
-                ldx #8                        ; Emulators can start a program without one.
-+               stx loadDevice
-                jsr quietScreen               ; Read the career first: the drive needs the interrupts off.
+; Read the career and show the title for the first time. In: a machine set up by setup.asm. Clobbers: A, X, Y.
+enterTitle      jsr quietScreen               ; Read the career first: the drive needs the interrupts off.
                 jsr startCareer
+                sei                           ; The title's interrupt needs code that is unpacked now. showText allows it.
                 jsr showTitle
 
 ; Wait for the frame raster and run the PAL-rate game on either video standard.
@@ -70,11 +15,11 @@ main            lda #frameRaster
                 bne -
                 inc videoFrame
                 jsr updateSprites
-                lda videoStandard
-                bne gameFrame
                 ldx #0
                 ldy framesPassed
                 stx framesPassed
+                lda videoStandard
+                bne gameFrame
                 cpy #2                        ; A tick that took two frames has used up the spare one.
                 bne +
                 inc videoPhase
@@ -99,11 +44,12 @@ main            lda #frameRaster
 ; Clobbers: A, X, Y.
 gameFrame
                 inc frame
+                jsr readMusicKey
                 lda state
                 cmp #matchState
                 bne +
-                jmp updateMatch
-+
+                jmp updateMatch               ; The raster interrupt plays the sound of a match.
++               jsr updateSound
                 jsr readMenuStick
                 tax
                 eor previousMenuStick
@@ -112,13 +58,9 @@ gameFrame
                 ldx state
                 bne +
                 jsr titleInput
-                jmp _sound
+                jmp videoDone
 +               jsr resultInput
-_sound          lda state                     ; A new match runs its first full tick next.
-                cmp #matchState
-                beq _started
-                jsr updateSound
-_started        jmp videoDone
+                jmp videoDone
 
 ; Merge both joystick ports and convert to active-high input.
 ; In: CIA joystick inputs. Out: A stick mask. Clobbers: A.
@@ -202,6 +144,7 @@ updateMatch     jsr readMenuStick
                 eor previousMenuStick
                 stx previousMenuStick
                 and previousMenuStick
+                sta newStick
                 ldx demo
                 beq _play
                 tax
@@ -217,9 +160,10 @@ _leaveDemo      jsr endDemo
 _play           jsr updatePause
                 lda state
                 cmp #matchState
-                bne _completeTick
+                bne _idle
                 lda paused
-                bne _completeTick
+                beq _run
+_idle           jmp _completeTick
 _run            lda catchTime
                 beq +
                 jsr catchFrame
@@ -242,8 +186,16 @@ _checkLevelTransition
                 cmp #screenColumns/2
                 bcs _moveSerpents
                 jsr revealArena
+                lda revealColumn
+                cmp #screenColumns/2
+                bne _completeTick
+                jsr relightSerpents
                 jmp _completeTick
 _moveSerpents   jsr eraseCut
+                lda frame                     ; The serpents take turns, for at a crossing this is long work.
+                and #1
+                tax
+                jsr shrinkTail
                 ldx chaser
                 txa
                 eor #1
@@ -263,6 +215,9 @@ _collectGold    jsr advanceGhost
                 jsr updateStar
                 jsr collectGold
                 jsr updateComputers
+                lda #decorationDeadline       ; After heavy drawing the light on the walls waits for a tick.
+                jsr timeLeft
+                bcs _completeTick
                 jsr gleamWalls
 _completeTick
 
@@ -271,14 +226,16 @@ _completeTick
 ; Clobbers: A, X, Y.
 endFrame
                 inc frameComplete
-                jsr updateSound
 
 ; Finish the video tick, including display-only NTSC frames.
 ; In: current game state. Out: updated status.
 ; Clobbers: A, X, Y.
 videoDone
+                lda #decorationDeadline
+                jsr timeLeft
+                bcs +                         ; The status can wait as well.
                 jsr updateStatus
-                jmp main
++               jmp main
 
 ; Watch RUN/STOP. It halts the match, and pressed again it leaves the match. Fire plays on.
 ; The keyboard shares its port with the joysticks, so read one column and restore it.

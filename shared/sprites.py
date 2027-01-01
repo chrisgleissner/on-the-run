@@ -110,16 +110,20 @@ def eyes(shift_x, shift_y, look):
     return pixel_pair
 
 
-def gold(glint):
-    """Return the pixel function for the gold diamond with a travelling glint."""
+def gold(step):
+    """Return one step of the gold diamond: cut facets with a light that runs over them."""
+    glint = -9 + 18 * step / (GOLD_STEPS - 1)
 
     def pixel_pair(column, row):
-        """Draw the diamond around its collection coordinate."""
-        offset_x = 2 * (column - TAG_CENTRE_COLUMN) - 1
+        """Draw the diamond around its collection coordinate, with a black rim."""
+        offset_x = 2 * (column - TAG_CENTRE_COLUMN)
         offset_y = row - 10
-        if abs(offset_x) + abs(offset_y) > 7:
+        distance = abs(offset_x) + abs(offset_y)
+        if distance > 9:
             return 0
-        return 3 if offset_x + offset_y in (glint, glint + 1) and abs(offset_x) + abs(offset_y) < 6 else 2
+        if distance > 7:
+            return 1
+        return 3 if abs(offset_x + offset_y - glint) < 1.6 else 2
 
     return pixel_pair
 
@@ -148,48 +152,60 @@ def halo(dashed):
     return pixel
 
 
-def star(turn, size=9.0):
-    """Return a five-pointed star, turned by the given angle in degrees."""
+STAR_STEPS = 16
+GHOST_STEPS = 8
+GOLD_STEPS = 8
+SUBPIXELS = 8
+
+
+def covered(inside, column, row):
+    """Say whether a shape covers at least half of a pixel, so that its edges come out even."""
+    hits = sum(
+        inside(column + (x + .5) / SUBPIXELS, row + (y + .5) / SUBPIXELS)
+        for y in range(SUBPIXELS) for x in range(SUBPIXELS)
+    )
+    return 2 * hits >= SUBPIXELS ** 2
+
+
+# Half the width of the star in each of its lines, and half the gap between its legs.
+STAR_LINES = [(1, 0), (1, 0), (2, 0), (2, 0), (3, 0), (3, 0), (4, 0), (11, 0), (10, 0), (8, 0), (7, 0), (6, 0),
+              (6, 0), (6, 0), (7, 0), (7, 1), (8, 3), (8, 4), (9, 6), (9, 8)]
+
+
+def star(step):
+    """Return one step of half a turn of an upright five-pointed star round its vertical axis.
+
+    Every step is its own mirror image and keeps its full height, so the edges stay clean while it turns."""
+    width = abs(math.cos(math.pi * step / STAR_STEPS))
 
     def pixel(column, row):
-        """Compare the distance from the centre with the outline at this angle."""
-        offset_x, offset_y = column - 11.5, row - 10
-        angle = (math.degrees(math.atan2(offset_y, offset_x)) + 90 + turn) % 72
-        angle = math.radians(abs(angle - 36))
-        # The outline runs from an inner corner (36 degrees off a tip) to the tip.
-        inner, outer = 0.43 * size, size
-        tip = (outer * math.cos(math.radians(36)), outer * math.sin(math.radians(36)))
-        slope_x, slope_y = tip[0] - inner, tip[1]
-        limit = inner * slope_y / (math.cos(angle) * slope_y - math.sin(angle) * slope_x)
-        return math.hypot(offset_x, offset_y) <= limit
+        if row >= len(STAR_LINES):
+            return False
+        half, gap = (length * width for length in STAR_LINES[row])
+        distance = column - 12 if column >= 12 else 11 - column
+        half = max(1, round(half))
+        return min(round(gap), half - 1) <= distance < half
 
     return pixel
 
 
-GHOST = """
-    ....XXXX....
-    ..XXXXXXXX..
-    .XXXXXXXXXX.
-    XXXXXXXXXXXX
-    XXX..XX..XXX
-    XXX..XX..XXX
-    XXXXXXXXXXXX
-    XXXXXXXXXXXX
-    XXXXX..XXXXX
-    XXXXX..XXXXX
-    XXXXXXXXXXXX
-    XXXXXXXXXXXX
-""".split()
+def ghost(step):
+    """Return one step of the ghost: a smooth hood whose hem flows to one side."""
+    phase = 2 * math.pi * step / GHOST_STEPS
 
-
-def ghost(frame):
-    """Return the ghost with one of two hems, so that it seems to float."""
-    hem = (["XX.XXXXXX.XX", "X...XXXX...X"], ["XXXX.XX.XXXX", ".XX......XX."])[frame]
-    art = GHOST + hem
+    def inside(x, y):
+        x -= 12
+        if abs(x) > 7:
+            return False
+        if y < 9:
+            return math.hypot(x, y - 9) <= 7
+        return y < 16 + 1.7 * math.sin(x * 2 * math.pi / 7 + phase)
 
     def pixel(column, row):
-        """Centre the drawing on the origin that the heads use."""
-        return 0 <= row - 3 < len(art) and 6 <= column < 18 and art[row - 3][column - 6] == "X"
+        """Cut two eyes out of the hood."""
+        x, y = column, row
+        eye = (x in (8, 9, 10) or x in (13, 14, 15)) and 7 <= y <= 10 and not (x in (8, 10, 13, 15) and y in (7, 10))
+        return covered(inside, column, row) and not eye
 
     return pixel
 
@@ -217,9 +233,9 @@ def extended_sprites():
     images = [pack_multicolour(figure) for figure in heads]
     images.append(pack_multicolour(eyes(0, 2, "closed")))
     images += [pack_hires(halo(dashed)) for dashed in (False, True)]
-    images += [pack_multicolour(gold(glint)) for glint in (-3, 2)]
-    images += [pack_hires(star(turn)) for turn in (0, 36)]
-    images += [pack_hires(ghost(frame)) for frame in (0, 1)]
+    images += [pack_multicolour(gold(0))] * 2     # The game writes the next steps of these six images.
+    images += [pack_hires(star(0))] * 2
+    images += [pack_hires(ghost(0))] * 2
     outlines = {bytes(collision_outline(figure)) for figure in heads}
     assert len(outlines) == 1, "every head must share one silhouette"
     return b"".join(images) + outlines.pop()
@@ -253,8 +269,11 @@ def compact_sprites():
 def main():
     """Write the requested sprite set to the output path."""
     output = Path(sys.argv[1])
-    if "star" in sys.argv[2:]:                # Eight steps of a fifth of a turn, while the star breathes.
-        output.write_bytes(b"".join(pack_hires(star(9 * step, 9 + math.sin(math.pi * step / 4))) for step in range(8)))
+    if "steps" in sys.argv[2:]:               # The second half of the star's steps mirrors the first.
+        output.write_bytes(b"".join(
+            [pack_hires(star(step)) for step in range(STAR_STEPS // 2 + 1)]
+            + [pack_multicolour(gold(step)) for step in range(GOLD_STEPS)]
+            + [pack_hires(ghost(step)) for step in range(GHOST_STEPS)]))
         return
     extended = "ext" in sys.argv[2:]
     output.write_bytes(extended_sprites() if extended else compact_sprites())

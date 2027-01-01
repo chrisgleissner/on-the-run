@@ -78,6 +78,8 @@ _skip           iny
                 ldx #0
 -               lda rivalTraits,y
                 sta bannerScreen+18*screenColumns+12,x
+                lda #lightGreyColour
+                sta colourRam+18*screenColumns+12,x
                 iny
                 inx
                 cpx #16
@@ -96,7 +98,10 @@ _final          ldy #turnsText-bannerTexts
                 cmp #rivalCount*roundsPerRival
                 bne +
                 ldy #championText-bannerTexts
-+               ldx #21
++               ldx #20
+                jsr bannerLine
+                ldx #22
+                ldy #fireText-bannerTexts
                 jsr bannerLine
                 ldx #14                       ; What a turn is worth: a hundred times the round.
                 ldy #worthText-bannerTexts
@@ -212,5 +217,7 @@ worthText       .byte 12,11
                 .text "WIN A TURN:"
 championText    .byte 8,24
                 .text "ALL BEATEN! HOW FAR NOW?"
+fireText        .byte 15,10
+                .text "FIRE: PLAY"
 finalText       .byte 15,10
                 .text "LAST ROUND"

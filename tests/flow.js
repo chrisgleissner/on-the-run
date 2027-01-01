@@ -118,6 +118,7 @@ const part = typeof PART === "undefined" ? "all" : PART;
 if (part === "all" || part === "halt") {
     checkPause();
     checkRoundPause();
+    checkSkip();
     checkQuit();
     checkCatch();
 }
@@ -139,13 +140,15 @@ function checkPause() {
     step(CONST.pauseFrames + 25);
     ok("the opening build resumes", get("paused") === 0 && get("levelPause") === 0 && get("openingLevel") === 0);
 
+    const musicOn = peek(LABELS.musicOn);
+    poke(LABELS.musicOn, 0);
     // Heads close enough to hum, a star alive, a haunted round and the stick held.
     step(30);
     set("headStart", 0);
     set("danger", 2);
     set("playerX", 40);
     set("playerY", 14);
-    set("playerX", 125, 1);
+    set("playerX", 85, 1);
     set("playerY", 14, 1);
     set("starTime", 100);
     set("goldPositionX", 120, 2);
@@ -178,13 +181,14 @@ function checkPause() {
     release();
     ok("the match moves again", get("playerX") < x && differences(before, snapshot()).includes("starTime"),
         [x, get("playerX"), get("chaser")]);
+    poke(LABELS.musicOn, musicOn);
 }
 
 function checkRoundPause() {
     set("turn", 1);
     poke(LABELS.catchTime, 1);
     step(1);
-    ok("the next round opens behind a banner", get("levelPause") === CONST.bonusPauseFrames, get("levelPause"));
+    ok("the next round opens behind a banner", get("levelPause") === CONST.pauseFrames, get("levelPause"));
     step(10);
     tap(RUN_STOP);
     const before = snapshot();
@@ -205,6 +209,41 @@ function checkRoundPause() {
     step(30);
     ok("play follows the banner", get("levelPause") === 0 && peek(LABELS.revealColumn) === 20 &&
         get("roundIndex") === 1, [get("levelPause"), peek(LABELS.revealColumn), get("roundIndex")]);
+}
+
+// The screen before a round stays for five seconds, and a new press of fire ends it early.
+function checkSkip() {
+    const open = (held) => {
+        joy2(held ? "fire" : "");
+        step(2);
+        set("turn", 1);
+        poke(LABELS.catchTime, 1);
+        step(2);
+    };
+    open(false);
+    ok("the screen before a round is set to five seconds", CONST.pauseFrames === 250 &&
+        get("levelPause") > 245, get("levelPause"));
+    ok("it stays without a key", step(260, () => get("levelPause") === 0) > 240);
+    step(30);
+    open(true);
+    ok("fire that is still held from the turn before does not skip it", step(80, () => get("levelPause") < 150) === 0,
+        get("levelPause"));
+    joy2("");
+    step(2);
+    joy2("fire");
+    const ticks = step(100, () => get("levelPause") === 0);
+    joy2("");
+    ok("a new press skips it", ticks > 0 && ticks < 40, ticks);
+    step(30);
+    // The raster interrupt that shows the field also plays the song.
+    let notes = 0;
+    let last = "";
+    const song = () => bytes(LABELS.frequencyLow, 3).join();
+    step(40, () => {
+        notes += song() !== last;
+        last = song();
+    });
+    ok("the music plays on after the change of round", notes > 5, notes);
 }
 
 function checkQuit() {
@@ -328,7 +367,7 @@ function checkDemo() {
     videoRun(300);
     const game = (get("frame") - frame + 256) & 255;
     const video = (get("videoFrame") - videoFrame + 256) & 255;
-    // PAL: 300 ticks in 300 frames. NTSC: five in six on average, at least 0.81 per frame.
+    // PAL: 300 ticks in 300 frames, or one fewer after a tick that took two. NTSC: five in six on average, at least 0.81 per frame.
     ok("300 video frames advance the right number of ticks",
-        get("videoStandard") ? video === 44 && game === 44 : game >= 243 && game <= 251, [game, video].join("/"));
+        get("videoStandard") ? video >= 43 && video <= 44 && game === video : game >= 243 && game <= 251, [game, video].join("/"));
 }
