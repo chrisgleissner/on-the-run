@@ -13,7 +13,6 @@ instruments:
   kick: { waveform: tri, adsr: [0, 8, 0, 0], wavetable: [{ wave: noise, note: A6 }, { wave: pulse, note: G3 }, { wave: tri, note: C3 }, { wave: tri, note: G2 }, { wave: tri, note: D2 }, { wave: tri, note: A1 }], filtertable: [{ cutoff: 1900, resonance: 4 }] }
   hat: { waveform: noise, adsr: [0, 2, 0, 0], wavetable: [{ wave: noise, note: A#7 }, { wave: noise, note: G7 }] }
   soft: { waveform: pulse, adsr: [0, 9, 8, 6], pulse_width: 0.48, filtertable: [{ cutoff: 400, resonance: 2 }, { add: -24, frames: 10 }] }
-  arp: { waveform: pulse, adsr: [0, 9, 5, 5], wavetable: [{ note: chord }], pulsetable: { loop: 1, steps: [{ set: 0.2 }, { add: 16, frames: 50 }, { add: -16, frames: 50 }] } }
   flute: { waveform: tri, adsr: [1, 7, 11, 5], wavetable: [{ wave: noise, note: A#7 }, { wave: tri, note: "+0" }], vibrato: { depth: 0.25, rate: 6, delay: 9, fade: 8 } }
   reed: { waveform: pulse, pulse_width: 0.48, adsr: [1, 7, 10, 6], vibrato: { depth: 0.25, rate: 6, delay: 10, fade: 8 } }
   mallet: { waveform: tri, adsr: [0, 8, 0, 6], wavetable: [{ note: "+12", frames: 2 }, { note: "+0" }] }
@@ -37,14 +36,14 @@ voices:
       step:
         length: 0.25
         groove: >-
-          k&F1 ~ ~ ~ h&C2 ~ ~ ~ k&F2 ~ ~ ~ h&C2 ~ ~ ~ |
-          k&E1 ~ ~ ~ h&B1 ~ ~ ~ k&E2 ~ ~ ~ h&B1 ~ ~ ~ |
-          k&D2 ~ ~ ~ h&A2 ~ ~ ~ k&D3 ~ ~ ~ h&A2 ~ ~ ~ |
-          k&C2 ~ ~ ~ h&G2 ~ ~ ~ k&C3 ~ ~ ~ h&G2 ~ ~ ~ |
-          k&F1 ~ ~ ~ h&C2 ~ ~ ~ k&F2 ~ ~ ~ h&C2 ~ ~ ~ |
-          k&E1 ~ ~ ~ h&B1 ~ ~ ~ k&E2 ~ ~ ~ h&B1 ~ ~ ~ |
-          k&A1 ~ ~ ~ h&E2 ~ ~ ~ k&A2 ~ ~ ~ h&E2 ~ ~ ~ |
-          k&G1 ~ ~ ~ h&D2 ~ ~ ~ k&G2 ~ ~ ~ h&D2 ~ ~ ~
+          k&F1 ~ ~ ~ h - C2 ~ k&F2 ~ ~ ~ h - C2 ~ |
+          k&E1 ~ ~ ~ h - B1 ~ k&E2 ~ ~ ~ h - B1 ~ |
+          k&D2 ~ ~ ~ h - A2 ~ k&D3 ~ ~ ~ h - A2 ~ |
+          k&C2 ~ ~ ~ h - G2 ~ k&C3 ~ ~ ~ h - G2 ~ |
+          k&F1 ~ ~ ~ h - C2 ~ k&F2 ~ ~ ~ h - C2 ~ |
+          k&E1 ~ ~ ~ h - B1 ~ k&E2 ~ ~ ~ h - B1 ~ |
+          k&A1 ~ ~ ~ h - E2 ~ k&A2 ~ ~ ~ h - E2 ~ |
+          k&G1 ~ ~ ~ h - D2 ~ k&G2 ~ ~ ~ h - D2 ~
       lamp:
         length: 0.25
         groove: >-
@@ -72,17 +71,6 @@ voices:
           G3@mallet ~ D4@mallet ~ G4@mallet ~ D4@mallet ~ G3@mallet ~ D4@mallet ~ G4@mallet ~ D4@mallet ~ |
           A3@mallet ~ C4@mallet ~ E4@mallet ~ C4@mallet ~ A3@mallet ~ C4@mallet ~ E4@mallet ~ C4@mallet ~ |
           G3@mallet ~ C4@mallet ~ D4@mallet ~ C4@mallet ~ G3@mallet ~ B3@mallet ~ D4@mallet ~ B3@mallet ~
-      slow:
-        length: 0.25
-        groove: >-
-          F3:6@arp ~ ~ ~ ~ ~ F3:6@arp ~ F3:6@arp ~ ~ ~ ~ ~ F3:6@arp ~ |
-          G3:7@arp ~ ~ ~ ~ ~ G3:7@arp ~ G3:7@arp ~ ~ ~ ~ ~ G3:7@arp ~ |
-          C3:maj7@arp ~ ~ ~ ~ ~ C3:maj7@arp ~ C3:maj7@arp ~ ~ ~ ~ ~ C3:maj7@arp ~ |
-          A3:7@arp ~ ~ ~ ~ ~ A3:7@arp ~ A3:7@arp ~ ~ ~ ~ ~ A3:7@arp ~ |
-          F3:6@arp ~ ~ ~ ~ ~ F3:6@arp ~ F3:6@arp ~ ~ ~ ~ ~ F3:6@arp ~ |
-          G3:7@arp ~ ~ ~ ~ ~ G3:7@arp ~ G3:7@arp ~ ~ ~ ~ ~ G3:7@arp ~ |
-          F3:maj7@arp ~ ~ ~ ~ ~ F3:maj7@arp ~ F3:maj7@arp ~ ~ ~ ~ ~ F3:maj7@arp ~ |
-          C3:6@arp ~ ~ ~ ~ ~ C3:6@arp ~ C3:6@arp ~ ~ ~ ~ ~ C3:6@arp ~
       sway:
         length: 0.25
         groove: >-
@@ -127,11 +115,7 @@ voices:
           - - - - - - - - - - - - - - - - |
           G5@flute ~ ~ ~ G5@flute ~ ~ ~ E5@flute ~ ~ ~ ~ ~ ~ ~ |
           - - - - - - - - - - - - - - - - |
-          A5@flute ~ ~ ~ G5@flute ~ ~ ~ E5@flute ~ ~ ~ ~ ~ ~ ~ |
-          - - - - - - - - - - - - - - - - |
-          G5@flute ~ ~ ~ G5@flute ~ ~ ~ E5@flute ~ ~ ~ ~ ~ ~ ~ |
-          A5@flute ~ ~ ~ G5@flute ~ ~ ~ E5@flute ~ ~ ~ ~ ~ ~ ~ |
-          D5@flute ~ ~ ~ ~ ~ ~ ~ - - - - C5@flute ~ D5@flute ~
+          A5@flute ~ ~ ~ G5@flute ~ ~ ~ E5@flute ~ ~ ~ ~ ~ ~ ~
       lull:
         length: 0.25
         groove: >-
@@ -188,9 +172,9 @@ voices:
           C6@flute ~ ~ ~ B5@flute ~ ~ ~ A5@flute ~ ~ ~ G5@flute ~ ~ ~ |
           D5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
 timeline:
-  - { section: dusk, bars: 8, layers: { v1: "porch", v2: "rain", v3: "dusk" } }
+  - { section: dusk, bars: 4, layers: { v1: "porch", v2: "rain", v3: "dusk" } }
   - { section: lull, bars: 8, layers: { v1: "porch", v2: "rain", v3: "lull" } }
-  - { section: star, bars: 8, layers: { v1: "lamp", v2: "slow", v3: "star" } }
+  - { section: star, bars: 8, layers: { v1: "lamp", v2: "sway", v3: "star" } }
   - { section: canon, bars: 8, layers: { v1: "step", v2: "canon", v3: "canon" } }
   - { section: star2, bars: 8, layers: { v1: "lamp", v2: "sway", v3: "starb" }, transpose: 2 }
   - { section: lull2, bars: 8, layers: { v1: "step", v2: "duet", v3: "lullb" } }

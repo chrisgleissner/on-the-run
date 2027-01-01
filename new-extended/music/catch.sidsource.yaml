@@ -17,8 +17,7 @@ instruments:
   tom: { waveform: tri, adsr: [0, 8, 0, 1], wavetable: [{ wave: noise, note: A5 }, { wave: tri, note: A3 }, { wave: tri, note: F3 }, { wave: tri, note: D3 }, { wave: tri, note: A2 }], filtertable: [{ cutoff: 1900, resonance: 3 }] }
   bass: { waveform: pulse, adsr: [0, 9, 11, 2], pulsetable: { steps: [{ set: 0.48 }, { add: -32, frames: 12 }] }, filtertable: [{ cutoff: 560, resonance: 11 }, { add: -40, frames: 10 }] }
   pop: { waveform: pulse, pulse_width: 0.3, adsr: [0, 6, 2, 1], filtertable: [{ cutoff: 1900, resonance: 12 }, { add: -140, frames: 9 }] }
-  clav: { waveform: pulse, adsr: [0, 6, 0, 1], pulse_width: 0.2, wavetable: [{ note: chord }], pulsetable: { steps: [{ set: 0.2 }, { add: 60, frames: 12 }] } }
-  pad: { waveform: pulse, adsr: [4, 8, 9, 7], wavetable: [{ note: chord, frames: 2 }], pulsetable: { loop: 1, steps: [{ set: 0.3 }, { add: 12, frames: 60 }, { add: -12, frames: 60 }] } }
+  arp: { waveform: pulse, adsr: [0, 9, 5, 5], wavetable: [{ note: chord }], pulsetable: { loop: 1, steps: [{ set: 0.2 }, { add: 16, frames: 50 }, { add: -16, frames: 50 }] } }
   lead: { waveform: pulse, adsr: [0, 7, 9, 4], pulsetable: { loop: 1, steps: [{ set: 0.3 }, { add: 24, frames: 30 }, { add: -24, frames: 30 }] }, vibrato: { depth: 0.25, rate: 6, delay: 8, fade: 8 } }
   hunt: { waveform: saw, adsr: [0, 6, 7, 3], wavetable: [{ note: "+12" }, { note: "+0" }] }
   drop: { waveform: pulse, pulse_width: 0.15, adsr: [0, 5, 0, 3], pulsetable: { steps: [{ set: 0.12 }, { add: 40, frames: 10 }] } }
@@ -122,7 +121,7 @@ voices:
           k&E1 - E1 - s - E1 - k&E1 - - - s - - -
   - id: 2
     name: keys
-    instrument: clav
+    instrument: arp
     role: arp
     patterns:
       chak:
@@ -140,7 +139,7 @@ voices:
           h h h h C3:6 h C3:6 h h h h h C3:6 h C3:6 h |
           h h h h A2:m6 h A2:m6 h h h h h A2:m6 h A2:m6 h |
           h h h h A2:m7 h A2:m7 h h h h h A2:m7 h A2:m7 h |
-          h h h h G2:6 h G2:6 h h h h h G2:6 h G2:6 h |
+          h h h h G3:6 h G3:6 h h h h h G3:6 h G3:6 h |
           h h h h C3:6 h C3:6 h h h h h C3:6 h C3:6 h |
           h h h h E3:7 h E3:7 h h h h h E3:7 h E3:7 h
       keyh:
@@ -175,8 +174,8 @@ voices:
       tense:
         length: 0.25
         groove: >-
-          E3:7@pad ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
-          ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          E3@drop G#3@drop B3@drop D4@drop E3@drop G#3@drop B3@drop D4@drop E3@drop G#3@drop B3@drop D4@drop E3@drop G#3@drop B3@drop D4@drop |
+          G#3@drop B3@drop D4@drop E4@drop G#3@drop B3@drop D4@drop E4@drop G#3@drop B3@drop D4@drop E4@drop G#3@drop B3@drop D4@drop E4@drop |
           G#3@drop B3@drop D4@drop F4@drop G#3@drop B3@drop D4@drop F4@drop G#3@drop B3@drop D4@drop F4@drop G#3@drop B3@drop D4@drop F4@drop |
           B3@drop D4@drop F4@drop G#4@drop B3@drop D4@drop F4@drop G#4@drop B3@drop D4@drop F4@drop G#4@drop B3@drop D4@drop F4@drop G#4@drop
       slap:
@@ -264,8 +263,8 @@ voices:
       rise:
         length: 0.25
         groove: >-
-          E4 ~ ~ ~ ~ ~ ~ ~ G#4 ~ ~ ~ ~ ~ ~ ~ |
-          B4 ~ ~ ~ ~ ~ ~ ~ D5 ~ ~ ~ ~ ~ ~ ~ |
+          E4 ~ ~ ~ G#4 ~ ~ ~ B4 ~ ~ ~ ~ ~ ~ ~ |
+          G#4 ~ ~ ~ B4 ~ ~ ~ D5 ~ ~ ~ ~ ~ ~ ~ |
           D5 ~ ~ ~ F5 ~ ~ ~ G#5 ~ ~ ~ B5 ~ ~ ~ |
           D6 ~ B5 ~ D6 ~ B5 ~ D6 B5 D6 B5 D6 ~ ~ ~
       runner:
