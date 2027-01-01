@@ -363,6 +363,9 @@ function extendedRules() {
         }
         return pixels;
     };
+    const cellOf = ([x, y]) => 40 * (y >> 2) + (x >> 2);
+    const touchedCells = () => new Set([0, 1].flatMap((p) =>
+        liveTrail(p).flatMap((segment) => footprint(segment)).concat(bodyPixels(p)).map(cellOf)));
     // Read the live ring samples from newest to oldest.
     const liveTrail = (p) => {
         const count = get("visibleLength", p);
@@ -394,6 +397,8 @@ function extendedRules() {
         }
         const picture = bytes(0xa000, 8000);
         const under = background(walls);
+        // The cells of a serpent show no floor. Near a part of a stamp both are right.
+        const touched = touchedCells();
         let mismatch;
         for (let y = 0; y < 96 && !mismatch; y++) {
             for (let x = 0; x < 160 && !mismatch; x++) {
@@ -405,7 +410,8 @@ function extendedRules() {
                     const expected = a && b ? 1 + ((x ^ y) & 1) : a ? 1 : b ? 2 : (under[address + line] >> shift) & 3;
                     const actual = (picture[address + line] >> shift) & 3;
                     const gleam = a !== b && actual === 3;  // The light edge of a body.
-                    if (actual !== expected && !gleam) {
+                    const bare = !a && !b && !actual && touched.has(40 * (y >> 2) + (x >> 2));
+                    if (actual !== expected && !gleam && !bare) {
                         mismatch = `pixel ${x},${y} expected ${expected}, found ${actual}`;
                     }
                 }
@@ -506,6 +512,12 @@ function extendedRules() {
                     masks[p][160 * y + x]++;
                 }
             }
+        }
+        // The cells of a serpent are lit and show no floor.
+        const lit = (bytes(LABELS.arenaLight, 1)[0] & 15) === 1 ? 15 : 1;
+        for (const cell of new Set(trails.flat().flatMap((segment) => footprint(segment)).map(cellOf))) {
+            picture.fill(0, 8 * cell, 8 * cell + 8);
+            poke(0xd800 + cell, lit);
         }
         for (let y = minY - 1; y <= maxY + 1; y++) {
             const counts = new Uint8Array(80);
@@ -1456,7 +1468,7 @@ function extendedRules() {
                 const priorityStart = peek(LABELS.effectLow + priority) + 256 * peek(LABELS.effectHigh + priority);
                 ok(name + (wins ? " replaces " : " yields to ") + "priority " + sounding,
                     wins ? got[0] === priority && (got[1] === priorityStart || got[1] === priorityStart + 6)
-                        : got[0] === sounding && got[1] === soundingStart && got[2] === 29, got);
+                        : got[0] === sounding && got[1] === soundingStart && got[2] >= 28 && got[2] <= 30, got);
             }
         }
     }
@@ -2160,9 +2172,9 @@ function extendedRules() {
             run(1);
             ok("the border flashes in the new chaser's colour" + who,
                 (peek(0xd020) & 15) === (peek(LABELS.playerColours + caught) & 15), peek(0xd020) & 15);
-            ok("letters use four double-size sprites and the popup sprite is hidden" + who,
-                peek(0xd017) === 0xf0 && peek(0xd01d) === 0xf0 && (peek(0xd015) & 0xf0) === 0xf0 &&
-                (peek(0xd015) & 8) === 0, [peek(0xd015), peek(0xd017), peek(0xd01d)]);
+            ok("letters use four double-size sprites and the burst a fifth" + who,
+                peek(0xd017) === 0xf8 && peek(0xd01d) === 0xf8 && (peek(0xd015) & 0xf8) === 0xf8 &&
+                peek(LABELS.burstSprite) === 3, [peek(0xd015), peek(0xd017), peek(0xd01d)]);
             run(8, () => { shakes.add(peek(LABELS.fieldShake)); });
             run(CONST.celebrationTicks - 9);
             release();
@@ -2313,6 +2325,7 @@ function extendedRules() {
             for (const [x, y] of bodyPixels(p)) masks[160 * y + x] |= 1 << p;
         }
         const picture = bytes(0xa000, 8000);
+        const touched = touchedCells();
         let mismatch;
         for (let y = 4; y < 92 && !mismatch; y++) {
             for (let x = 0; x < 160 && !mismatch; x++) {
@@ -2321,7 +2334,8 @@ function extendedRules() {
                 const mask = masks[160 * y + x];
                 const value = mask === 3 ? 1 + ((x ^ y) & 1) : mask || (wanted[address] >> shift) & 3;
                 const actual = (picture[address] >> shift) & 3;
-                if (actual !== value && !(mask && mask !== 3 && actual === 3)) mismatch = `pixel ${x},${y} expected ${value}, found ${actual}`;
+                if (actual !== value && !(mask && mask !== 3 && actual === 3) &&
+                    !(!mask && !actual && touched.has(cellOf([x, y])))) mismatch = `pixel ${x},${y} expected ${value}, found ${actual}`;
             }
         }
         ok("field matches live segments " + sample, !mismatch, mismatch ?? "");

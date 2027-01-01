@@ -639,7 +639,10 @@ _cell           jsr pointToCell
                 lda (colourPointer),y
                 eor cellColour
                 and #15
+                bne +
+                lda levelPause                ; Before the field appears its colours belong to the banner.
                 beq _lit
++
                 lda cellColour
                 sta (colourPointer),y
                 jsr pointToFloor              ; Empty a cell that shows nothing but floor.
