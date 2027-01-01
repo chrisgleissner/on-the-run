@@ -38,7 +38,7 @@ for (const distance of [255, 60, 0]) {
             check(get("effectHold") === 0, "effect must finish");
         }
     } else {
-        for (const effect of [2, 5, 9]) {
+        for (const effect of [CONST.clockEffect, CONST.goldEffect, CONST.tagEffect]) {
             call(LABELS.startEffect, {a: effect});
             for (let tick = 0; tick < 130; tick++) {
                 call(LABELS.continueEffect, {});
