@@ -127,7 +127,14 @@ _done           rts
 _last           lda burstTime
                 bne _done
                 sta burstBit
+                lda burstPair
+                cmp #catchImages
+                beq +
                 jmp clearBurst
++               ldx burstSprite               ; During a catch the letters are in those images.
+                lda figureColour,x
+                sta vicSpriteColour,x
+                rts
 _sparks         stx scratchByte
                 asl
                 asl

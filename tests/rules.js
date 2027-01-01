@@ -1115,6 +1115,8 @@ function extendedRules() {
             ok("both roles sprint equally and tire at length " + length,
                 duration === expectedTicks && get("playerX") - 24 === steps &&
                 get("playerX", 1) - 88 === steps, [duration, get("playerX") - 24]);
+            release();
+            run(2);  // After heavy drawing the bars follow a tick later.
             checkField("with empty bars at length " + length);
             run(8);
             const after = Math.floor((expectedTicks * CONST.sprintSpeed + 8 * CONST.walkSpeed) / 256);
@@ -2186,7 +2188,12 @@ function extendedRules() {
                 peek(0xd017) === 0xf8 && peek(0xd01d) === 0xf8 && (peek(0xd015) & 0xf8) === 0xf8 &&
                 peek(LABELS.burstSprite) === 3, [peek(0xd015), peek(0xd017), peek(0xd01d)]);
             run(8, () => { shakes.add(peek(LABELS.fieldShake)); });
-            run(CONST.celebrationTicks - 9);
+            const letters = () => bytes(CONST.popupImage, 4 * 64).filter((_, i) => i % 64 < 63).join();
+            const drawn = letters();
+            run(CONST.burstTicks + 10);
+            ok("the letters stay whole when the burst ends" + who, peek(LABELS.burstTime) === 0 && letters() === drawn &&
+                [1, 2].every((image) => bytes(CONST.popupImage + 64 * image, 63).some(Boolean)));
+            run(CONST.celebrationTicks - 19 - CONST.burstTicks);
             release();
             ok("the field shakes and comes to rest" + who, shakes.size > 1 && peek(LABELS.fieldShake) === 0,
                 [...shakes].join());
