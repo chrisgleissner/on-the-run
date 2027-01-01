@@ -14,11 +14,11 @@ main            lda #frameRaster
                 bne -
                 inc videoFrame
                 jsr updateSprites
-                lda videoStandard
-                bne gameFrame
                 ldx #0
                 ldy framesPassed
                 stx framesPassed
+                lda videoStandard
+                bne gameFrame
                 cpy #2                        ; A tick that took two frames has used up the spare one.
                 bne +
                 inc videoPhase
@@ -214,6 +214,9 @@ _collectGold    jsr advanceGhost
                 jsr updateStar
                 jsr collectGold
                 jsr updateComputers
+                lda #decorationDeadline       ; After heavy drawing the light on the walls waits for a tick.
+                jsr timeLeft
+                bcs _completeTick
                 jsr gleamWalls
 _completeTick
 
@@ -227,8 +230,11 @@ endFrame
 ; In: current game state. Out: updated status.
 ; Clobbers: A, X, Y.
 videoDone
+                lda #decorationDeadline
+                jsr timeLeft
+                bcs +                         ; The status can wait as well.
                 jsr updateStatus
-                jmp main
++               jmp main
 
 ; Watch RUN/STOP. It halts the match, and pressed again it leaves the match. Fire plays on.
 ; The keyboard shares its port with the joysticks, so read one column and restore it.

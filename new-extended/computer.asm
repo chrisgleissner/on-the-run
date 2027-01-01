@@ -47,15 +47,19 @@ _plan           lda computerControlled,x
                 jmp searchSlice
 _done           rts
 
-; Compare the raster line with a deadline. The lines behind the field belong to the start of the tick.
+; Compare the raster line with a deadline. The lines behind the field belong to the start of the tick,
+; unless the field has been shown since: then the drawing has used up the time of this tick.
 ; In: A deadline line. Out: carry set if it is too late. Clobbers: A, Y.
-timeLeft        ldy vicRaster
+timeLeft        ldy framesPassed
+                cpy #1
+                bcs _done
+                ldy vicRaster
                 cpy #frameRaster
-                bcs +
+                bcs _early
                 sta distanceScratch
                 cpy distanceScratch
-                rts
-+               clc
+_done           rts
+_early          clc
                 rts
 
 ; Choose a route and steer toward its current waypoint.
