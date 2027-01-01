@@ -104,7 +104,7 @@ In both versions the CHASER must touch the RUNNER's head. Player 1 uses port 2 a
 
 ### Sound
 
-New extended has eight songs of about two minutes each: one for the title, one for the scores and six that alternate between the rounds. All of them vary one motif, the playground taunt that opens the title song.
+New extended has eight songs of about two minutes each: one for the title, one for the scores and six that alternate between the rounds. Each song has its own tune. The playground taunt belongs to the title song and to the jingle of a catch. What the songs share is their set of instruments and the chase: in every one a second voice imitates the lead.
 
 | Song | Where | Key and tempo |
 |---|---|---|

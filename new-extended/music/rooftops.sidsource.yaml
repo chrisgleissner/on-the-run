@@ -1,6 +1,7 @@
 # On the Run: Rooftops. A night ride in E minor: the gallop never stops under the tune.
-# The taunt ends in a leap that grows from a fifth to an octave.
-# Hook: B4 B4 G4 C5, B4 C5 G5: four slow calls and then a leap, which grows at every return.
+# Hook: 2 3 5 1, F#5 G5 B4 E5: every bar leans on a note outside the chord and resolves it upward, then drops a sixth
+# and climbs back. The answer leans the same way and holds.
+# The middle part puts the gallop into the tune itself. In the canon the leaps return half a bar later, then one beat later.
 # Voice 1: bass and drums. Voice 2: chords, hats and the follower. Voice 3: the lead, which effects may borrow.
 sidsource: 1.8
 title: "On the Run: Rooftops"
@@ -17,7 +18,6 @@ instruments:
   tom: { waveform: tri, adsr: [0, 8, 0, 1], wavetable: [{ wave: noise, note: A5 }, { wave: tri, note: A3 }, { wave: tri, note: F3 }, { wave: tri, note: D3 }, { wave: tri, note: A2 }], filtertable: [{ cutoff: 1900, resonance: 3 }] }
   drive: { waveform: saw, adsr: [0, 9, 11, 2], filtertable: [{ cutoff: 560, resonance: 11 }, { add: -40, frames: 10 }] }
   clav: { waveform: pulse, adsr: [0, 6, 0, 1], pulse_width: 0.2, wavetable: [{ note: chord }], pulsetable: { steps: [{ set: 0.2 }, { add: 60, frames: 12 }] } }
-  pluck: { waveform: pulse, adsr: [0, 8, 0, 5], pulsetable: { steps: [{ set: 0.22 }, { add: 48, frames: 12 }] } }
   hunt: { waveform: saw, adsr: [0, 6, 7, 3], wavetable: [{ note: "+12" }, { note: "+0" }] }
   arp: { waveform: pulse, adsr: [0, 9, 5, 5], wavetable: [{ note: chord }], pulsetable: { loop: 1, steps: [{ set: 0.2 }, { add: 16, frames: 50 }, { add: -16, frames: 50 }] } }
   lead: { waveform: pulse, adsr: [0, 7, 9, 4], pulsetable: { loop: 1, steps: [{ set: 0.3 }, { add: 24, frames: 30 }, { add: -24, frames: 30 }] }, vibrato: { depth: 0.25, rate: 6, delay: 8, fade: 8 } }
@@ -160,14 +160,14 @@ voices:
       follow:
         length: 0.25
         groove: >-
-          - - - - - - - - E4@hunt ~ ~ ~ G4@hunt ~ ~ ~ |
-          B4@hunt ~ ~ ~ ~ ~ ~ ~ D5@hunt ~ ~ ~ B4@hunt ~ ~ ~ |
-          G4@hunt ~ ~ ~ ~ ~ ~ ~ C5@hunt ~ ~ ~ G4@hunt ~ ~ ~ |
-          D4@hunt ~ ~ ~ ~ ~ ~ ~ A4@hunt ~ ~ ~ F#4@hunt ~ ~ ~ |
-          D4@hunt ~ ~ ~ E4@hunt ~ ~ ~ G4@hunt ~ ~ ~ B4@hunt ~ ~ ~ |
-          G4@hunt ~ ~ ~ B4@hunt ~ ~ ~ D5@hunt ~ ~ ~ B4@hunt ~ ~ ~ |
-          G4@hunt ~ ~ ~ E4@hunt ~ ~ ~ G4@hunt ~ ~ ~ C5@hunt ~ ~ ~ |
-          A4@hunt ~ ~ ~ D5@hunt ~ ~ ~ A4@hunt ~ ~ ~ F#4@hunt ~ ~ ~
+          - - - - - - - - E4@hunt ~ ~ ~ B4@hunt ~ ~ ~ |
+          ~ ~ ~ ~ ~ ~ ~ ~ G4@hunt ~ ~ ~ E5@hunt ~ ~ ~ |
+          ~ ~ ~ ~ ~ ~ ~ ~ E4@hunt ~ ~ ~ C5@hunt ~ ~ ~ |
+          ~ ~ ~ ~ ~ ~ ~ ~ F#4@hunt ~ ~ ~ D5@hunt ~ ~ ~ |
+          - - - - B4@hunt ~ ~ ~ ~ ~ G4@hunt ~ E4@hunt ~ ~ ~ |
+          G4@hunt ~ ~ ~ B4@hunt ~ ~ ~ ~ ~ E5@hunt ~ D5@hunt ~ ~ ~ |
+          G4@hunt ~ ~ ~ C5@hunt ~ ~ ~ ~ ~ G4@hunt ~ E4@hunt ~ ~ ~ |
+          A4@hunt ~ ~ ~ D5@hunt ~ ~ ~ ~ ~ A4@hunt ~ F#4@hunt ~ ~ ~
   - id: 3
     name: lead
     instrument: lead
@@ -178,98 +178,98 @@ voices:
         groove: >-
           - - - - - - - - - - - - - - - - |
           - - - - - - - - - - - - - - - - |
-          B4 ~ ~ ~ ~ ~ B4 ~ G4 ~ ~ ~ D5 ~ ~ ~ |
-          D5 ~ ~ ~ A5 ~ ~ ~ ~ ~ ~ ~ F#5 ~ ~ ~
+          A5 ~ B5 ~ ~ ~ ~ ~ D5 ~ ~ ~ G5 ~ ~ ~ |
+          E5 ~ F#5 ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
       leap:
         length: 0.25
         groove: >-
-          B4 ~ ~ ~ ~ ~ B4 ~ G4 ~ ~ ~ C5 ~ ~ ~ |
-          B4 ~ C5 ~ G5 ~ ~ ~ ~ ~ ~ ~ D5 ~ ~ ~ |
-          B4 ~ ~ ~ ~ ~ B4 ~ G4 ~ ~ ~ D5 ~ ~ ~ |
-          D5 ~ ~ ~ A5 ~ ~ ~ ~ ~ ~ ~ F#5 ~ ~ ~ |
-          B4 ~ ~ ~ ~ ~ B4 ~ G4 ~ ~ ~ B4 ~ ~ ~ |
-          C5 ~ ~ ~ C6 ~ ~ ~ ~ ~ ~ ~ G5 ~ ~ ~
+          F#5 ~ G5 ~ ~ ~ ~ ~ B4 ~ ~ ~ E5 ~ ~ ~ |
+          D5 ~ E5 ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - - |
+          A5 ~ B5 ~ ~ ~ ~ ~ D5 ~ ~ ~ G5 ~ ~ ~ |
+          E5 ~ F#5 ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - - |
+          F#5 ~ G5 ~ ~ ~ ~ ~ B5 ~ ~ ~ E6 ~ ~ ~ |
+          D6 ~ E6 ~ ~ ~ ~ ~ C6 ~ ~ ~ G5 ~ ~ ~
       leapb:
         length: 0.25
         groove: >-
-          B4 ~ ~ ~ ~ ~ B4 ~ G4 ~ ~ ~ C5 ~ ~ ~ |
-          B4 ~ C5 ~ G5 ~ ~ ~ A5 ~ G5 ~ D5 ~ ~ ~ |
-          B4 ~ ~ ~ ~ ~ B4 ~ G4 ~ ~ ~ D5 ~ ~ ~ |
-          D5 ~ ~ ~ A5 ~ ~ ~ B5 ~ A5 ~ F#5 ~ ~ ~ |
-          B4 ~ ~ ~ ~ ~ B4 ~ G4 ~ ~ ~ B4 ~ ~ ~ |
-          C5 ~ ~ ~ C6 ~ ~ ~ B5 ~ C6 ~ G5 ~ ~ ~
+          F#5 ~ G5 ~ ~ ~ ~ ~ B4 ~ ~ ~ E5 ~ F#5 ~ |
+          D5 ~ E5 ~ ~ ~ ~ ~ G5 ~ ~ ~ C6 ~ ~ ~ |
+          A5 ~ B5 ~ ~ ~ ~ ~ D5 ~ ~ ~ G5 ~ A5 ~ |
+          E5 ~ F#5 ~ ~ ~ ~ ~ A5 ~ ~ ~ D6 ~ ~ ~ |
+          F#5 ~ G5 ~ ~ ~ ~ ~ B5 ~ ~ ~ E6 ~ ~ ~ |
+          D6 ~ E6 ~ ~ ~ ~ ~ C6 ~ ~ ~ G5 ~ ~ ~
       near2:
         length: 0.25
         groove: >-
-          - - - - A4@fiddle ~ C5@fiddle ~ F5@fiddle ~ ~ ~ A5@fiddle ~ ~ ~ |
-          D#5@fiddle ~ ~ ~ F#5@fiddle ~ ~ ~ A5@fiddle ~ ~ ~ B5@fiddle ~ ~ ~ |
-          G5@fiddle ~ ~ ~ ~ ~ F#5@fiddle ~ G5@fiddle ~ ~ ~ B5@fiddle ~ ~ ~ |
-          A5@fiddle ~ ~ ~ B5@fiddle ~ ~ ~ D#6@fiddle ~ ~ ~ - - - -
+          F5@fiddle ~ ~ ~ C5@fiddle ~ F5@fiddle G5@fiddle A5@fiddle ~ ~ ~ F5@fiddle ~ C5@fiddle ~ |
+          D#5@fiddle ~ ~ ~ B4@fiddle ~ D#5@fiddle F#5@fiddle A5@fiddle ~ ~ ~ ~ ~ - - |
+          G5@fiddle ~ ~ ~ E5@fiddle ~ G5@fiddle A5@fiddle B5@fiddle ~ ~ ~ E6@fiddle ~ ~ ~ |
+          D#6@fiddle ~ ~ ~ ~ ~ B5@fiddle ~ F#5@fiddle ~ ~ ~ - - - -
       half:
         length: 0.25
         groove: >-
-          A5 ~ ~ ~ ~ ~ G5 ~ E5 ~ ~ ~ C5 ~ ~ ~ |
-          D#5 ~ ~ ~ F#5 ~ ~ ~ B4 ~ ~ ~ - - - -
+          B5 ~ C6 ~ ~ ~ ~ ~ A5 ~ ~ ~ E5 ~ ~ ~ |
+          C#5 ~ D#5 ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
       full:
         length: 0.25
         groove: >-
-          A5 ~ ~ ~ ~ ~ G5 ~ F#5 ~ ~ ~ D#5 ~ ~ ~ |
-          E5 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
+          B5 ~ C6 ~ ~ ~ ~ ~ D#6 ~ ~ ~ F#5 ~ ~ ~ |
+          F#5 ~ E5 ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
       near:
         length: 0.25
         groove: >-
-          - - - - C5@fiddle ~ E5@fiddle ~ A5@fiddle ~ ~ ~ G5@fiddle ~ E5@fiddle ~ |
-          F#5@fiddle ~ ~ ~ ~ ~ ~ ~ D5@fiddle ~ ~ ~ - - - - |
-          - - - - B4@fiddle ~ D5@fiddle ~ G5@fiddle ~ ~ ~ F#5@fiddle ~ D5@fiddle ~ |
-          E5@fiddle ~ ~ ~ ~ ~ ~ ~ C5@fiddle ~ ~ ~ - - - - |
-          - - - - A4@fiddle ~ C5@fiddle ~ F5@fiddle ~ ~ ~ A5@fiddle ~ ~ ~ |
-          D#5@fiddle ~ ~ ~ F#5@fiddle ~ ~ ~ A5@fiddle ~ ~ ~ B5@fiddle ~ ~ ~ |
-          G5@fiddle ~ ~ ~ ~ ~ F#5@fiddle ~ G5@fiddle ~ ~ ~ B5@fiddle ~ ~ ~ |
-          A5@fiddle ~ ~ ~ F#5@fiddle ~ ~ ~ D#5@fiddle ~ ~ ~ - - - -
+          A5@fiddle ~ ~ ~ E5@fiddle ~ A5@fiddle B5@fiddle C6@fiddle ~ ~ ~ A5@fiddle ~ E5@fiddle ~ |
+          F#5@fiddle ~ ~ ~ D5@fiddle ~ F#5@fiddle G5@fiddle A5@fiddle ~ ~ ~ ~ ~ - - |
+          G5@fiddle ~ ~ ~ D5@fiddle ~ G5@fiddle A5@fiddle B5@fiddle ~ ~ ~ G5@fiddle ~ D5@fiddle ~ |
+          E5@fiddle ~ ~ ~ C5@fiddle ~ E5@fiddle F#5@fiddle G5@fiddle ~ ~ ~ ~ ~ - - |
+          F5@fiddle ~ ~ ~ C5@fiddle ~ F5@fiddle G5@fiddle A5@fiddle ~ ~ ~ F5@fiddle ~ C5@fiddle ~ |
+          D#5@fiddle ~ ~ ~ B4@fiddle ~ D#5@fiddle F#5@fiddle A5@fiddle ~ ~ ~ ~ ~ - - |
+          G5@fiddle ~ ~ ~ E5@fiddle ~ G5@fiddle A5@fiddle B5@fiddle ~ ~ ~ E6@fiddle ~ ~ ~ |
+          D#6@fiddle ~ ~ ~ ~ ~ B5@fiddle ~ F#5@fiddle ~ ~ ~ - - - -
       canon:
         length: 0.25
         groove: >-
-          E5 ~ ~ ~ G5 ~ ~ ~ B5 ~ ~ ~ ~ ~ ~ ~ |
-          D6 ~ ~ ~ B5 ~ ~ ~ G5 ~ ~ ~ ~ ~ ~ ~ |
-          C6 ~ ~ ~ G5 ~ ~ ~ E5 ~ ~ ~ ~ ~ ~ ~ |
-          A5 ~ ~ ~ F#5 ~ ~ ~ D5 ~ ~ ~ ~ ~ ~ ~ |
-          E5 ~ ~ ~ G5 ~ ~ ~ B5 ~ ~ ~ G5 ~ ~ ~ |
-          B5 ~ ~ ~ D6 ~ ~ ~ B5 ~ ~ ~ G5 ~ ~ ~ |
-          E5 ~ ~ ~ G5 ~ ~ ~ C6 ~ ~ ~ A5 ~ ~ ~ |
-          D6 ~ ~ ~ A5 ~ ~ ~ F#5 ~ ~ ~ - - - -
+          E5 ~ ~ ~ B5 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          G5 ~ ~ ~ E6 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          E5 ~ ~ ~ C6 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          F#5 ~ ~ ~ D6 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
+          B5 ~ ~ ~ ~ ~ G5 ~ E5 ~ ~ ~ G5 ~ ~ ~ |
+          B5 ~ ~ ~ ~ ~ E6 ~ D6 ~ ~ ~ B5 ~ ~ ~ |
+          C6 ~ ~ ~ ~ ~ G5 ~ E5 ~ ~ ~ G5 ~ ~ ~ |
+          D6 ~ ~ ~ ~ ~ A5 ~ F#5 ~ ~ ~ - - - -
       solo:
         length: 0.25
         groove: >-
-          E5 ~ G5 ~ B5 ~ ~ ~ B5 A5 G5 F#5 E5 ~ ~ ~ |
-          E5 ~ G5 ~ C6 ~ ~ ~ C6 B5 A5 G5 E5 ~ ~ ~ |
-          D5 ~ G5 ~ B5 ~ ~ ~ D6 ~ ~ ~ B5 ~ ~ ~ |
-          A5 ~ F#5 ~ D5 ~ ~ ~ F#5 ~ ~ ~ A5 ~ ~ ~ |
-          E6 ~ ~ ~ D6 ~ B5 ~ G5 ~ ~ ~ B5 ~ ~ ~ |
-          C6 ~ ~ ~ B5 ~ G5 ~ E5 ~ ~ ~ G5 ~ ~ ~ |
-          A5 ~ B5 ~ C6 ~ B5 ~ A5 ~ G5 ~ E5 ~ G5 ~ |
-          F#5 ~ A5 ~ B5 ~ ~ ~ D#6 ~ ~ ~ - - - -
+          E5 F#5 G5 A5 B5 ~ ~ ~ E6 ~ D6 ~ B5 ~ ~ ~ |
+          G5 A5 B5 C6 E6 ~ ~ ~ D6 ~ C6 ~ G5 ~ ~ ~ |
+          D6 ~ ~ ~ B5 ~ G5 ~ D5 ~ G5 ~ B5 ~ ~ ~ |
+          A5 G5 F#5 E5 D5 ~ ~ ~ F#5 ~ A5 ~ D6 ~ ~ ~ |
+          E6 ~ ~ ~ B5 D6 B5 A5 G5 ~ ~ ~ B5 ~ ~ ~ |
+          E6 ~ ~ ~ C6 D6 C6 B5 G5 ~ ~ ~ C6 ~ ~ ~ |
+          A5 ~ C6 ~ E6 ~ ~ ~ D6 ~ C6 ~ A5 ~ ~ ~ |
+          B5 ~ ~ ~ F#5 ~ A5 ~ D#6 ~ ~ ~ - - - -
       far:
         length: 0.25
         groove: >-
-          B4@flute ~ ~ ~ ~ ~ B4@flute ~ G4@flute ~ ~ ~ ~ ~ ~ ~ |
-          C5@flute ~ ~ ~ B4@flute ~ ~ ~ G5@flute ~ ~ ~ ~ ~ ~ ~ |
-          A5@flute ~ ~ ~ ~ ~ G5@flute ~ E5@flute ~ ~ ~ C5@flute ~ ~ ~ |
-          D5@flute ~ ~ ~ ~ ~ ~ ~ F#5@flute ~ ~ ~ - - - - |
-          C5@flute ~ ~ ~ ~ ~ B4@flute ~ G4@flute ~ ~ ~ ~ ~ ~ ~ |
-          D5@flute ~ ~ ~ C5@flute ~ ~ ~ A5@flute ~ ~ ~ ~ ~ ~ ~ |
-          G5@flute ~ ~ ~ ~ ~ F#5@flute ~ E5@flute ~ ~ ~ B4@flute ~ ~ ~ |
-          D#5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
+          G5@flute ~ ~ ~ ~ ~ ~ ~ B5@flute ~ ~ ~ ~ ~ ~ ~ |
+          D5@flute ~ ~ ~ E5@flute ~ ~ ~ ~ ~ ~ ~ - - - - |
+          C6@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ A5@flute ~ ~ ~ |
+          F#5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - - |
+          E5@flute ~ ~ ~ ~ ~ F#5@flute ~ G5@flute ~ ~ ~ ~ ~ ~ ~ |
+          A5@flute ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ F#5@flute ~ ~ ~ |
+          B5@flute ~ ~ ~ ~ ~ ~ ~ G5@flute ~ ~ ~ E5@flute ~ ~ ~ |
+          F#5@flute ~ ~ ~ ~ ~ E5@flute ~ D#5@flute ~ ~ ~ - - - -
       landb:
         length: 0.25
         groove: >-
-          B4 ~ ~ ~ ~ ~ B4 ~ G4 ~ ~ ~ C5 ~ ~ ~ |
-          B4 ~ C5 ~ G5 ~ ~ ~ A5 ~ ~ ~ G5 ~ ~ ~ |
-          B4 ~ ~ ~ ~ ~ B4 ~ G4 ~ ~ ~ D5 ~ ~ ~ |
-          D5 ~ ~ ~ A5 ~ ~ ~ B5 ~ ~ ~ A5 ~ ~ ~ |
-          B4 ~ ~ ~ ~ ~ B4 ~ G4 ~ ~ ~ B4 ~ ~ ~ |
-          C5 ~ ~ ~ C6 ~ ~ ~ E6 ~ ~ ~ D6 ~ ~ ~ |
-          C6 ~ ~ ~ A5 ~ ~ ~ D#6 ~ ~ ~ F#5 ~ ~ ~ |
-          E6 ~ ~ ~ B5 ~ ~ ~ E5 ~ ~ ~ - - - -
+          F#5 ~ G5 ~ ~ ~ ~ ~ B4 ~ ~ ~ E5 ~ ~ ~ |
+          D5 ~ E5 ~ ~ ~ ~ ~ C6 ~ ~ ~ ~ ~ ~ ~ |
+          A5 ~ B5 ~ ~ ~ ~ ~ D5 ~ ~ ~ G5 ~ ~ ~ |
+          E5 ~ F#5 ~ ~ ~ ~ ~ D6 ~ ~ ~ ~ ~ ~ ~ |
+          E6 ~ ~ ~ ~ ~ B5 ~ G5 ~ ~ ~ B5 ~ ~ ~ |
+          D6 ~ E6 ~ ~ ~ ~ ~ C6 ~ ~ ~ G5 ~ ~ ~ |
+          B5 ~ C6 ~ ~ ~ ~ ~ D#6 ~ ~ ~ F#6 ~ ~ ~ |
+          E6 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ - - - -
 timeline:
   - { section: drive, bars: 4, layers: { v1: "pulse", v2: "run", v3: "drive" } }
   - { section: leap, bars: 8, layers: { v1: "pulse half", v2: "run runhalf", v3: "leap half" } }
