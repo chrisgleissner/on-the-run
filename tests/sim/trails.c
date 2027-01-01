@@ -6,7 +6,7 @@
 int main(int n, char **a) {
     const char *s = a[2]; FILE *f = fopen(a[1], "rb"); u8 h[2]; fread(h, 1, 2, f);
     static u8 want[100][160]; A(state); A(rival); A(updateMatch); A(startMatch); A(titleInput); A(trailX); A(trailY); A(trailHead); A(trailTail); A(visibleLength); A(cutCount); A(cutPlayer); A(cutTail); A(levelPause); A(serpentLength); A(randomSeed); A(roundIndex); A(restLeft); A(restTop); A(restWidth); A(restHeight);
-    A(revealColumn); long shownFor = 0, longestWait = 0, waited[8] = {0}; A(wallMap); A(windowLeft); A(windowRight); A(windowTop); A(windowBottom); A(playerColours); A(arenaLight); static const u8 lightOf[] = {12, 1, 10, 1, 10, 13, 14, 1, 7, 8, 1, 12, 15, 1, 3, 1}; A(floorCells); u16 entry = sym(s, "main"), field = sym(s, "fieldBitmap"); int ntsc = n > 6;
+    A(revealColumn); long shownFor = 0, longestWait = 0, headsLate = 0, longestHead = 0, waited[8] = {0}; A(wallMap); A(windowLeft); A(windowRight); A(windowTop); A(windowBottom); A(playerColours); A(arenaLight); static const u8 lightOf[] = {12, 1, 10, 1, 10, 13, 14, 1, 7, 8, 1, 12, 15, 1, 3, 1}; A(floorCells); u16 entry = sym(s, "main"), field = sym(s, "fieldBitmap"); int ntsc = n > 6;
     fread(c.m + 0x801, 1, 40000, f); c.lines = ntsc ? 263 : 312; c.perLine = ntsc ? 65 : 63; c.m[1] = 0x37; c.m[0x2a6] = !ntsc; c.s = 0xff;
     for (int i = 0x806; c.m[i] >= '0' && c.m[i] <= '9'; i++) c.pc = c.pc * 10 + c.m[i] - '0';
     while (c.pc != titleInput) step(&c);
@@ -30,7 +30,7 @@ int main(int n, char **a) {
                 for (int y = 0; y < 100; y++) for (int x = 0; x < 160; x++) if (want[y][x]) used[y / 4][x / 4] = 1;
                 checked++; int wrong = 0, shown[2];
                 for (int p = 0; p < 2; p++) { int l = lightOf[c.m[playerColours + p] & 15] & 15; shown[p] = l != (c.m[arenaLight] & 15) ? l : l == 1 ? 15 : 1; }
-                for (int w = 0; w < 8; w++) { int now = !!c.m[windowRight + w]; waiting += now; waited[w] = now ? waited[w] + 1 : 0; if (waited[w] > longestWait) longestWait = waited[w]; }
+                for (int w = 0; w < 8; w++) { int now = !!c.m[windowRight + w]; waiting += now; waited[w] = now ? waited[w] + 1 : 0; if (waited[w] > longestWait) longestWait = waited[w]; if (w < 2) { headsLate += now; if (waited[w] > longestHead) longestHead = waited[w]; } }
                 for (int y = 8; y < 92; y++) for (int x = 0; x < 160; x++) {
                     if (c.m[wallMap + (y - 4) / 8 * 20 + x / 8]) continue;
                     int pending = 0; for (int w = 0; w < 8; w++) if (c.m[windowRight + w] && x >= c.m[windowLeft + w] - 1 && x <= c.m[windowRight + w] + 1 && y >= c.m[windowTop + w] - 1 && y <= c.m[windowBottom + w] + 1) pending = 1;
@@ -55,5 +55,5 @@ int main(int n, char **a) {
         }
         step(&c);
     }
-    printf("seed %s: %ld ticks checked, %ld wrong, deepest pile %ld, windows waiting %.2f, at most %ld ticks, ticks over a frame %ld, longest %ld of %ld cycles\n", a[3], checked, bad, deepest, (double)waiting / checked, longestWait, slow, longest, whole); return bad != 0;
+    printf("seed %s: %ld ticks checked, %ld wrong, deepest pile %ld, windows waiting %.2f, at most %ld ticks, heads waiting in %ld ticks, at most %ld, ticks over a frame %ld, longest %ld of %ld cycles\n", a[3], checked, bad, deepest, (double)waiting / checked, longestWait, headsLate, longestHead, slow, longest, whole); return bad != 0;
 }

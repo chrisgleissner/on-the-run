@@ -3,9 +3,8 @@
 ; pixel without a neighbour above or to the left. Turns, reversals and crossings therefore stay clean.
 ;
 ; changeRectangle collects what has changed in five windows: behind both heads, at both tails and at a cut
-; tail. The painter takes them in turn, a column of bytes at a
-; time, as long as the beam leaves it the time. New stamps lie
-; below the sprite of the head, so nobody sees them wait.
+; tail. The painter takes the heads first and the others in turn, a column of bytes at a time, as long as the
+; beam leaves it the time.
 
 windowCount     = 8
 firstSpare      = 5                           ; Windows from here on take what has become too large elsewhere.
@@ -30,6 +29,11 @@ paintSerpents   lda state                     ; The result uses the same memory.
                 ldx videoStandard
                 lda columnDeadline,x
                 sta paintLimit
+                lda frame                     ; The heads come first, or a body would trail behind its head. In
+                and #7                        ; every eighth tick the turn goes on, so nothing waits for ever.
+                beq _next
+                lda #2
+                sta paintTurn
 _next           ldy #windowCount
 _find           ldx paintTurn
                 dex
