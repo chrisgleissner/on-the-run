@@ -386,7 +386,21 @@ _cell           ldy lookColumn
                 bne -
                 beq _below
 _done           rts
-_shown          lda lookRow
+_shown          lda lookRow                   ; A wall can have the same light colour, and a body never enters it.
+                lsr
+                lsr
+                lsr
+                adc #0                        ; The tiles start half a tile below the top.
+                beq +
+                tay
+                lda lookColumn
+                lsr
+                clc
+                adc mapRow-1,y
+                tay
+                lda wallMap,y
+                bne -
++               lda lookRow
                 and #3
                 asl
                 tay

@@ -12,7 +12,7 @@ Videos with sound: [Original 2K](media/original-2k.mp4), [New 2K](media/new-2k.m
 |---|---:|---|---|
 | [Original 2K](original-2k) | 2,048 bytes | Two players alternate roles between rounds across five stages. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-original-2k.prg) |
 | [New 2K](new-2k) | 2,042 bytes | One or two players, three layouts, one piece of gold at a time. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-2k.prg) |
-| [New extended](new-extended) | 30,751 bytes | A climb through ever harder rounds against eight computer rivals, or ten rounds for two players. Forty arenas, gold, stars, growing tails, sprinting, a ghost that hunts the RUNNER, eight songs, and two halls of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) · [D64](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.d64) |
+| [New extended](new-extended) | 30,774 bytes | A climb through ever harder rounds against eight computer rivals, or ten rounds for two players. Forty arenas, gold, stars, growing tails, sprinting, a ghost that hunts the RUNNER, eight songs, and two halls of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) · [D64](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.d64) |
 
 ZX02 compresses the New 2K file to fit 2,048 bytes. The 1991 original is uncompressed. The extended build uses ZX02 twice. The whole program is packed, and inside it the songs, the arenas, the title picture and the code of the title are packed again and unpacked when they are needed. It runs on a C64 with 64 KiB and needs no memory expansion.
 
@@ -50,7 +50,7 @@ Each stage gives both players a 30-second turn as CHASER. The RUNNER uses port 1
 | Hall of fame | 8 places for one player and 8 for two, saved to disk |
 | Music | 8 songs, about 17 minutes before the first repeats |
 | Sound effects | on the lead voice, or on a second SID of their own |
-| Size | 30,751 bytes packed, for 64 KiB of memory without expansion |
+| Size | 30,774 bytes packed, for 64 KiB of memory without expansion |
 | Video standards | PAL and NTSC, both at 50 game steps per second |
 
 All forty arenas, in the order of the rounds:
