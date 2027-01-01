@@ -69,7 +69,7 @@ toggleMusic     lda musicOn
 +               rts
 
 ; From A minor to the key of each song, so that effects fit.
-songKey         .char 0,-5,3,-5,-7,2,-7,0
+songKey         .char 0,-5,3,-5,-7,2,-5,0
 
 ; Let the key M turn the music on and off. The row of M is also the fire line of port 1, so a second look
 ; without the key's column tells them apart. Names on the result use the letter, so the key rests there.
