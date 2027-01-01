@@ -151,11 +151,37 @@ counterBase             .fill 1
 pictureBase             .fill 2
 recountColumn           .fill 1
 nearKnown               .fill 1   ; The sums below belong to this stamp.
-nearLast                .fill 1
+nearLeft                .fill 1
+recountLeft             .fill 1
 nearCarry               .fill 1
-countOnes               .fill 1   ; Sums of the stamps on eight pixels, one bit each.
-countTwos               .fill 1
-countFours              .fill 1
+countOnes               .fill 2   ; Sums of the stamps on twelve pixels, one bit each.
+countTwos               .fill 2
+countFours              .fill 2
+columnShift             .fill 1
+headStepX               .fill 2   ; The last step of each head: 255, 0 or 1.
+headStepY               .fill 2
+ghostStep               .fill 2
+fineX                   .fill spriteCount+1 ; Half units of the sprites, 0 or 1.
+fineY                   .fill spriteCount+1
+animationTick           .fill 1
+newStick                .fill 1   ; Joystick bits pressed since the last tick of a match.
+bannerSkipped           .fill 1
+rectX                   .fill 1   ; The part of a stamp that is drawn or removed.
+rectY                   .fill 1
+rectWidth               .fill 1
+rectHeight              .fill 1
+stampUpright            .fill 1   ; The newest stamp belongs to an upright part of the body.
+restSlot                .fill 1
+restLeft                .fill 3   ; What is left of the last stamp of both serpents and of a cut tail.
+restTop                 .fill 3
+restWidth               .fill 3
+restHeight              .fill 3
+tailStepX               .fill 1
+tailStepY               .fill 1
+savedOwner              .fill 1
+savedIndex              .fill 1
+cellColour              .fill 1
+cellRow                 .fill 1
         ; rounds.asm
 round                   .fill 1   ; Round from 1 on in packed decimal.
 chosenRival             .fill 1

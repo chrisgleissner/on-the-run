@@ -116,6 +116,7 @@ burstSerpent    stx burstOwner
                 sta cutCount
                 sta scratchByte
                 stx cutPlayer
+                jsr cutRest
                 lda trailTail,x
                 sta cutTail
                 lda trailTail,x

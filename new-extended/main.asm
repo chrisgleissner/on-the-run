@@ -144,6 +144,7 @@ updateMatch     jsr readMenuStick
                 eor previousMenuStick
                 stx previousMenuStick
                 and previousMenuStick
+                sta newStick
                 ldx demo
                 beq _play
                 tax
@@ -184,6 +185,10 @@ _checkLevelTransition
                 cmp #screenColumns/2
                 bcs _moveSerpents
                 jsr revealArena
+                lda revealColumn
+                cmp #screenColumns/2
+                bne _completeTick
+                jsr relightSerpents
                 jmp _completeTick
 _moveSerpents   jsr eraseCut
                 ldx chaser

@@ -204,7 +204,17 @@ _sprite         txa
                 bne +
                 lda #closedEyes
                 bne _set
-+               sta savedGlyph                ; Pairs of images alternate.
++               cmp #goldImage
+                bcc _ring
+                tay
+                cmp #starImage                ; Only gold uses several colours.
+                rol frontMulticolour
+                lda frontMulticolour
+                eor #1
+                sta frontMulticolour
+                jsr animateImage
+                jmp _placed
+_ring           sta savedGlyph                ; Pairs of images alternate.
                 lda videoFrame
                 lsr
                 lsr
@@ -227,18 +237,15 @@ _head           txa                           ; The two serpents blink and look 
                 lsr
                 tay
                 lda headDance,y
-_set            cmp #ringImage                ; Heads and gold use several colours.
-                bcc _multicolour
-                cmp #goldImage
-                bcc _plain
-                cmp #starImage
-                bcs _plain
-_multicolour    sec
-                bcs +
-_plain          clc
-+               rol frontMulticolour
+_set            cmp #ringImage                ; Heads use several colours.
+                rol frontMulticolour
+                pha
+                lda frontMulticolour
+                eor #1
+                sta frontMulticolour
+                pla
                 jsr setImage
-                dex
+_placed         dex
                 bpl _sprite
                 lda state                     ; A sparkle wanders over the letters of the title.
                 bne _enable

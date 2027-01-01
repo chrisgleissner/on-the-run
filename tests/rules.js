@@ -1438,12 +1438,16 @@ function extendedRules() {
                 prepare();
                 poke(LABELS.effectWait, 30);
                 poke(LABELS.effectPriority, sounding);
-                poke(LABELS.effectStep, 0);
+                const soundingStart = peek(LABELS.effectLow + sounding) + 256 * peek(LABELS.effectHigh + sounding);
+                poke(LABELS.effectPointer, soundingStart & 255);
+                poke(LABELS.effectPointer + 1, soundingStart >> 8);
                 run(1);
-                const got = [peek(LABELS.effectPriority), peek(LABELS.effectStep), peek(LABELS.effectWait)];
+                const got = [peek(LABELS.effectPriority),
+                    peek(LABELS.effectPointer) + 256 * peek(LABELS.effectPointer + 1), peek(LABELS.effectWait)];
+                const priorityStart = peek(LABELS.effectLow + priority) + 256 * peek(LABELS.effectHigh + priority);
                 ok(name + (wins ? " replaces " : " yields to ") + "priority " + sounding,
-                    wins ? got[0] === priority && got[1] === peek(LABELS.effectStart + priority) + 4
-                        : got[0] === sounding && got[1] === 0 && got[2] === 29, got);
+                    wins ? got[0] === priority && (got[1] === priorityStart || got[1] === priorityStart + 6)
+                        : got[0] === sounding && got[1] === soundingStart && got[2] === 29, got);
             }
         }
     }

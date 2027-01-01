@@ -69,9 +69,9 @@ int main(int n, char **a) {
         c.m[randomSeed] = 1 + (int)(rnd() * 255); c.m[rival] = who; c.m[mode] = 0; c.m[demo] = 0;
         if (getenv("PACE")) memset(c.m + fleePace, atoi(getenv("PACE")), 48);     /* Both tables follow each other. */
         c.m[256 + c.s--] = (main - 1) >> 8; c.m[256 + c.s--] = (main - 1); c.pc = startMatch;
-        long t = 0; int stick = 0, wait = 0, was = 0, ghosted[2] = {0}, froze[2] = {0}, freeTicks = 0, gapSum = 0, near = 0; char log[4000] = "", *l = log;
+        long t = 0; int stick = 0, wait = 0, was = 0, ghosted[2] = {0}, froze[2] = {0}, freeTicks = 0, gapSum = 0, near = 0, slow = 0; uint64_t began = 0; char log[4000] = "", *l = log;
         while (1) {
-            if (c.pc == main + 2) waitLine(&c, c.m[main + 1]);
+            if (c.pc == main + 2) { long d = c.cycles - began; if (began && !c.m[levelPause] && !c.m[catchTime] && d > c.lines * c.perLine) slow++; waitLine(&c, c.m[main + 1]); began = c.cycles; }
             if (c.pc == endTurn) { l += sprintf(l, " %d%c%c%d", c.m[roundIndex] + 1, c.m[turn] ? 'r' : 'c', c.x ? '-' : '+', c.m[levelElapsed]); if (spare) c.m[lives] = 3; }
             if (c.pc == updateMatch) {
                 View *v = &seen[t % HIST];
@@ -87,7 +87,7 @@ int main(int n, char **a) {
             if (c.m[state] == 2 || t > 150000 || (spare && c.m[roundIndex] >= spare)) break;
             step(&c);
         }
-        printf("%d %s %s %d round %d ghost %d %d gold %d bites %d gap %.0f near %.2f secs %.0f :%s\n", who, k->name, a[g], (bcd(c.m[scoreHundreds]) * 100 + bcd(c.m[score])) * 10, c.m[roundIndex] + 1,
-            ghosted[0], ghosted[1], c.m[goldCount], c.m[biteCount], (double)gapSum / freeTicks, (double)near / freeTicks, t / 50.0, log); fflush(stdout);
+        printf("%d %s %s %d round %d ghost %d %d gold %d bites %d gap %.0f near %.2f secs %.0f slow %d :%s\n", who, k->name, a[g], (bcd(c.m[scoreHundreds]) * 100 + bcd(c.m[score])) * 10, c.m[roundIndex] + 1,
+            ghosted[0], ghosted[1], c.m[goldCount], c.m[biteCount], (double)gapSum / freeTicks, (double)near / freeTicks, t / 50.0, slow, log); fflush(stdout);
     }
 }

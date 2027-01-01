@@ -104,7 +104,20 @@ stepOnce        lda playerX,x
 _moved          cmp #1
                 bne +
                 sta slideFlag,x
-+               jmp advanceTrail
++               lda playerX,x                 ; The way of this step, for the drawing between two units.
+                sec
+                sbc previousX
+                sta headStepX,x
+                lda playerY,x
+                sec
+                sbc previousY
+                sta headStepY,x
+                beq +
+                lda headStepX,x
+                eor #1
+                and #1
++               sta stampUpright
+                jmp advanceTrail
 
 ; Head for the nearest opening when a wall blocks a single requested direction.
 ; A one-tile passage leaves no vertical slack, so this replaces pixel-exact steering.

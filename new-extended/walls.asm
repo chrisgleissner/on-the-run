@@ -78,6 +78,7 @@ prepareLevel
                 lda #pauseFrames
                 sta levelPause
                 lda #0
+                sta bannerSkipped
                 sta cutCount
                 sta popupTime
                 sta catchTime
@@ -96,6 +97,7 @@ _resetPlayerTrail
                 lda #0
                 sta visibleLength,x
                 sta trailDistance,x
+                jsr wholeStamp
                 lda trailOwner,x
                 sta trailHead,x
                 sta trailTail,x
@@ -117,8 +119,11 @@ _resetPlayerTrail
 ; Clear, paint or seed a slice of the next field.
 ; In: level transition state. Out: advanced transition.
 ; Clobbers: A, X, Y.
-levelFrame
-                lda clearIndex
+levelFrame      lda newStick
+                and #stickFire
+                beq +
+                sta bannerSkipped
++               lda clearIndex
                 cmp #clearPageEnd-clearPageTable
                 bcs _paint
                 jsr clearFieldSlice
@@ -136,7 +141,14 @@ _paintNextWallRow
                 cmp #fieldLastRow
                 bcc _paintNextWallRow
                 bcs _count
-_seed           lda levelPause
+_seed           lda bannerSkipped
+                beq +
+                lda levelPause
+                cmp #skippedFrames
+                bcc +
+                lda #skippedFrames            ; Enough ticks for the opening trails.
+                sta levelPause
++               lda levelPause
                 cmp #2
                 bcc _ready
                 beq _black

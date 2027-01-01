@@ -65,6 +65,13 @@ start           sei
                 dex
                 cpx #$ff
                 bne -
+                ldx #0                        ; The steps of gold and ghost fill the rest of that gap.
+-               .for quarter := 0, quarter < 4, quarter += 1
+                lda stepSource+256*quarter,x
+                sta otherSteps+256*quarter,x
+                .endfor
+                inx
+                bne -
                 jsr findSecondChip
                 lda videoStandard
                 bne +
@@ -273,6 +280,9 @@ pitchCount      = 95
 pitchLow        = coverageLimits[-1]          ; Behind the stamp counts.
 pitchHigh       = pitchLow+pitchCount
                 .cerror pitchHigh+pitchCount > nmiLow, "the pitches reach the vectors"
+otherSteps      = pitchLow+$c0
+stepSource      .binary "../build/steps.bin",starSteps*spriteBytes
+                .cerror * - stepSource != 1024 || otherSteps+1024 > nmiLow, "the steps do not fit the gap"
 pitchOf         .sfunction n, int(440.0*2.0**((n-57)/12.0)*16777216.0/985248.0+0.5)
 pitchSource     .byte <pitchOf(range(pitchCount))
                 .byte >pitchOf(range(pitchCount))

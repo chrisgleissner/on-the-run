@@ -100,7 +100,8 @@ ignoreNmi       rti
 ; Move head, ring and gold sprites to their current screen positions.
 ; In: match state and logical coordinates. Out: VIC sprite coordinates and enable mask.
 ; Clobbers: A, X, Y.
-updateSprites   lda state
+updateSprites   inc animationTick
+                lda state
                 cmp #matchState
                 bne +
                 lda levelPause
@@ -114,11 +115,6 @@ updateSprites   lda state
                 sta vicBorder
                 jmp updateFrontSprites
 _show
-                ldx chaser
-                lda playerX,x
-                sta spriteX+2
-                lda playerY,x
-                sta spriteY+2
                 ldx #1
 _copyFigurePositions
                 lda playerX,x
@@ -139,7 +135,44 @@ _copyFigurePositions
                 sta spriteX+5
                 lda ghostY
                 sta spriteY+5
-                jsr movePopup
+                ldx #1                        ; Show the heads and the ghost between two units as well.
+_fine           ldy movementFraction,x
+                lda headStepX,x
+                jsr halfUnit
+                sta fineX,x
+                bcc +
+                dec spriteX,x
++               ldy movementFraction,x
+                lda headStepY,x
+                jsr halfUnit
+                sta fineY,x
+                bcc +
+                dec spriteY,x
++               cpx chaser
+                bne +
+                lda spriteX,x                 ; The ring stays around its head.
+                sta spriteX+2
+                lda spriteY,x
+                sta spriteY+2
+                lda fineX,x
+                sta fineX+2
+                lda fineY,x
+                sta fineY+2
++               dex
+                bpl _fine
+                ldy ghostFraction
+                lda ghostStep
+                jsr halfUnit
+                sta fineX+5
+                bcc +
+                dec spriteX+5
++               ldy ghostFraction
+                lda ghostStep+1
+                jsr halfUnit
+                sta fineY+5
+                bcc +
+                dec spriteY+5
++               jsr movePopup
                 jsr animateSprites
                 lda catchTime
                 beq +
@@ -155,13 +188,15 @@ _copyFigurePositions
                 ldx #spriteCount
                 ldy #2*spriteCount
 _writeSpritePosition
+                lsr fineY,x
                 lda spriteY,x
-                asl
-                ; ASL clears carry for valid field Y coordinates.
+                rol
+                ; ROL clears carry for valid field Y coordinates.
                 adc #spriteOriginY
                 sta vicSpriteY,y
+                lsr fineX,x
                 lda spriteX,x
-                asl
+                rol
                 ; Shift the ninth bit into the packed VIC X register.
                 rol spriteXHighBits
                 clc
@@ -200,6 +235,16 @@ _enable         ldx popupTime
                 beq _write
                 ora #popupSprite
 _write          sta vicSpriteEnable
+                rts
+
+; In: A step 255, 0 or 1, Y fraction of a unit. Out: A half unit 0 or 1, carry set if it lies one unit
+; back. X preserved.
+halfUnit        cpy #128
+                bcc _whole
+                cmp #2                        ; Backwards: one unit back and half a unit forth.
+                and #1
+                rts
+_whole          lda #0
                 rts
 
 ; Raise the notice in the last sprite and let it fade.
@@ -355,34 +400,26 @@ _setHead        jsr setImage
                 beq +
                 lda #ringImage+1
 +               jsr setImage
-                lda videoFrame
-                lsr
-                lsr
-                lsr
-                lsr
-                and #1
-                pha
-                ora #goldImage
+                ldy #goldImage
                 inx
-                jsr setImage
-                eor #1
+                jsr animateImage
+                lda statusScreen+spritePointerOffset+3
+                sta statusScreen+spritePointerOffset+4
+                lda fieldScreen+spritePointerOffset+3
+                sta fieldScreen+spritePointerOffset+4
                 inx
-                jsr setImage
-                pla
-                pha
-                ora #ghostImage
                 inx
-                jsr setImage
-                pla
-                jsr turnStar
-                lda videoFrame
-                lsr
-                lsr
-                and #3
-                tay
-                lda starColour,y
-                sta vicSpriteColour+6
-        ; The ghost has two looks: its own colour while it hunts, dark while it rests and harms nobody.
+                lda danger
+                cmp #2
+                bcc +
+                ldy #ghostImage
+                jsr animateImage
++               lda starTime
+                beq +
+                inx
+                ldy #starImage
+                jsr animateImage
++       ; The ghost has two looks: its own colour while it hunts, dark while it rests and harms nobody.
                 ldy #11                       ; Dark grey.
                 lda ghostRest
                 bne +
@@ -392,59 +429,104 @@ _setHead        jsr setImage
                 sta fieldScreen+spritePointerOffset+7
                 rts
 
-; Turn the star: while one image shows, the next of eight steps goes into the other, a quarter per frame.
-; In: videoFrame. Out: pointer of sprite 6. Clobbers: A, X, Y.
-turnStar        lda videoFrame
-                lsr
+; Show the current step of an animation and write half of the next step into the hidden image of its pair.
+; A step lasts two ticks. In: X sprite, Y first image of the pair: gold, star or ghost; animationTick.
+; Out: pointers of the sprite set. Clobbers: A, Y; X preserved.
+animateImage    stx savedOwner
+                sty savedIndex
+                lda animationTick
                 lsr
                 pha
                 clc
                 adc #1
-                pha
-                and #7                        ; Address of the next step: 64 bytes each.
-                lsr
-                sta sourcePointer+1
+                cpy #starImage
+                beq _star
+                bcs _ghost
+                and #31                       ; The light runs over the gold, then it rests.
+                cmp #goldSteps+2              ; By now both images show the gold at rest.
+                bcs _resting
+                cmp #goldSteps
+                bcc +
                 lda #0
-                ror
-                sta sourcePointer
-                lsr sourcePointer+1
-                ror sourcePointer
++               adc #starSteps
+                jmp _copy
+_ghost          lsr                           ; The hem flows by one pixel every other step.
+                and #ghostSteps-1
                 clc
-                lda sourcePointer
-                adc #<starFrames
+                adc #starSteps+goldSteps
+                bne _copy
+_star           and #15
+                cmp #starSteps                ; The way back mirrors the first half.
+                bcc _copy
+                eor #15
+                adc #0                        ; Carry is set: 16 minus the step.
+_copy           jsr imageAddress              ; A times 64.
+                lda scratchByte
+                ldx savedIndex
+                cpx #starImage
+                beq _own
+                clc
+                adc #<(otherSteps-starSteps*spriteBytes)
                 sta sourcePointer
-                lda sourcePointer+1
-                adc #>starFrames
-                sta sourcePointer+1
-                lda videoFrame
-                and #3
-                asl
-                asl
-                asl
-                asl
-                tay
+                tya
+                adc #>(otherSteps-starSteps*spriteBytes)
+                bne +
+_own            clc
+                adc #<starImages
+                sta sourcePointer
+                tya
+                adc #>starImages
++               sta sourcePointer+1
                 pla
+                pha
+                and #1
+                eor #1
+                ora savedIndex
+                pha
+                clc
+                adc #spriteGraphics/spriteBytes
+                jsr imageAddress
+                sty screenPointer+1
+                lda scratchByte
+                sta screenPointer
+                sta colourPointer
+                pla
+                jsr fieldImage
+                jsr imageAddress
+                tya
+                ora #>fieldSprites
+                sta colourPointer+1
+                lda animationTick
                 and #1
                 beq +
-                lda #spriteBytes
-+               sta scratchByte
-                tya
-                ora scratchByte
-                tax
-                lda #16
-                sta scratchByte
--               lda (sourcePointer),y
-                sta fieldSpritesHigh+(starImage-16)*spriteBytes,x
-                sta spriteGraphics+starImage*spriteBytes,x
-                inx
+                lda #spriteBytes/2
++               tay
+                ldx #spriteBytes/8
+-               .for column := 0, column < 4, column += 1
+                lda (sourcePointer),y
+                sta (screenPointer),y
+                sta (colourPointer),y
                 iny
-                dec scratchByte
+                .endfor
+                dex
                 bne -
-                pla
+                ldx savedOwner
+_resting        pla
                 and #1
-                ora #starImage
-                ldx #6
+                ora savedIndex
+                jmp setImage
 
+; In: A image number. Out: 64 times as much, low byte in scratchByte, high byte in Y. Clobbers: A.
+imageAddress    sta scratchByte
+                lsr
+                ror scratchByte
+                lsr
+                ror scratchByte
+                tay
+                lda scratchByte
+                and #$c0
+                sta scratchByte
+                rts
 ; Point one sprite at an image in both VIC banks.
 ; In: A image, X sprite. Out: pointers set; A, X preserved. Clobbers: Y.
 setImage        tay
@@ -453,12 +535,16 @@ setImage        tay
                 adc #spriteGraphics/spriteBytes
                 sta statusScreen+spritePointerOffset,x
                 tya
-                cmp #spriteBankSplit
-                bcc +
-                adc #(fieldSpritesHigh-fieldSprites)/spriteBytes-spriteBankSplit-1
-+               sta fieldScreen+spritePointerOffset,x
+                jsr fieldImage
+                sta fieldScreen+spritePointerOffset,x
                 pla
                 rts
+
+; In: A image. Out: A its number in the bank of the field.
+fieldImage      cmp #spriteBankSplit
+                bcc +
+                adc #(fieldSpritesHigh-fieldSprites)/spriteBytes-spriteBankSplit-1
++               rts
 
 ; Images in the order of ../shared/sprites.py. Each set of eyes looks ahead, up, down, left, right.
 wideEyes        = 5
@@ -467,12 +553,14 @@ ringImage       = 12
 goldImage       = 14
 starImage       = 16
 ghostImage      = 18
+starSteps       = 9                           ; As STAR_STEPS, GOLD_STEPS and GHOST_STEPS there.
+goldSteps       = 8
+ghostSteps      = 8
 baseSprites     = %0011111
 ghostSprite     = %0100000
 starSprite      = %1000000
 frozenColour    .byte 0,3
-figureColour .byte 5,4,10,7,7,3,1,1
-starColour      .byte 1,7,1,15
+figureColour .byte 5,4,10,7,7,3,7,1
 
 ; Clear four pages at a time while the transition hides the old field.
 ; Run-time memory includes the loader's old copy of the compressed program.

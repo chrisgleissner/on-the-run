@@ -38,8 +38,9 @@ _place          sta targetX
                 sta trailY,y
                 sty trailTail,x
                 inc visibleLength,x
-                lda #1
-                jmp stampSegment
+                lda #0                        ; The opening trails lie level.
+                sta stampUpright
+                jmp drawSegment
 _done           rts
 
 ; Raise the target trail length up to its cap.
@@ -77,6 +78,7 @@ _distance
                 cmp #trailSampleDistance
                 bcs _sample
                 sta trailDistance,x
+                jmp trimTail
 _done           rts
 _sample         sbc #trailSampleDistance
                 sta trailDistance,x
@@ -84,6 +86,7 @@ _sample         sbc #trailSampleDistance
                 cmp serpentLength,x
                 bcc _grow
                 ldy trailTail,x
+                stx restSlot
                 jsr eraseSegment
                 jsr nextTrailIndex
                 sty trailTail,x
@@ -98,8 +101,24 @@ _append         ldy trailHead,x
                 lda playerY,x
                 sta trailY,y
                 sta targetY
-                lda #1
-                jmp stampSegment
+
+; Draw a whole stamp and light the cells it touches. In: X owner, Y ring index, target. Clobbers: A.
+drawSegment     lda #1
+                sta coverageDelta
+                lda #stampWidth
+                sta rectWidth
+                lda #stampHeight
+                sta rectHeight
+                lda targetX
+                sec
+                sbc #stampLeft
+                sta rectX
+                lda targetY
+                sec
+                sbc #stampTop
+                sta rectY
+                jsr changeRectangle
+                jmp lightCells
 
 ; Advance a circular index without changing owners.
 ; In: Y combined ring index, X owner. Out: Y next combined index.
@@ -123,50 +142,202 @@ eraseCut
                 beq _done
                 ldx cutPlayer
                 ldy cutTail
+                lda #cutSlot
+                sta restSlot
                 jsr eraseSegment
                 jsr nextTrailIndex
                 sty cutTail
                 dec cutCount
 _done           rts
 
-; Look up a trail sample and remove its stamp.
-; In: X owner, Y ring index. Out: reduced coverage for that stamp.
+; A stamp is a block of four by three pixels. Stamps follow each other at three units, so they join to an
+; even band. Between two samples the last stamp loses a column or a row per unit, so the tail follows as
+; smoothly as the head. What is left of a stamp at the end is kept for both serpents and for a cut tail.
+stampWidth      = 4
+stampHeight     = 3
+stampLeft       = 2                           ; From the sample to the first column and row.
+stampTop        = 1
+cutSlot         = 2
+
+; Remove what is left of the last stamp. In: X owner, Y ring index, restSlot. Out: the slot is whole again.
 ; Clobbers: A.
-eraseSegment
+eraseSegment    lda trailX,y
+                sta targetX
+                lda trailY,y
+                sta targetY
+                lda #0
+                sta nearKnown
+                lda #255
+                sta coverageDelta
+                stx savedOwner
+                ldx restSlot
+                lda restWidth,x
+                sta rectWidth
+                lda restHeight,x
+                sta rectHeight
+                jsr restCorner
+                jsr wholeStamp
+                ldx savedOwner
+                lda rectWidth
+                beq +
+                lda rectHeight
+                beq +
+                jsr changeRectangle
++               jmp darkenCells
+
+; In: X slot, target. Out: rectX, rectY at the corner of the rest. Clobbers: A.
+restCorner      lda targetX
+                sec
+                sbc #stampLeft
+                clc
+                adc restLeft,x
+                sta rectX
+                lda targetY
+                sec
+                sbc #stampTop
+                clc
+                adc restTop,x
+                sta rectY
+                rts
+
+; In: X slot. Out: its stamp is whole. Clobbers: A.
+wholeStamp      lda #0
+                sta restLeft,x
+                sta restTop,x
+                lda #stampWidth
+                sta restWidth,x
+                lda #stampHeight
+                sta restHeight,x
+                rts
+
+; A bite or a catch cuts the trail: the cut part starts with what is left of the old last stamp.
+; In: X owner. Clobbers: A.
+cutRest         lda restLeft,x
+                sta restLeft+cutSlot
+                lda restTop,x
+                sta restTop+cutSlot
+                lda restWidth,x
+                sta restWidth+cutSlot
+                lda restHeight,x
+                sta restHeight+cutSlot
+                jmp wholeStamp
+
+; Draw the end of the tail one unit closer to the next sample.
+; In: X owner. Clobbers: A, Y.
+trimTail        lda visibleLength,x
+                cmp #2
+                bcc _still
+                cmp serpentLength,x
+                bcc _still                    ; A growing serpent keeps its tail where it is.
+                lda cutCount
+                beq +
+                cpx cutPlayer                 ; The counts of a cut expect whole stamps.
+                bne +
+_still          rts
++               ldy trailTail,x
                 lda trailX,y
                 sta targetX
                 lda trailY,y
                 sta targetY
+                jsr nextTrailIndex
+                lda trailX,y
+                sec
+                sbc targetX
+                sta tailStepX
+                lda trailY,y
+                sec
+                sbc targetY
+                sta tailStepY
+                lda #0
+                sta nearKnown
                 lda #255
-                jmp stampSegment
+                sta coverageDelta
+                lda tailStepX
+                beq _rows
+                bpl +
+                eor #255
+                adc #1                        ; Carry is clear after a borrow.
++               clc
+                adc restWidth,x
+                cmp #stampWidth+1             ; As many columns as the next sample is away.
+                bcc _rows
+                jsr restCorner
+                lda restHeight,x
+                beq _done
+                sta rectHeight
+                lda #1
+                sta rectWidth
+                dec restWidth,x
+                lda tailStepX
+                bmi +
+                inc restLeft,x                ; It moves right and loses its left column.
+                bne _column
++               lda rectX
+                clc
+                adc restWidth,x
+                sta rectX
+_column         jsr changeRectangle
+_rows           lda tailStepY
+                beq _done
+                bpl +
+                eor #255
+                clc
+                adc #1
++               clc
+                adc restHeight,x
+                cmp #stampHeight+1
+                bcc _done
+                jsr restCorner
+                lda restWidth,x
+                sta rectWidth
+                lda #1
+                sta rectHeight
+                dec restHeight,x
+                lda tailStepY
+                bmi +
+                inc restTop,x
+                bne _row
++               lda rectY
+                clc
+                adc restHeight,x
+                sta rectY
+_row            jmp changeRectangle
+_done           rts
 
 ; Each logical pixel is two physical raster lines. Half a byte per pixel counts the stamps of both
-; players, two bits each. Three means three or more; recount finds out when such a pixel loses a stamp. Mixed pixels use a checkerboard so that neither identity is hidden.
+; players, two bits each. Three means three or more; recount finds out when such a pixel loses a stamp.
+; Mixed pixels use a checkerboard so that neither identity is hidden.
 
-; Update coverage counts and paint the visible three-row diamond. The tables at the end of this file give
-; for each column of a stamp, counted from the last multiple of eight, all offsets and masks. Their second
+; Update the counts of a rectangle and paint the pixels whose look changes. The tables at the end of this
+; file give for each column, counted from the last multiple of eight, all offsets and masks. Their second
 ; half belongs to the second player.
-; In: A +1 or 255, X owner, Y ring index, target coordinates.
-; Out: updated coverage and bitmap; X and Y restored.
-; Clobbers: A.
-stampSegment
-                sta coverageDelta
-                stx stampPlayer
+; In: coverageDelta 1 or 255, X owner, rectX, rectY, rectWidth, rectHeight, target for recounts,
+; stampUpright for new stamps. Out: updated coverage and bitmap; X and Y restored. Clobbers: A.
+changeRectangle stx stampPlayer
                 sty stampIndex
-                lda targetY
-                sec
-                sbc #1
+                lda rectY
                 sta stampRow
-                lda targetX
-                sec
-                sbc #2                        ; The widest row starts two columns left of the centre.
-                tay
+                lda rectHeight
+                sta stampRows
+                lda rectX
                 and #7
                 ora stampTable,x
                 sta stampBase
+                tay
+                dey
+                sty stampLimit
+                lda targetX                   ; From a column of the tables to one of the stamp.
+                sec
+                sbc #stampLeft
+                sta columnShift
+                lda rectX
+                sec
+                sbc columnShift
+                sec
+                sbc stampBase
+                sta columnShift
                 ldx #0
-                stx nearKnown
-                tya
+                lda rectX
                 and #$f8
                 tay
                 lsr
@@ -177,8 +348,6 @@ stampSegment
                 bcc +
                 inx
 +               stx pictureBase+1
-                lda #3
-                sta stampRows
 _row            ldy stampRow
                 lda coverageLow,y
                 clc
@@ -194,8 +363,6 @@ _row            ldy stampRow
                 lda bitmapHigh,y
                 adc pictureBase+1
                 sta bitmapPointer+1
-                lda coverageDelta
-                bpl +
                 tya                           ; The same row in the pattern of the floor.
                 asl
                 eor #8                        ; Tiles start one character below the top.
@@ -207,29 +374,22 @@ _row            ldy stampRow
                 asl
                 ora floorRow
                 sta floorRow
-+               ldx stampBase
-                ldy stampRows
-                cpy #2
-                beq _wide
-                stx stampLimit
-                inx
-                inx
-                bne _pixel
-_wide           dex
-                stx stampLimit
-                ldx stampBase
-                inx
-                inx
-                inx
+                lda stampBase
+                clc
+                adc rectWidth
+                tax
+                dex
 _pixel          ldy counterOffset,x
                 lda (pixelPointer),y
                 sta counterByte
                 and ownMask,x
                 cmp ownMask,x                 ; The largest count means this many or more.
-                beq _full
-                bit coverageDelta
-                bmi _remove
-                cmp #1                        ; Carry clear: the first stamp here.
+                bne +
+                jmp _full
++               bit coverageDelta
+                bpl +
+                jmp _remove
++               cmp #1                        ; Carry clear: the first stamp here.
                 lda counterByte
                 bcc _first
                 clc
@@ -248,8 +408,19 @@ _next           dex
 _first          adc ownUnit,x
                 sta (pixelPointer),y
                 and otherMask,x
-                beq _own
-                txa                           ; Both are here: a checkerboard.
+                bne _mixed
+                lda stampUpright              ; The light comes from the upper left.
+                bne _upright
+                lda stampRows
+                cmp #stampHeight
+                bne _own
+                beq _light
+_upright        cpx stampBase
+                bne _own
+_light          lda clearMask,x
+                eor #255
+                bne _paint
+_mixed          txa                           ; Both are here: a checkerboard.
                 eor stampRow
                 and #1
                 cmp stampPlayer
@@ -279,8 +450,9 @@ _remove         lda counterByte
                 sta (pixelPointer),y
 _removed        sta counterByte
                 and ownMask,x
-                bne _next
-                lda counterByte
+                beq +
+                jmp _next
++               lda counterByte
                 and otherMask,x
                 bne _other
                 lda floorColumn,x             ; Put the floor back.
@@ -308,140 +480,276 @@ _removed        sta counterByte
 
 ; Set a counter at its limit to the number of stamps that remain on the pixel, up to three. The stamp that
 ; goes is still in the ring.
-; In: X column in the tables, Y offset of the byte, stampRows. Out: counter updated, A its byte; X preserved.
+; In: X column in the tables, Y offset of the byte, stampRow. Out: counter updated, A its byte; X preserved.
 recount         lda nearKnown
                 bne +
                 stx recountColumn
                 jsr countNear
                 ldx recountColumn
-+               ldy stampRows
-                txa
-                eor #255                      ; Pixels are numbered from the right.
++               lda stampRow                  ; Pixels are numbered along the rows, from 0 to 11.
                 sec
-                adc firstPixel,y
+                sbc targetY
                 clc
-                adc stampBase
+                adc #stampTop
+                asl
+                asl
+                sta scratchByte
+                txa
+                clc
+                adc columnShift
+                clc
+                adc scratchByte
+                ldy #0
+                cmp #8
+                bcc +
+                iny                           ; The last row has a byte of its own.
++               and #7
+                sty scratchByte
                 tay
                 lda pixelBit,y
-                ldy counterOffset,x
-                bit countFours
+                ldy scratchByte
+                sta scratchByte
+                and countFours,y
                 bne _still                    ; Three or more remain without the one that goes.
-                bit countTwos
-                beq _single
-                bit countOnes
+                lda scratchByte
+                and countTwos,y
+                beq _set
+                lda scratchByte
+                and countOnes,y
                 beq _one
                 lda ownUnit,x                 ; Three with the one that goes: two remain.
                 asl
                 bne _set
-_single         lda #0
-                beq _set
 _one            lda ownUnit,x
-_set            sta nearCarry
+_set            sta scratchByte
                 lda counterByte
                 eor ownMask,x                 ; All bits were set: clear them.
-                ora nearCarry
+                ora scratchByte
+                ldy counterOffset,x
                 sta (pixelPointer),y
                 rts
 _still          lda counterByte
                 rts
 
-; Count for each of the eight pixels of the stamp that goes how many stamps of its serpent cover it, in the
-; live trail and in a tail that is being cut. Each bit of the three sums stands for one pixel.
-; In: stampPlayer, targetX, targetY. Out: countOnes, countTwos, countFours. Clobbers: A, X, Y.
+; Count for each of the twelve pixels of the stamp that goes how many stamps of its serpent cover it, in
+; the live trail and in a tail that is being cut. Each bit of the three sums stands for one pixel.
+; In: stampPlayer, target. Out: countOnes, countTwos, countFours, two bytes each. Clobbers: A, X, Y.
 countNear       inc nearKnown
                 lda #0
-                sta countOnes
-                sta countTwos
-                sta countFours
-                ldy stampPlayer
-                lda trailHead,y
-                sta nearLast
-                lda trailTail,y
-                tay
+                ldx #5
+-               sta countOnes,x
+                dex
+                bpl -
+                lda targetY
+                sec
+                sbc #stampHeight-1
+                sta _rows+1
+                ldx stampPlayer
+                ldy trailTail,x
+                lda visibleLength,x
                 jsr _scan
                 lda cutCount
                 beq _done
                 ldx stampPlayer
                 cpx cutPlayer
                 bne _done
-                clc                           ; The last one of the cut, in the ring of its owner.
-                adc cutTail
-                sec
-                sbc #1
-                and #trailMask
-                ora trailOwner,x
-                sta nearLast
                 ldy cutTail
-_scan           lda trailY,y
-                sec
-                sbc targetY
+_scan           sta nearLeft                  ; Stamps to look at from Y on.
+                tya
+                and #trailMask
+                eor #trailMask
                 clc
-                adc #2
-                cmp #5
-                bcs _far
+                adc #1                        ; So many until the end of the ring.
+                cmp nearLeft
+                bcc +
+                lda nearLeft
++               tax
+                lda nearLeft
+                stx nearLeft
+                sec
+                sbc nearLeft
+                sta nearLeft                  ; The rest starts at the beginning of the ring.
+                sec                           ; Carry stays set throughout the loop.
+_stamp          lda trailY,y
+_rows           sbc #0
+                cmp #2*stampHeight-1
+                bcc _near
+_next           iny
+                dex
+                bne _stamp
+                lda nearLeft
+                beq _done
+                ldx stampPlayer
+                ldy trailOwner,x
+                jmp _scan
+_done           rts
+_near           stx recountLeft
                 tax
                 lda trailX,y
                 sec
                 sbc targetX
                 clc
-                adc #3
-                cmp #7
+                adc #stampWidth-1
+                cmp #2*stampWidth-1
                 bcs _far
                 adc sharedRow,x
                 tax
-                lda sharedPixels,x
-                beq _far
-                tax
-                and countOnes                 ; Add one to the sum of every shared pixel.
+        .for part := 0, part < 2, part += 1
+                lda sharedPixels+35*part,x
+                beq +
                 sta nearCarry
-                txa
-                eor countOnes
-                sta countOnes
+                and countOnes+part            ; Add one to the sum of every shared pixel.
+                pha
                 lda nearCarry
-                beq _far
-                tax
-                and countTwos
-                ora countFours
-                sta countFours
-                txa
-                eor countTwos
-                sta countTwos
-_far            cpy nearLast
-                beq _done
-                iny
-                tya
-                and #trailMask
-                bne _scan
-                ldy stampPlayer               ; The ring of the first serpent starts at 0, the other at 128.
-                beq _scan
-                ldy #trailMask+1
-                bne _scan
-_done           rts
+                eor countOnes+part
+                sta countOnes+part
+                pla
+                beq +
+                sta nearCarry
+                and countTwos+part
+                ora countFours+part
+                sta countFours+part
+                lda nearCarry
+                eor countTwos+part
+                sta countTwos+part
++
+        .endfor
+_far            ldx recountLeft
+                sec
+                jmp _next
 
-; The pixels of a stamp: bits 0 and 1 in its first row, 2 to 5 in the second, 6 and 7 in the third, each
-; row from the right. Another stamp at a distance of up to three columns and two rows shares some of them.
-firstPixel      .byte 0,8,5,2                 ; By the rows that are left: the number of the leftmost pixel.
+; Give the cells of a new stamp the light colour of its serpent, for the bright edge and the floor around.
+; In: X owner, target. X, Y preserved. Clobbers: A.
+lightCells      stx savedOwner
+                sty savedIndex
+                lda playerColours,x
+                tax
+                lda lightOf,x
+                sta cellColour
+                ldx #3
+_cell           jsr pointToCell
+                lda cellColour
+                sta (colourPointer),y
+                dex
+                bpl _cell
+                ldx savedOwner
+                ldy savedIndex
+                rts
+
+; Put the colour of the floor back in the cells that the removed stamp was the last to touch.
+; In: target. X, Y preserved. Clobbers: A.
+darkenCells     stx savedOwner
+                sty savedIndex
+                ldx #3
+_cell           lda targetY
+                clc
+                adc cornerRow,x
+                and #$fc                      ; First row of the cell, or the first one with counts.
+                cmp #firstCoverageRow
+                bcs +
+                lda #firstCoverageRow
++               tay
+                sty cellRow
+_row            lda coverageLow,y
+                sta pixelPointer
+                lda coverageHigh,y
+                sta pixelPointer+1
+                lda targetX
+                clc
+                adc cornerColumn,x
+                lsr
+                and #$fe
+                tay
+                lda (pixelPointer),y
+                iny
+                ora (pixelPointer),y
+                bne _used
+                inc cellRow
+                ldy cellRow
+                tya
+                and #3
+                bne _row
+                jsr pointToCell
+                lda arenaLight
+                sta (colourPointer),y
+_used           dex
+                bpl _cell
+                ldx savedOwner
+                ldy savedIndex
+                rts
+
+; In: X corner 0..3, target. Out: colourPointer and Y at its cell; X preserved. Clobbers: A.
+pointToCell     lda targetY
+                clc
+                adc cornerRow,x
+                lsr
+                lsr
+                tay
+                lda fieldRowLow,y             ; Eight bytes of the bitmap belong to one cell.
+                sta colourPointer
+                lda fieldRowHigh,y
+                sec
+                sbc #>fieldBitmap
+                lsr
+                ror colourPointer
+                lsr
+                ror colourPointer
+                lsr
+                ror colourPointer
+                ora #>colourRam
+                sta colourPointer+1
+                lda targetX
+                clc
+                adc cornerColumn,x
+                lsr
+                lsr
+                tay
+                rts
+
+; Light the cells of both serpents again after the arena got its colours. Clobbers: A, X, Y.
+relightSerpents ldx #1
+_serpent        lda visibleLength,x
+                beq _next
+                ldy trailTail,x
+_stamp          lda trailX,y
+                sta targetX
+                lda trailY,y
+                sta targetY
+                jsr lightCells
+                tya
+                cmp trailHead,x
+                beq _next
+                jsr nextTrailIndex
+                jmp _stamp
+_next           dex
+                bpl _serpent
+                rts
+
+cornerRow       .char -stampTop,-stampTop,stampHeight-stampTop-1,stampHeight-stampTop-1
+cornerColumn    .char -stampLeft,stampWidth-stampLeft-1,-stampLeft,stampWidth-stampLeft-1
+lightOf         .byte 12,1,10,1,10,13,14,1,7,8,1,12,15,1,3,1 ; A lighter neighbour of every colour.
+
+; Another stamp at a distance of up to three columns and two rows shares some of the twelve pixels.
 pixelBit        .byte $01,$02,$04,$08,$10,$20,$40,$80
 sharedRow       .byte 0,7,14,21,28
-sharedPixels    .for deltaRow := -2, deltaRow <= 2, deltaRow += 1
-                .for deltaColumn := -3, deltaColumn <= 3, deltaColumn += 1
-shared          := 0
-pixelNumber     := 0
-                .for shapeRow := 0, shapeRow < 3, shapeRow += 1
-halfWidth       := shapeRow == 1 ? 2 : 1
-                .for shapeColumn := halfWidth-1, shapeColumn >= -halfWidth, shapeColumn -= 1
-otherRow        := shapeRow-deltaRow
-otherColumn     := shapeColumn-deltaColumn
-otherHalf       := otherRow == 1 ? 2 : 1
-                .if otherRow >= 0 && otherRow <= 2 && otherColumn >= -otherHalf && otherColumn < otherHalf
-shared          |= 1 << pixelNumber
+sharedOf        .function part
+result := []
+                .for deltaRow := -stampHeight+1, deltaRow < stampHeight, deltaRow += 1
+                .for deltaColumn := -stampWidth+1, deltaColumn < stampWidth, deltaColumn += 1
+shared := 0
+                .for pixelNumber := 8*part, pixelNumber < 12 <? 8*part+8, pixelNumber += 1
+row := pixelNumber / stampWidth - deltaRow
+column := pixelNumber % stampWidth - deltaColumn
+                .if row >= 0 && row < stampHeight && column >= 0 && column < stampWidth
+shared |= 1 << (pixelNumber - 8*part)
                 .endif
-pixelNumber     += 1
+                .endfor
+result ..= [shared]
                 .endfor
                 .endfor
-                .byte shared
-                .endfor
-                .endfor
+                .endf result
+sharedPixels    .byte sharedOf(0)
+                .byte sharedOf(1)
 
 ; Columns 0 to 10 from a multiple of eight, for the first player and from 16 on for the second. An even
 ; column has its counters in the lower half of a byte, and the first player comes first in each half.

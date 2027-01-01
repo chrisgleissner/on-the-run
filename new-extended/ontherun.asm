@@ -56,7 +56,7 @@ storeOne
         .include "relocation.asm"
         .include "player.asm"
         .include "paint.asm"
-starFrames      .binary "../build/star.bin"
+starImages      .binary "../build/steps.bin",0,starSteps*spriteBytes
 gameEnd
 storeTwo
         .if PASS == 2
