@@ -91,17 +91,18 @@ class ViceMonitor:
         self.ask(MONITOR_SET_REGISTERS, struct.pack("<BHBBH", 0, 1, 3, 3, address))
 
     def resume_until_stop(self):
-        """Run VICE until the next execution checkpoint stops it."""
+        """Run VICE until the next execution checkpoint stops it. Return the program counter."""
         self.send(MONITOR_RESUME)
-        while self.read_reply()[0] != MONITOR_STOPPED:
-            pass
-
+        while True:
+            kind, _, _, data = self.read_reply()
+            if kind == MONITOR_STOPPED:
+                return struct.unpack_from("<H", data)[0]
 
 def read_labels(path):
-    """Read global symbols without mistaking a scoped label for its parent."""
+    """Read the symbols. A scoped label keeps the name of its parent in front."""
     return {
         name: int(address, 16)
-        for address, name in re.findall(r"^al ([0-9a-f]+) \.(\w+)$", Path(path).read_text(), re.MULTILINE)
+        for address, name in re.findall(r"^al ([0-9a-f]+) \.([\w:]+)$", Path(path).read_text(), re.MULTILINE)
     }
 
 
@@ -248,6 +249,10 @@ def capture_frames(monitor, labels, video_path, title_frames, game_frames, scene
     sync_address = labels["main"]
     checkpoint = struct.pack("<HHBBBB", sync_address, sync_address, 1, 1, 4, 0)
     monitor.ask(MONITOR_SET_CHECKPOINT, checkpoint)
+    # In a match an interrupt at the bottom of every field tells how long a tick takes.
+    bottom = labels.get("kernalRasterIrq:_bottom") if video_path else None
+    if bottom:
+        monitor.ask(MONITOR_SET_CHECKPOINT, struct.pack("<HHBBBB", bottom, bottom, 1, 1, 4, 0))
     tables = colour_tables(monitor) if video_path else None
     encoder = None
     monitor.ask(MONITOR_SET_JOYSTICK, struct.pack("<HH", JOY_PORT, 0xFF))
@@ -255,7 +260,12 @@ def capture_frames(monitor, labels, video_path, title_frames, game_frames, scene
     clock_start = previous = 0
     written = 0
     for frame in range(title_frames + game_frames):
-        monitor.resume_until_stop()
+        bottoms = 0
+        while monitor.resume_until_stop() == bottom:
+            bottoms += 1
+            if bottoms > 1 and encoder is not None:
+                encoder.stdin.write(b"".join(capture_picture(monitor)[2].translate(table) for table in tables))
+                written += 1
         if "rival" in labels and frame == title_frames - DEMO_START_LEAD:
             monitor.poke_byte(labels["rival"], SHOWCASE_RIVAL)
         # Press fire on port 2 to start the match, then let go.
@@ -280,7 +290,6 @@ def capture_frames(monitor, labels, video_path, title_frames, game_frames, scene
         copies = 1
         if fields - previous > LONGEST_TICK:
             copies = max(1, round(fields - clock_start - written))
-            print("gap", frame, round(fields - previous), copies)
         previous = fields
         written += copies
         for _ in range(copies):
