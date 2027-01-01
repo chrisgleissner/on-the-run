@@ -76,7 +76,10 @@ prepareLevel
                 lda #0
                 sta vicSpriteEnable           ; The banner's bank has other sprite pointers.
                 lda #pauseFrames
-                sta levelPause
+                ldy demo
+                beq +
+                lda #demoPauseFrames
++               sta levelPause
                 lda #0
                 sta bannerSkipped
                 sta burstTime

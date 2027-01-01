@@ -44,6 +44,7 @@ starLifetime = 225                 ; Units of two ticks.
 starSecond = 6                      ; Second of a turn at which the search for a fair tile starts.
 pauseFrames = 250                    ; The screen before a round. Fire ends it earlier.
 skippedFrames = 12
+demoPauseFrames = 75                ; The same screen in the demonstration.
 starWarning = 60                   ; Blinks for the last units.
 starSearchTries = 48
 warningSeconds = 5
