@@ -909,6 +909,8 @@ _stamp          lda trailX,y
                 lda trailY,y
                 sta targetY
                 jsr lightCells
+                lda levelPause
+                beq _drawn                    ; The second time only the colours are missing.
                 stx drawSlot
                 lda targetX
                 sec
@@ -925,7 +927,7 @@ _stamp          lda trailX,y
                 sty stampIndex
                 jsr markWindow
                 ldy stampIndex
-                tya
+_drawn          tya
                 cmp trailHead,x
                 beq _next
                 jsr nextTrailIndex

@@ -96,7 +96,7 @@ In both versions the CHASER must touch the RUNNER's head. Player 1 uses port 2 a
 - Against the computer every lost turn costs one of three lives, and the game goes on until none is left. Two players play ten rounds, and the higher score wins.
 - The rounds get harder: stronger rivals, less time to catch them, more time to survive, and from round 5 a ghost that hunts the RUNNER through the walls. Its touch freezes either serpent for a second. Blue means it hunts, grey means it is harmless.
 - The card on the title starts the game against the computer. Left and right choose the first rival, and a stronger one starts at a later round. Down reaches two-player play, the hall of fame and three pages of help.
-- The screen before a round stays for five seconds. Fire skips it.
+- The screen before a round names the round, its arena and the rival. It stays for five seconds, and fire skips it.
 - M turns the music on and off at any time, except while a name is typed. The title menu has the same switch.
 - RUN/STOP pauses. Fire then plays on, RUN/STOP again leaves the match.
 

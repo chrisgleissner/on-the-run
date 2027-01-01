@@ -87,7 +87,7 @@ compact form that `player.asm` plays. It accepts only songs whose rows all last 
 | `$8a00–$9fff` | Hall of fame code and store, part 3 |
 | `$a000–$bfff` | Field or title bitmap |
 | `$c800–$dfff` | Store, part 4, half of it below the I/O registers |
-| `$e000–$faff` | In a match the counts of overlapping trail stamps, otherwise the code of title and result |
+| `$e000–$faff` | In a match the counts of overlapping trail stamps and the windows to paint, otherwise the code of title and result |
 | `$fb00–$ffbf` | Pitches and animation steps of the star and the gold |
 
 The store holds what is not needed all the time, packed with ZX02: the title picture, the arenas with their
@@ -101,6 +101,7 @@ styles, the code of title and result, and the songs. `tools/store.py` divides it
 | `main.asm`, `rounds.asm`, `clock.asm`, `scoring.asm` | frame loop, rounds, turns, lives, points |
 | `movement.asm`, `serpents.asm`, `contact.asm`, `catch.asm`, `gold.asm`, `ghost.asm` | rules on the field |
 | `computer.asm`, `strategy.asm`, `rivals.asm` | routes and goals of the computer, and what sets the rivals apart |
+| `look.asm` | draws the serpents from their finished outline: rounded corners, light from the upper left |
 | `bursts.asm` | small explosions and the flight of the star |
 | `walls.asm`, `banner.asm` | wall map and the announcement of a round |
 | `layouts.asm`, `themes.asm`, `paint.asm` | the forty arenas, the fourteen styles and their painting |
