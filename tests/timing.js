@@ -45,6 +45,7 @@ for (let round = 0; round < rounds; round++) {
         // Setting up a match, drawing a banner and returning to the title may take longer: nothing moves then.
         const pause = peek(ZP.levelPause);
         const building = peek(ZP.openingLevel) || pause >= CONST.demoPauseFrames - 1 ||
+            pause === 1 || pause === 2 ||  // Both bodies are drawn while the field is black.
             (!pause && peek(ZP.headStart) === CONST.openingHeadStart) ||  // The field is lit, then play begins.
             frame < started + 20;
         if (peek(ZP.demo) && !building) {
