@@ -32,7 +32,7 @@ voices:
       pulse:
         length: 0.25
         groove: >-
-          k&E2 ~ E2 E2 s - E2 E3 k&E2 ~ E2 E2 s - E2 B1 |
+          k&E2 ~ E2 E2 s - E2 E3 k&E2 ~ E2 E2 s - E2 E2 |
           k&C2 ~ C2 C2 s - C2 C3 k&C2 ~ C2 C2 s - C2 F#1 |
           k&G1 ~ G1 G1 s - G1 G2 k&G1 ~ G1 G1 s - G1 C2 |
           k&D2 ~ D2 D2 s - D2 D3 k&D2 ~ D2 D2 s - D2 D2
@@ -98,24 +98,24 @@ voices:
       run:
         length: 0.25
         groove: >-
-          E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G4@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G4@pluck B3@pluck |
-          E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G4@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G4@pluck C4@pluck |
-          D4@pluck B3@pluck G3@pluck B3@pluck D4@pluck B3@pluck G4@pluck B3@pluck D4@pluck B3@pluck G3@pluck B3@pluck D4@pluck B3@pluck G4@pluck B3@pluck |
-          D4@pluck A3@pluck F#3@pluck A3@pluck D4@pluck A3@pluck F#4@pluck A3@pluck D4@pluck A3@pluck F#3@pluck A3@pluck D4@pluck A3@pluck F#4@pluck A3@pluck
+          E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck C4@pluck G4@pluck C4@pluck |
+          E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck |
+          D4@pluck B3@pluck G3@pluck B3@pluck D4@pluck B3@pluck G3@pluck B3@pluck D4@pluck B3@pluck G3@pluck B3@pluck D4@pluck B3@pluck G3@pluck B3@pluck |
+          D4@pluck A3@pluck F#3@pluck A3@pluck D4@pluck A3@pluck F#3@pluck A3@pluck D4@pluck A3@pluck F#3@pluck A3@pluck D4@pluck A3@pluck F#3@pluck A3@pluck
       runhalf:
         length: 0.25
         groove: >-
-          E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G4@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G4@pluck B3@pluck |
-          E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G4@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G4@pluck C4@pluck |
-          E4@pluck C4@pluck A3@pluck C4@pluck E4@pluck C4@pluck A4@pluck C4@pluck E4@pluck C4@pluck A3@pluck C4@pluck E4@pluck C4@pluck A4@pluck C4@pluck |
-          D#4@pluck B3@pluck F#3@pluck B3@pluck D#4@pluck B3@pluck F#4@pluck B3@pluck D#4@pluck B3@pluck F#3@pluck B3@pluck D#4@pluck B3@pluck F#4@pluck B3@pluck
+          E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck |
+          E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck |
+          E4@pluck C4@pluck A3@pluck C4@pluck E4@pluck C4@pluck A3@pluck C4@pluck E4@pluck C4@pluck A3@pluck C4@pluck E4@pluck C4@pluck A3@pluck C4@pluck |
+          D#4@pluck B3@pluck F#3@pluck B3@pluck D#4@pluck B3@pluck F#3@pluck B3@pluck D#4@pluck B3@pluck F#3@pluck B3@pluck D#4@pluck B3@pluck F#3@pluck B3@pluck
       runfull:
         length: 0.25
         groove: >-
-          E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G4@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G4@pluck B3@pluck |
-          E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G4@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G4@pluck C4@pluck |
-          E4@pluck C4@pluck A3@pluck C4@pluck E4@pluck C4@pluck A4@pluck C4@pluck D#4@pluck B3@pluck F#3@pluck B3@pluck D#4@pluck B3@pluck F#4@pluck B3@pluck |
-          E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G4@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G4@pluck B3@pluck
+          E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck |
+          E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck E4@pluck C4@pluck G3@pluck C4@pluck |
+          E4@pluck C4@pluck A3@pluck C4@pluck E4@pluck C4@pluck A3@pluck C4@pluck D#4@pluck B3@pluck F#3@pluck B3@pluck D#4@pluck B3@pluck F#3@pluck B3@pluck |
+          E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck E4@pluck B3@pluck G3@pluck B3@pluck
       near:
         length: 0.25
         groove: >-
@@ -172,6 +172,13 @@ voices:
     instrument: lead
     role: lead
     patterns:
+      drive:
+        length: 0.25
+        groove: >-
+          - - - - - - - - - - - - - - - - |
+          - - - - - - - - - - - - - - - - |
+          B4 ~ ~ ~ ~ ~ B4 ~ G4 ~ ~ ~ D5 ~ ~ ~ |
+          D5 ~ ~ ~ A5 ~ ~ ~ ~ ~ ~ ~ F#5 ~ ~ ~
       leap:
         length: 0.25
         groove: >-
@@ -263,7 +270,7 @@ voices:
           C6 ~ ~ ~ A5 ~ ~ ~ D#6 ~ ~ ~ F#5 ~ ~ ~ |
           E6 ~ ~ ~ B5 ~ ~ ~ E5 ~ ~ ~ - - - -
 timeline:
-  - { section: drive, bars: 4, layers: { v1: "pulse", v2: "run", v3: "-" } }
+  - { section: drive, bars: 4, layers: { v1: "pulse", v2: "run", v3: "drive" } }
   - { section: leap, bars: 8, layers: { v1: "pulse half", v2: "run runhalf", v3: "leap half" } }
   - { section: near, bars: 8, layers: { v1: "lift", v2: "near", v3: "near" } }
   - { section: land, bars: 8, layers: { v1: "pulse full", v2: "run runfull", v3: "leap full" } }
