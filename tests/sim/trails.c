@@ -14,6 +14,7 @@ int main(int n, char **a) {
     c.m[256 + c.s--] = (entry - 1) >> 8; c.m[256 + c.s--] = entry - 1; c.pc = startMatch;
     long t = 0, max = atol(a[4]), bad = 0, checked = 0, deepest = 0, slow = 0, longest = 0, whole = c.lines * c.perLine; double shuttle = atof(a[5]); int dir = 8; uint64_t began = 0;
     while (c.m[state] != 1) step(&c);
+    irqVector = sym(s, "hardwareRasterIrq");
     while (t < max && c.m[state] == 1) {
         if (c.pc == entry + 2) { long d = c.cycles - began; if (began) { if (d > longest) longest = d; slow += d > whole; } waitLine(&c, c.m[entry + 1]); began = c.cycles; }
         if (c.pc == updateMatch) {
