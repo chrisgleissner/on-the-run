@@ -19,18 +19,16 @@ resetComputerRoutes
                 sta clearSearchPasses+1
                 rts
 
-; Update the computers in runner-first order when raster time permits.
+; Update the computers in runner-first order. The sticks come first, the searches get the time that is left.
+; A chaser plans during the lead as well, so it knows its way when it may start.
 ; In: current roles and controls. Out: new computer stick masks.
 ; Clobbers: A, X, Y.
 updateComputers
-                ldx chaser
-                txa
+                lda chaser
                 eor #1
                 tax
                 jsr _plan
                 ldx chaser
-                lda headStart
-                bne _done
 
 ; Plan for one player if it is computer-controlled and there is raster time.
 ; In: X player. Out: updated stick when eligible. Clobbers: A, X, Y.
@@ -39,24 +37,26 @@ _plan           lda computerControlled,x
                 sta planMissed
         ; Keep the previous stick on a busy frame. Steering never borrows
         ; the time reserved for sound and the next video tick.
-                lda vicRaster
-                cmp #frameRaster
-                bcs +
-                cmp #computerWorkDeadlineNtsc
-                bcc +
-                ldy computerControlled        ; Two computers on NTSC need an earlier limit.
-                beq _late
-                ldy videoStandard
-                beq _done
-_late           cmp #computerWorkDeadline
+                lda #steeringDeadline
+                jsr timeLeft
                 bcs _done
-+               stx activePlayer
-                lda #0
-                sta planMissed
+                stx activePlayer
                 jsr chooseComputerStick
                 ldx activePlayer
                 sta computerStick,x
+                jmp searchSlice
 _done           rts
+
+; Compare the raster line with a deadline. The lines behind the field belong to the start of the tick.
+; In: A deadline line. Out: carry set if it is too late. Clobbers: A, Y.
+timeLeft        ldy vicRaster
+                cpy #frameRaster
+                bcs +
+                sta distanceScratch
+                cpy distanceScratch
+                rts
++               clc
+                rts
 
 ; Choose a route and steer toward its current waypoint.
 ; In: X computer player, active player scratch set. Out: A active-high stick, X restored.
@@ -72,6 +72,7 @@ chooseComputerStick
                 sta targetY
                 jsr positionToNode
                 sta opponentNode
+                sta headNode                  ; The ghost can take the place of the other one.
                 lda targetX
                 sec
                 sbc playerX,x
@@ -91,6 +92,7 @@ chooseComputerStick
                 jsr positionToNode
                 sta playerNode
                 jsr watchGhost
+                jsr pointToSearchPages
                 lda chaser
                 cmp plannedChaser,x
                 beq _timer
@@ -137,6 +139,9 @@ _reaction
 _choose         lda queueReadIndex,x
                 cmp queueWriteIndex,x
                 bne _spread
+                lda #computerWorkDeadline
+                jsr timeLeft
+                bcs _spread
                 cpx chaser
                 bne _flee
                 jsr chaseGoal
@@ -151,13 +156,12 @@ _plan           ldy rival
 +               lda fleeDelay,y
 +               sta reactionFrames,x
                 pla
+                cmp #noRouteNode              ; A far-sighted runner searches for its goal first.
+                beq +
                 cmp publishedGoal,x
                 beq _spread
-                sta searchGoal,x
-                jsr startSearch
-_spread         jsr searchSlice
-                ldx activePlayer
-                lda paceCount,x               ; Spread the pauses of a slower rival evenly.
++               jsr startSearch
+_spread         lda paceCount,x               ; Spread the pauses of a slower rival evenly.
                 sec
                 adc pace
                 sta paceCount,x
@@ -198,7 +202,11 @@ _direct         lda #noRouteNode
 _route          lda publishedGoal,x
                 cmp #noRouteNode
                 bne +
-                jmp _idle
+                cpx chaser
+                beq _rest
+                jsr looksAhead                ; Strong runners use the time of the first search.
+                bcs _evade
+_rest           jmp _idle
 +               lda waypointNode,x
                 cmp #noRouteNode
                 beq _pick
@@ -219,6 +227,8 @@ _route          lda publishedGoal,x
                 bcc _centre
 _pick           cpx chaser
                 beq _path
+                jsr looksAhead
+                bcs _path
                 lda headStart
                 bne _evade
                 lda separation
@@ -250,7 +260,7 @@ _nextRouteDirection
 _waypoint
                 lda candidateNode
                 cmp #noRouteNode
-                beq _idle
+                beq _lost
                 sta waypointNode,x
                 tay
 _centre         lda nodeX,y
@@ -296,6 +306,9 @@ _chaseSprint
                 rts
 _returnStick    lda stick
                 rts
+_lost           sta publishedGoal,x           ; The head has left the tiles of the search: plan again.
+                lda #0
+                sta reactionFrames,x
 _idle           lda #0
                 rts
 
@@ -480,13 +493,10 @@ absoluteDifference
                 adc #1
 +               rts
 
-; Schedule a search in the other distance page.
-; In: X player, search goal already set. Out: working page and queue initialized.
+; Schedule a search in the distance page that is not in use.
+; In: X player, A goal, or noRouteNode to search for the best place to run to. Out: search to be seeded.
 ; Clobbers: A.
-startSearch
-                lda searchBank,x
-                eor #1
-                sta searchBank,x
+startSearch     sta searchGoal,x
                 lda #2
                 sta clearSearchPasses,x
                 lda #0
@@ -495,92 +505,177 @@ startSearch
                 sta queueWriteIndex,x
                 rts
 
-; Clear half of the working distance page and seed it on the second pass.
-; In: X player and working pointers. Out: initialized search page and queue.
+; Clear half of the working distance page and seed the queue after the second half.
+; A search for an escape starts from the danger and from the runner at once, so that every tile belongs to
+; whoever gets there first. The distances of the other side have bit 7 set.
+; In: X player, working pointers, search goal. Out: initialized search page and queue.
 ; Clobbers: A, Y.
-clearSearch
-                ldy #0
+clearSearch     lda #0
+                ldy #tileCount/2
                 dec clearSearchPasses,x
                 beq +
-                ldy #128
-+               lda #255
-_clearDistanceEntry
-                sta (workingDistances),y
-                iny
                 tya
-                and #127
-                bne _continueClear
-                lda clearSearchPasses,x
+                ldy #tileCount
++               sta distanceScratch
+                lda #unvisitedDistance
+-               dey
+                sta (workingDistances),y
+                dey
+                sta (workingDistances),y
+                cpy distanceScratch
+                bne -
+                tya
                 bne _done
-                ldy #0
-                jmp _first
-_continueClear  lda #255
-                bne _clearDistanceEntry
-_first
                 lda searchGoal,x
+                cmp #noRouteNode
+                beq _escape
                 sta (searchQueue),y
                 tay
                 lda #0
                 sta (workingDistances),y
-                sta queueReadIndex,x
-                lda #1
-                sta queueWriteIndex,x
 _done           rts
+_escape         lda #3
+                sta queueWriteIndex,x
+                lda opponentNode
+                sta (searchQueue),y
+                iny
+                lda headNode
+                sta (searchQueue),y
+                iny
+                lda playerNode
+                sta (searchQueue),y
+                sta escapeTarget
+                lda #$80
+                ldy opponentNode
+                sta (workingDistances),y
+                ldy headNode
+                sta (workingDistances),y
+                ldy playerNode
+                lda #0
+                sta (workingDistances),y
+                sta escapeRating
+                rts
 
-; Expand up to seven queued nodes, publishing the page when complete.
-; In: X player and current search state. Out: progress or published route.
-; Clobbers: A, Y.
-searchSlice
-                jsr pointToSearchPages
+; Look at one neighbour of a tile and queue it if it is open and new.
+; In: X tile, openWays shifted so far, nodeDistance. Clobbers: A, Y.
+visitNeighbour  .macro
+                lsr openWays
+                bcc _skip
+                txa                           ; The carry is set.
+                \1 #\2
+                tay
+                lda (workingDistances),y
+                cmp #unvisitedDistance
+                bne _skip
+                lda wallMap,y
+                bne _skip
+                lda nodeDistance
+                sta (workingDistances),y
+                tya
+                ldy queueEnd
+                sta (searchQueue),y
+                inc queueEnd
+_skip
+                .endmacro
+
+; Search until the raster deadline. A route is published as soon as it reaches the computer's own tile.
+; Two computers search in turn.
+; In: active player and its search state. Out: progress, a published route or the goal of an escape.
+; Clobbers: A, X, Y.
+searchSlice     ldx activePlayer
+                lda computerControlled
+                beq +
+                txa
+                eor frame
+                lsr
+                bcs _return
++               lda #searchDeadline
+                jsr timeLeft
+                bcs _return
+                lda #0
+                sta planMissed
                 lda clearSearchPasses,x
                 beq +
-                jmp clearSearch
-+               lda #searchNodesPerTick
-                sta searchBudget
-_node           lda queueReadIndex,x
-                cmp queueWriteIndex,x
-                beq _publish
-                tay
+                jsr clearSearch
+                jmp searchSlice
++               lda queueWriteIndex,x
+                sta queueEnd
+                lda queueReadIndex,x
+                sta queueNext
+                jmp _node
+_pause          ldx activePlayer
+                lda queueNext
+                sta queueReadIndex,x
+                lda queueEnd
+                sta queueWriteIndex,x
+_return         rts
+_finished       ldx activePlayer
+                lda queueEnd
+                sta queueReadIndex,x
+                sta queueWriteIndex,x
+                beq _return                   ; There was nothing to search.
+                lda searchGoal,x
+                cmp #noRouteNode
+                bne _publish
+                lda escapeTarget
+                jmp startSearch
+_publish        sta publishedGoal,x
+                lda workingDistances+1
+                sta publishedPage,x
+                lda searchBank,x
+                eor #1
+                sta searchBank,x
+                lda #0                        ; The next search is not due yet.
+                sta queueReadIndex,x
+                sta queueWriteIndex,x
+                rts
+_rate           lda nodeX,x                   ; The farther from the danger, the better.
+                sec
+                sbc threatX
+                jsr absoluteDifference
+                sta distanceScratch
+                lda nodeY,x
+                sec
+                sbc threatY
+                jsr absoluteDifference
+                clc
+                adc distanceScratch
+                cmp escapeRating
+                bcc _expand
+                sta escapeRating
+                stx escapeTarget
+                bcs _expand                   ; Always.
+_node           ldy queueNext
+                cpy queueEnd
+                beq _finished
+                lda vicRaster
+                cmp #frameRaster
+                bcs +
+                cmp #searchDeadline
+                bcs _pause
++               inc queueNext
                 lda (searchQueue),y
-                sta candidateNode
+                tax
                 tay
                 lda (workingDistances),y
                 clc
                 adc #1
-                sta bestDistance
-                lda #3
-                sta directionIndex
-_neighbor
-                ldy candidateNode
-                jsr getNeighbour
-                bcc _next
-                lda wallMap,y
-                bne _next
-                lda (workingDistances),y
-                cmp #unvisitedDistance
-                bne _next
-                lda bestDistance
-                sta (workingDistances),y
-                tya
-                ldy queueWriteIndex,x
-                sta (searchQueue),y
-                inc queueWriteIndex,x
-_next           dec directionIndex
-                bpl _neighbor
-                inc queueReadIndex,x
-                dec searchBudget
-                bne _node
-                lda queueReadIndex,x
-                cmp queueWriteIndex,x
-                beq _publish
-                rts
-_publish
-                lda searchGoal,x
-                sta publishedGoal,x
-                lda workingDistances+1
-                sta publishedDistances+1
-                sta publishedPage,x
-                rts
+                sta nodeDistance
+                bmi _expand                   ; The other side is there first.
+                ldy activePlayer
+                lda searchGoal,y
+                cmp #noRouteNode
+                beq _rate
+                cpx playerNode
+                bne _expand
+                beq _finished                 ; Always.
+_expand         lda nodeExitMask,x
+                sta openWays
+                #visitNeighbour sbc, mapWidth
+                #visitNeighbour adc, mapWidth-1
+                #visitNeighbour sbc, 1
+                #visitNeighbour adc, 0
+                jmp _node
 
 ; Resolve one neighbour without wrapping off the map.
 ; In: Y origin node and direction index. Out: Y neighbour when carry set.
@@ -624,6 +719,7 @@ pointToSearchPages
 directSkill     = 1
 guardSkill      = 2
 thriftySkill    = 4
+farsightSkill   = 8
 directionBit  .byte 1,2,4,8
 neighbourOffset .byte 256-mapWidth,mapWidth,255,1
 escapeNodes .byte 0,10,19,64,70,75,100,119,144,149,155,200,209,219
