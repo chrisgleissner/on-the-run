@@ -181,8 +181,8 @@ voices:
         groove: >-
           B4 ~ D5 ~ G5 ~ ~ ~ ~ ~ E5 ~ D5 ~ ~ ~ |
           E5 ~ G5 ~ C6 ~ ~ ~ ~ ~ A5 ~ G5 ~ ~ ~ |
-          B5 ~ C6 ~ B5 ~ G5 ~ D5 ~ ~ ~ G5 ~ ~ ~ |
-          A5 ~ B5 ~ A5 ~ E5 ~ F#5 ~ ~ ~ D5 ~ ~ ~ |
+          B5 ~ C6 ~ B5 ~ G5 ~ ~ ~ D5 ~ G5 ~ ~ ~ |
+          A5 ~ B5 ~ A5 ~ F#5 ~ ~ ~ E5 ~ D5 ~ ~ ~ |
           B4 ~ D5 ~ G5 ~ ~ ~ ~ ~ E5 ~ D5 ~ ~ ~ |
           E5 ~ G5 ~ C6 ~ ~ ~ ~ ~ D6 ~ E6 ~ ~ ~ |
           C6 ~ B5 ~ A5 ~ E5 ~ F#5 ~ A5 ~ D6 ~ C6 ~ |
@@ -214,8 +214,8 @@ voices:
         groove: >-
           B5 ~ D6 ~ G6 ~ ~ ~ ~ ~ E6 ~ D6 ~ ~ ~ |
           E6 ~ D6 ~ C6 ~ G5 ~ E5 ~ ~ ~ G5 ~ ~ ~ |
-          B5 ~ C6 ~ B5 ~ G5 ~ D5 ~ ~ ~ G5 ~ ~ ~ |
-          A5 ~ B5 ~ A5 ~ E5 ~ F#5 ~ ~ ~ A5 ~ ~ ~ |
+          B5 ~ C6 ~ B5 ~ G5 ~ ~ ~ D5 ~ G5 ~ ~ ~ |
+          A5 ~ B5 ~ A5 ~ F#5 ~ ~ ~ E5 ~ D5 ~ ~ ~ |
           B4 ~ D5 ~ G5 ~ ~ ~ ~ ~ E5 ~ D5 ~ ~ ~ |
           E5 ~ G5 ~ C6 ~ ~ ~ ~ ~ A5 ~ G5 ~ ~ ~ |
           A5 ~ C6 ~ E6 ~ C6 ~ D6 ~ A5 ~ F#5 ~ A5 ~ |
@@ -258,7 +258,7 @@ voices:
         groove: >-
           E5@mallet ~ F#5@mallet ~ G5@mallet ~ ~ ~ B5@mallet ~ A5@mallet ~ G5@mallet ~ ~ ~ |
           G5@mallet ~ A5@mallet ~ C6@mallet ~ ~ ~ E6@mallet ~ D6@mallet ~ C6@mallet ~ ~ ~ |
-          A5@mallet ~ B5@mallet ~ C6@mallet ~ ~ ~ E6@mallet ~ D6@mallet ~ C6@mallet ~ ~ ~ |
+          C6@mallet ~ B5@mallet ~ A5@mallet ~ ~ ~ E5@mallet ~ A5@mallet ~ C6@mallet ~ ~ ~ |
           A5@mallet ~ C6@mallet ~ D6@mallet ~ C6@mallet ~ A5@mallet ~ ~ ~ F#5@mallet ~ ~ ~
       samba:
         length: 0.25

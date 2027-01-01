@@ -144,8 +144,8 @@ voices:
           h - h - h - h - E4@hunt D4@hunt E4@hunt ~ G#4@hunt ~ h - |
           h - h - h - h - E4@hunt D4@hunt E4@hunt ~ A4@hunt ~ h - |
           h - h - h - h - D4@hunt C#4@hunt D4@hunt ~ A4@hunt ~ h - |
-          h - h - h - h - D4@hunt C#4@hunt D4@hunt ~ G4@hunt ~ h - |
-          h - h - h - h - E4@hunt D4@hunt E4@hunt ~ G4@hunt ~ h - |
+          h - h - h - h - B4@hunt A4@hunt B4@hunt ~ G4@hunt ~ h - |
+          h - h - h - h - G4@hunt F#4@hunt G4@hunt ~ E4@hunt ~ h - |
           h - h - A#3@hunt ~ C#4@hunt ~ h - h - E4@hunt ~ F#4@hunt ~ |
           C#5@hunt ~ ~ ~ A#4@hunt ~ ~ ~ F#4@hunt ~ ~ ~ h - h -
   - id: 3
@@ -233,8 +233,8 @@ voices:
           E5 D5 E5 ~ G#5 ~ ~ ~ - - - - - - - - |
           E5 D5 E5 ~ A5 ~ ~ ~ - - - - - - - - |
           D5 C#5 D5 ~ A5 ~ ~ ~ - - - - - - - - |
-          D5 C#5 D5 ~ G5 ~ ~ ~ - - - - - - - - |
-          E5 D5 E5 ~ G5 ~ ~ ~ - - - - - - - - |
+          B5 A5 B5 ~ G5 ~ ~ ~ - - - - - - - - |
+          G5 F#5 G5 ~ E5 ~ ~ ~ - - - - - - - - |
           A#4 ~ C#5 ~ - - - - E5 ~ F#5 ~ - - - - |
           A#5 ~ ~ ~ F#5 ~ ~ ~ C#5 ~ ~ ~ - - - -
       last:

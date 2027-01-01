@@ -1,7 +1,7 @@
 # On the Run: Catch Me If You Can. Funk in A minor: two notes of the bass, two of the chords.
 # Hook: 5 4 3 5 1, E5 D5 C5 E5 A5, in three, three, two, two and six steps: three steps down, then a leap that
 # lands between the beats. The leap grows from a fourth to a sixth and an octave, and the answer falls through the chord of D.
-# The same call comes back stretched over two bars, in the chase with the follower eight, four and two rows behind,
+# The same call comes back stretched over two bars, in the chase with the follower eight and then four rows behind,
 # and at last in both voices together.
 # Voice 1: bass and drums. Voice 2: chords, hats and the follower. Voice 3: the lead, which effects may borrow.
 sidsource: 1.8
@@ -258,8 +258,8 @@ voices:
           E5@reed ~ ~ ~ A5@reed ~ ~ ~ ~ ~ ~ ~ ~ ~ - - |
           A5@reed ~ ~ ~ ~ ~ G5@reed ~ ~ ~ ~ ~ F5@reed ~ ~ ~ |
           A5@reed ~ ~ ~ C6@reed ~ ~ ~ ~ ~ ~ ~ ~ ~ - - |
-          G5@reed ~ ~ ~ ~ ~ F5@reed ~ ~ ~ ~ ~ E5@reed ~ ~ ~ |
           G5@reed ~ ~ ~ C6@reed ~ ~ ~ ~ ~ ~ ~ ~ ~ - - |
+          G5@reed ~ ~ ~ ~ ~ F5@reed ~ ~ ~ ~ ~ E5@reed ~ ~ ~ |
           B5@reed ~ ~ ~ ~ ~ A5@reed ~ ~ ~ ~ ~ G5@reed ~ ~ ~ |
           B5@reed ~ ~ ~ D6@reed ~ ~ ~ ~ ~ ~ ~ - - - -
       rise:
@@ -280,10 +280,10 @@ voices:
           B5 ~ D6 ~ - - - - G5 ~ B5 ~ - - - - |
           G5 ~ B5 ~ - - - - E5 ~ G5 ~ - - - - |
           E5 ~ A5 ~ - - - - C6 ~ A5 ~ - - - - |
-          F5 ~ ~ ~ A5 ~ ~ ~ D6 ~ ~ ~ A5 ~ ~ ~ |
-          D6 ~ ~ ~ B5 ~ ~ ~ G5 ~ ~ ~ B5 ~ ~ ~ |
-          E5 ~ ~ ~ G5 ~ ~ ~ C6 ~ ~ ~ G5 ~ ~ ~ |
-          C6 ~ ~ ~ A5 ~ ~ ~ F5 ~ ~ ~ A5 ~ ~ ~ |
+          A5 ~ ~ ~ ~ ~ F5 ~ D5 ~ ~ ~ F5 ~ ~ ~ |
+          D6 ~ ~ ~ ~ ~ B5 ~ G5 ~ ~ ~ B5 ~ ~ ~ |
+          E6 ~ ~ ~ ~ ~ C6 ~ G5 ~ ~ ~ C6 ~ ~ ~ |
+          C6 ~ ~ ~ ~ ~ A5 ~ F5 ~ ~ ~ A5 ~ ~ ~ |
           E5 ~ ~ D5 ~ ~ C5 ~ E5 ~ A5 ~ ~ ~ ~ ~ |
           A5 ~ ~ G5 ~ ~ F5 ~ A5 ~ C6 ~ ~ ~ ~ ~ |
           F5 ~ ~ E5 ~ ~ D5 ~ F5 ~ D6 ~ ~ ~ ~ ~ |

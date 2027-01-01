@@ -164,10 +164,10 @@ voices:
           ~ ~ ~ ~ ~ ~ ~ ~ G4@hunt ~ ~ ~ E5@hunt ~ ~ ~ |
           ~ ~ ~ ~ ~ ~ ~ ~ E4@hunt ~ ~ ~ C5@hunt ~ ~ ~ |
           ~ ~ ~ ~ ~ ~ ~ ~ F#4@hunt ~ ~ ~ D5@hunt ~ ~ ~ |
-          - - - - B4@hunt ~ ~ ~ G4@hunt ~ ~ ~ E4@hunt ~ ~ ~ |
-          G4@hunt ~ ~ ~ B4@hunt ~ ~ ~ E5@hunt ~ ~ ~ D5@hunt ~ ~ ~ |
-          G4@hunt ~ ~ ~ C5@hunt ~ ~ ~ G4@hunt ~ ~ ~ E4@hunt ~ ~ ~ |
-          A4@hunt ~ ~ ~ F#4@hunt ~ ~ ~ D4@hunt ~ ~ ~ - - - -
+          - - - - B4@hunt ~ ~ ~ ~ ~ G4@hunt ~ E4@hunt ~ ~ ~ |
+          G4@hunt ~ ~ ~ B4@hunt ~ ~ ~ ~ ~ E5@hunt ~ D5@hunt ~ ~ ~ |
+          G4@hunt ~ ~ ~ C5@hunt ~ ~ ~ ~ ~ G4@hunt ~ E4@hunt ~ ~ ~ |
+          A4@hunt ~ ~ ~ D5@hunt ~ ~ ~ ~ ~ A4@hunt ~ F#4@hunt ~ ~ ~
   - id: 3
     name: lead
     instrument: lead
@@ -233,10 +233,10 @@ voices:
           G5 ~ ~ ~ E6 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
           E5 ~ ~ ~ C6 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
           F#5 ~ ~ ~ D6 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ |
-          B5 ~ ~ ~ G5 ~ ~ ~ E5 ~ ~ ~ G5 ~ ~ ~ |
-          B5 ~ ~ ~ E6 ~ ~ ~ D6 ~ ~ ~ B5 ~ ~ ~ |
-          C6 ~ ~ ~ G5 ~ ~ ~ E5 ~ ~ ~ G5 ~ ~ ~ |
-          D6 ~ ~ ~ A5 ~ ~ ~ F#5 ~ ~ ~ - - - -
+          B5 ~ ~ ~ ~ ~ G5 ~ E5 ~ ~ ~ G5 ~ ~ ~ |
+          B5 ~ ~ ~ ~ ~ E6 ~ D6 ~ ~ ~ B5 ~ ~ ~ |
+          C6 ~ ~ ~ ~ ~ G5 ~ E5 ~ ~ ~ G5 ~ ~ ~ |
+          D6 ~ ~ ~ ~ ~ A5 ~ F#5 ~ ~ ~ - - - -
       solo:
         length: 0.25
         groove: >-

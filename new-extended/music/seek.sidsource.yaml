@@ -249,7 +249,7 @@ voices:
       solo:
         length: 0.25
         groove: >-
-          C5@mallet D5@mallet D#5@mallet G5@mallet ~ D#5@mallet C6@mallet ~ ~ G5@mallet ~ ~ |
+          C4@mallet D4@mallet D#4@mallet G4@mallet ~ D#4@mallet C5@mallet ~ ~ G4@mallet ~ ~ |
           A5@mallet G5@mallet F#5@mallet D#5@mallet ~ C5@mallet A4@mallet ~ ~ D#5@mallet ~ ~ |
           F5@mallet G5@mallet G#5@mallet C6@mallet ~ G#5@mallet F6@mallet ~ ~ C6@mallet ~ ~ |
           D6@mallet C6@mallet B5@mallet G5@mallet ~ F5@mallet D5@mallet ~ ~ B4@mallet ~ ~ |
