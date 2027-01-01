@@ -501,7 +501,7 @@ _join           ora lookInk
 +               rts
 
 columnLines     .byte 0,5,10,15,20,25,30,35,40,45,50,55,60,65,70,70,70 ; Raster lines for so many rows.
-columnDeadline  .byte 242,220                 ; The last line to draw at. NTSC has a spare frame after five ticks.
+columnDeadline  .byte 225,220                 ; The last line to draw at. NTSC has a spare frame after five ticks.
 ownPixels       .byte %00110011,%11001100     ; Counts of both pixels in a byte.
 ownInk          .byte %01010101,%10101010
 lookStart       .byte firstLook,secondLook

@@ -1067,7 +1067,8 @@ function extendedRules() {
         poke(LABELS.jingleTime, 0);  // This fixture cuts the banner short, and the intro would still sound.
         for (const gap of [130, 100, 99, 80, 40, 12]) {
             place([22, 20], [22 + gap, 20]);
-            run(2);
+            const before = get("frame");  // On NTSC two frames can hold a single tick.
+            run(8, () => ((get("frame") - before) & 255) >= 2);
             ok("approach tone level at gap " + gap,
                 get("headGap") === gap && peek(LABELS.padLevel) === Math.max(0, CONST.approachRange - gap),
                 [get("headGap"), peek(LABELS.padLevel)]);
