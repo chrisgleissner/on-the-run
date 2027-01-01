@@ -1,4 +1,4 @@
-// node tools/bridge.mjs [--both] tests/jingles.js
+// for p in intro end skip pause off demo; do node tools/bridge.mjs [--both] --set 'PART="'$p'"' tests/jingles.js; done
 // The intro before a round and the jingles at the end of a turn: they start at once, use all three voices, keep to
 // their grid of rows, are never cut, and the song takes over with the first beat of a bar. The raster interrupt calls
 // updateSound once per tick of sound, so the checks count those ticks.
