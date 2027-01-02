@@ -1,20 +1,56 @@
 # On the Run
 
-A Commodore 64 game of tag entered in **64'er magazine’s 2K competition in 1991** and improved in 2026. Two serpents share the field. The CHASER closes in while the RUNNER tries to stay clear.
+*On the Run* is a game of tag for the Commodore 64. Two serpents share a field: one hunts, the other runs.
+
+Christian Gleissner began it on 5 May 1991 and entered it in the 2K competition of the German magazine 64'er, where a whole program had to fit into 2,048 bytes. This repository preserves that game byte for byte. It also holds two new versions from 2026, made with modern tools for the same computer: one that keeps to the 2 KB limit, and a larger one with forty arenas, eight computer rivals and music.
 
 [![New extended in play](media/new-extended.gif)](media/new-extended.mp4)
 
-Videos with sound: [Original 2K](media/original-2k.mp4), [New 2K](media/new-2k.mp4), [New extended](media/new-extended.mp4). The border of the original flashes quickly. · [Playable releases](https://github.com/chrisgleissner/on-the-run/releases) · [New extended source](new-extended/ontherun.asm)
+**Play it now:** download [New extended](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.d64), put a joystick in port 2, load the game on a C64 or in an emulator and enter `RUN`.
+
+Videos with sound: [Original 2K](media/original-2k.mp4) (its border flashes quickly), [New 2K](media/new-2k.mp4), [New extended](media/new-extended.mp4).
 
 ## Three versions
 
 | Version | PRG size | Game | Download |
 |---|---:|---|---|
-| [Original 2K](original-2k) | 2,048 bytes | Two players alternate roles between rounds across five stages. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-original-2k.prg) |
-| [New 2K](new-2k) | 2,042 bytes | One or two players, three layouts, one piece of gold at a time. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-2k.prg) |
-| [New extended](new-extended) | 31,025 bytes | A climb through ever harder rounds against eight computer rivals, or ten rounds for two players. Forty arenas, gold, stars, growing tails, sprinting, a ghost that hunts the RUNNER, eight songs, and two halls of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) · [D64](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.d64) |
+| [Original 2K](original-2k), 1991 | 2,048 bytes | Two players take turns as hunter and hunted across five stages. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-original-2k.prg) |
+| [New 2K](new-2k), 2026 | 2,042 bytes | One or two players, three layouts with walls, and gold to collect. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-2k.prg) |
+| [New extended](new-extended), 2026 | 31,025 bytes | A climb against eight computer rivals, or ten rounds for two players. Forty arenas, sprints, growing tails, a ghost, eight songs and two halls of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) · [D64](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.d64) |
 
-ZX02 compresses the New 2K file to fit 2,048 bytes. The 1991 original is uncompressed. The extended build uses ZX02 twice. The whole program is packed, and inside it the songs, the arenas, the title picture and the code of the title are packed again and unpacked when they are needed. It runs on a C64 with 64 KiB and needs no memory expansion.
+All three run on a plain C64. None needs a memory expansion.
+
+## History
+
+### The magazine
+
+64'er was a German monthly devoted to the C64. Markt & Technik published it from April 1984, and the last issue with editorial content appeared in November 1996. Much of it was made to be used at the keyboard:
+
+- It printed complete programs as listings for readers to type in. Its own tools, Checksummer and MSE, used checksums to catch typing errors.
+- Many of these programs came from readers, who competed for prizes. The listing of the month earned 2,000 marks, later 3,000. Chris Hülsbeck and Manfred Trenz, later known for *Turrican*, took part early in their careers.
+- Courses taught assembler and explained the memory of the C64 in detail.
+
+### The 2K competition
+
+64'er announced the competition as new in October 1990. A program could be a game, a tool or anything else, in any language, as long as it was no longer than 2 KB and started with `RUN`. That also kept the listings short enough to type in.
+
+| | |
+|---|---|
+| Announced | Issue 10/1990 |
+| First winners printed | Issue 1/1991: *Crash Ball*, *Vier gewinnt* (Connect Four) and *Cross-Reference* |
+| Prizes at the start | 400, 300, 200 and 100 marks, for up to four programs a month |
+| Followed by | A 5 KB competition, from early 1993 |
+| End | No announcement found. The last 2K program found is in issue 5/1994. |
+
+Sources: the [scanned issues at the Internet Archive](https://archive.org/details/64er_1990_10), the [C64-Wiki](https://www.c64-wiki.com/wiki/64'er) and the [German Wikipedia](https://de.wikipedia.org/wiki/64%E2%80%99er).
+
+### Then and now
+
+The [folder of the original](original-2k) holds the submitted program and its source, written in 1991 with an assembler on the C64, German comments included. A version of that source for a modern assembler has English names and still produces the same 2,048 bytes. Every build checks this.
+
+For the new versions, a modern packer makes room for more game in the same space. Scripts play them in an emulator and check every video frame. A simulator plays hundreds of matches to measure how strong each rival is. The C64 itself needs no upgrade to run them.
+
+## The games
 
 ### Original 2K
 
@@ -45,7 +81,7 @@ Each stage gives both players a 30-second turn as CHASER. The RUNNER uses port 1
 | Arenas | 40, in 14 styles of wall and floor |
 | Rivals | 8, two rounds each, the strongest from round 15 on |
 | Turn | 30 to 12 seconds to catch the rival, 10 to 16 seconds to escape it |
-| Points | 100 × round for a turn, 50 for a star, 10 for gold |
+| Points | 100 × round for a turn, 50 × round for a star, 10 × round for gold |
 | Game | 3 lives against the computer, 10 rounds for two players |
 | Hall of fame | 8 places for one player and 8 for two, saved to disk |
 | Music | 8 songs, about 17 minutes before the first repeats |
@@ -53,7 +89,7 @@ Each stage gives both players a 30-second turn as CHASER. The RUNNER uses port 1
 | Size | 31,025 bytes packed, for 64 KiB of memory without expansion |
 | Video standards | PAL and NTSC, both at 50 game steps per second |
 
-All forty arenas, in the order of the rounds:
+All forty arenas in the order of play. The first game starts at the first one, and every further game against the computer goes on where the last one stopped. Each calls for its own play: long walls to circle, a river with few bridges, rooms with two doors, or open ground where only breath counts.
 
 ![The forty arenas](media/new-extended-arenas.png)
 
@@ -92,7 +128,7 @@ In both versions the CHASER must touch the RUNNER's head. Player 1 uses port 2 a
 ### New extended
 
 - Every round is a new arena with two turns. First Player 1 hunts, then the roles swap. The CHASER must make the catch before the clock runs out, and the RUNNER must last that long.
-- Whoever wins a turn gets 100 points times the round. Gold pays 10 and lets the tail grow, a star pays 50 and refills the breath for sprinting.
+- Whoever wins a turn gets 100 points times the round. Gold pays 10 times the round and lets the tail grow, a star pays 50 times the round and refills the breath for sprinting.
 - Against the computer every lost turn costs one of three lives, and the game goes on until none is left. Two players play ten rounds, and the higher score wins.
 - The rounds get harder: stronger rivals, less time to catch them, more time to survive, and from round 5 a ghost that hunts the RUNNER through the walls. Its touch freezes either serpent for a second. Blue means it hunts, grey means it is harmless.
 - The card on the title starts the game against the computer. Left and right choose the first rival, and a stronger one starts at a later round. Down reaches two-player play, the hall of fame and three pages of help.
@@ -124,6 +160,8 @@ Every round opens with an intro of two to three seconds, in the key and tempo of
 With the music off, New extended still plays the intros and jingles. Otherwise it hums like New 2K: louder as the heads come closer, and the pitch shows who is chasing. The hum fades through its pulse width while the SID's master volume stays fixed, which avoids a thump after a pickup.
 
 ## Build and tests
+
+ZX02 compresses the New 2K file to fit 2,048 bytes. The 1991 original is uncompressed. The extended build uses ZX02 twice. The whole program is packed, and inside it the songs, the arenas, the title picture and the code of the title are packed again and unpacked when they are needed. It runs on a C64 with 64 KiB and needs no memory expansion.
 
 Run `./build.sh` with Python 3, PyYAML, 64tass and ZX02. The script writes the three PRGs and the disk image to `build/`, checks their byte limits and verifies the original against its checksum. Load a PRG and enter `RUN`. The workflow publishes them in its `on-the-run` artifact.
 

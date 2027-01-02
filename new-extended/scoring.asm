@@ -1,4 +1,4 @@
-; Points: ten for a piece of gold, fifty for the star, a hundred times the round for a turn that is won.
+; Points, all times the round: ten for a piece of gold, fifty for the star, a hundred for a turn that is won.
 ; Scores are kept in tens, so four decimal digits reach 99,990.
 
 goldPoints      = 1

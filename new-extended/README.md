@@ -14,8 +14,10 @@ other. The game saves the best scores of both on the disk it was loaded from.
 | Event | Points |
 |---|---|
 | Winning a turn | 100 times the round |
-| Star | 50 |
-| Gold | 10 |
+| Star | 50 times the round |
+| Gold | 10 times the round |
+
+Stars and gold stop growing at round 19.
 
 - Fire sprints. A long tail makes breath run out sooner. Walking brings it back.
 - Gold adds four segments to the tail. A CHASER that bites a tail cuts it off, and every segment gives breath.
@@ -44,15 +46,15 @@ survive rises from 10 to 16 seconds, and the rival moves in more and more of the
 | Good | 8 | 6,700 |
 | Expert | 13 | 14,340 |
 
-There are forty arenas in fourteen styles of wall and floor. One player always starts at the first, two players
-at a random one.
+There are forty arenas in fourteen styles of wall and floor. The first climb starts at the first, and
+every later climb goes on where the last one stopped, until the computer is switched off. Two players start at a random one.
 
 ## Saving
 
 Initials for the hall of fame can be typed on the keyboard (RETURN confirms, DEL goes back) or chosen with the
 joystick. After a match that changed the first rival or the hall of fame, the game writes the sequential file
 `OTR SCORES` (102 bytes) to the drive it was loaded from. The file has a version mark and a checksum. The
-game ignores a damaged file and the file of the version before. It writes the new file under the name `OTR NEW` first and renames it, so a
+game ignores a damaged file and files of earlier versions, whose scores counted differently. It writes the new file under the name `OTR NEW` first and renames it, so a
 failed save keeps the old file. If a save stops just before the renaming, the next start completes it. Disk access stops after five seconds without progress. Without a
 drive, results last until the computer is switched off. A program that an emulator starts directly,
 without a drive number, uses drive 8 if one answers.

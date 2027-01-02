@@ -6,24 +6,24 @@ allArenas
         .word $000,$000,$018,$008,$100,$100,$100,$008,$018,$000,$000
         .byte 0,$bc,$fb
         .text "BRACKETS"
-        ; gates: 184 open tiles, 18 landmarks
-        .word $000,$000,$33c,$000,$060,$300,$060,$000,$33c,$000,$000
+        ; gates: 172 open tiles, 16 landmarks
+        .word $000,$000,$0fc,$004,$004,$1e0,$1e0,$004,$004,$0fc,$000
         .byte 1,$6e,$36
         .text " GATES  "
         ; rooms: 174 open tiles, 18 landmarks
         .word $000,$000,$39c,$004,$264,$200,$264,$004,$39c,$000,$000
         .byte 6,$98,$79
         .text " ROOMS  "
-        ; columns: 186 open tiles, 18 landmarks
-        .word $000,$000,$08c,$08c,$080,$230,$080,$08c,$08c,$000,$000
+        ; columns: 178 open tiles, 16 landmarks
+        .word $000,$000,$218,$218,$218,$218,$218,$218,$218,$000,$000
         .byte 7,$bf,$1b
         .text "COLUMNS "
         ; maze: 170 open tiles, 14 landmarks
         .word $000,$000,$2dc,$004,$2b0,$094,$2b0,$004,$2dc,$000,$000
         .byte 9,$2a,$72
         .text "  MAZE  "
-        ; islands: 200 open tiles, 18 landmarks
-        .word $000,$000,$008,$080,$022,$208,$022,$080,$008,$000,$000
+        ; islands: 166 open tiles, 16 landmarks
+        .word $000,$000,$060,$06e,$00e,$30e,$300,$30c,$06c,$060,$000
         .byte 2,$6e,$16
         .text "ISLANDS "
         ; castle: 170 open tiles, 12 landmarks
@@ -66,8 +66,8 @@ allArenas
         .word $000,$000,$200,$200,$208,$3fc,$208,$200,$200,$000,$000
         .byte 3,$28,$79
         .text " CROSS  "
-        ; lanes: 184 open tiles, 14 landmarks
-        .word $000,$000,$124,$124,$124,$000,$124,$124,$124,$000,$000
+        ; lanes: 160 open tiles, 14 landmarks
+        .word $000,$000,$07c,$07c,$000,$3e0,$3e0,$000,$07c,$07c,$000
         .byte 8,$98,$7b
         .text " LANES  "
         ; sands: 158 open tiles, 12 landmarks
@@ -82,8 +82,8 @@ allArenas
         .word $000,$000,$07e,$27c,$278,$270,$060,$240,$200,$204,$000
         .byte 5,$2a,$f2
         .text " WINGS  "
-        ; heart: 196 open tiles, 16 landmarks
-        .word $000,$000,$070,$088,$108,$008,$010,$020,$180,$000,$000
+        ; heart: 154 open tiles, 12 landmarks
+        .word $000,$000,$0e0,$1f0,$3f0,$3f0,$3e0,$3c0,$380,$200,$000
         .byte 2,$2a,$12
         .text " HEART  "
         ; invader: 150 open tiles, 10 landmarks
@@ -118,8 +118,8 @@ allArenas
         .word $000,$000,$1fc,$004,$3e4,$024,$320,$024,$1e4,$004,$000
         .byte 3,$6e,$14
         .text " SPIRAL "
-        ; bridges: 160 open tiles, 16 landmarks
-        .word $000,$000,$3ef,$000,$060,$37b,$060,$000,$3ef,$000,$000
+        ; bridges: 162 open tiles, 16 landmarks
+        .word $000,$000,$0c0,$000,$37e,$37e,$37e,$000,$218,$000,$000
         .byte 6,$98,$f6
         .text "BRIDGES "
         ; stairs: 166 open tiles, 12 landmarks

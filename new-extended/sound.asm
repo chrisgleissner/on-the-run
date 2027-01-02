@@ -137,7 +137,8 @@ _done           rts
 
 ; Play one tick of sound from the raster interrupt of a match. So the beat stays exact, however long the
 ; game works on a tick. The interrupted code gets its pointers back. Clobbers: A, X, Y.
-soundOfMatch    lda songLoading
+soundOfMatch    cld                           ; The interrupt can come in the middle of a packed decimal sum.
+                lda songLoading
                 bne _quiet
                 lda videoStandard
                 bne +

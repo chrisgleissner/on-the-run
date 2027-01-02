@@ -3,8 +3,8 @@
 // With OLD=true the disk holds the file of an earlier version, which must be ignored without harm: the
 // game starts with its defaults, and the next save replaces it.
 //
-//   node tools/bridge.mjs --both --disk '{"files":[{"name":"OTR NEW","type":"seq","hex":"4f545202030e0517070011010305050008130904035007160903025006030901017005100c01010004120f0d00600312010d003002010305050010130904040010160903030010030901025010100c01020010120f0d01501012010d01001002151300501093"}]}' tests/recover.js
-//   node tools/bridge.mjs --both --set OLD=true --disk '{"files":[{"name":"OTR SCORES","type":"seq","hex":"4f54520103030201000000000001030516000602000250130904145004025502251609031300030270021003090111500202850195100c0110000103000180120f0d0850010255022512010d0700000270021002151305500002200260e0"}]}' tests/recover.js
+//   node tools/bridge.mjs --both --disk '{"files":[{"name":"OTR NEW","type":"seq","hex":"4f545203030e0517070011010305050008130904035007160903025006030901017005100c01010004120f0d00600312010d003002010305050010130904040010160903030010030901025010100c01020010120f0d01501012010d010010021513005010a4"}]}' tests/recover.js
+//   node tools/bridge.mjs --both --set OLD=true --disk '{"files":[{"name":"OTR SCORES","type":"seq","hex":"4f545202030e0517070011010305050008130904035007160903025006030901017005100c01010004120f0d00600312010d003002010305050010130904040010160903030010030901025010100c01020010120f0d01501012010d01001002151300501093"}]}' tests/recover.js
 const old = typeof OLD === "undefined" ? false : OLD;
 const check = (condition, message) => { if (!condition) throw new Error("FAIL " + message); };
 const press = (keys) => { joy2(keys); run(4); joy2(""); run(4); };
@@ -45,7 +45,7 @@ if (old) {
     reset();
     run(700);
     check(career() === saved, "the new career must survive the power switch");
-    log("ALL OK: a file of version 1 is ignored and replaced");
+    log("ALL OK: the file of the version before is ignored and replaced");
 } else {
     check(peek(LABELS.lastRival) === 3 && peek(ZP.rival) === 3 && best() === "NEW/7,0,17",
         "the unfinished save was not recovered: " + peek(LABELS.lastRival) + " " + best());

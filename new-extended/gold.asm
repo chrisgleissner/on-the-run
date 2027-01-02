@@ -76,10 +76,23 @@ burstPiece      ldy goldSlot
                 rts
 pieceSprite     .byte 3,4,6
 
-; Add points for a find and show them. In: A tens, X player. Clobbers: A, Y; X preserved.
-collectPoints   pha
-                ldy #0
-                jsr addScore
+; Add points for a find and show them. They grow with the round like the points for a turn, up to round 19,
+; so that they always fit the two digits of tens. In: A tens in round 1, X player. Clobbers: A, Y; X preserved.
+collectPoints   tay
+                lda round
+                cmp #$20
+                bcc +
+                lda #$19
++               sta awardPoints
+                lda #0
+                sed
+                clc
+-               adc awardPoints
+                dey
+                bne -
+                cld
+                pha
+                jsr addScore                  ; Y is 0: no thousands.
                 pla
                 jmp showPoints
 

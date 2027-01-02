@@ -228,6 +228,7 @@ pace                    .fill 1   ; Ticks of 256 in which a computer moves.
 paceCount               .fill 2
 fieldShake              .fill 1   ; Horizontal scroll of the field, 0..7 pixels.
 arenaStart              .fill 1   ; Arena of round 1.
+tour                    .fill 1   ; Arena in which the next climb starts.
 planMissed              .fill 1   ; Set when a computer had no time for its plan.
 turnWinner              .fill 1
 burstOwner              .fill 1   ; Index of the serpent that bursts.

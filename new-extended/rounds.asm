@@ -21,11 +21,17 @@ firstRound      lda #startLives
 +               stx roundIndex
                 lda #0
                 sta fieldShake
-                ldy mode                      ; Two people start anywhere, a climb always at the first arena.
-                beq +
-                jsr nextRandom
+                ldy mode
+                beq _climb
+                jsr nextRandom                ; Two people start anywhere.
                 and #31
-+               sta arenaStart
+                bpl _start
+_climb          lda tour                      ; A climb goes on where the last one stopped, so that all arenas get their turn.
+                sec
+                sbc roundIndex
+                bcs _start
+                adc #arenaCount
+_start          sta arenaStart
                 lda #0
                 sta round
                 sed
@@ -60,7 +66,13 @@ setupRound      lda roundIndex
                 sbc #arenaCount
                 bcs -
 +               sta arena
-                lda #0
+                ldy mode
+                bne +
+                ldy demo
+                bne +
+                adc #1                        ; The carry is clear.
+                sta tour
++               lda #0
                 sta turn
                 sta statusNames
 
@@ -97,8 +109,8 @@ escapeSeconds   .byte 10,10,11,11,11,11,12,12,12,12,13,13
                 .byte 13,13,14,14,14,14,15,15,15,15,16,16
 fleePace        .byte 133,134,135,138,150,155,190,198,212,216,224,228
                 .byte 237,241,246,250,251,251,252,252,253,254,254,255
-huntPace        .byte 130,130,131,133,136,138,154,158,174,178,184,188
-                .byte 216,220,222,226,230,235,240,245,248,250,252,255
+huntPace        .byte 130,130,132,133,137,140,158,160,160,161,177,181
+                .byte 207,211,228,232,236,239,242,245,248,250,252,255
 
 ; Let the body of a caught serpent fall to pieces from its tail on. It starts the next turn short.
 ; An earlier bite has to be gone first, for the tail has moved on since then: catchFrame erases the rest of it
