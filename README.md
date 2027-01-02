@@ -26,7 +26,9 @@ All three run on a plain C64. None needs a memory expansion.
 
 I got my C64 for Christmas 1986. It was mainly a present for my older brother, who needed it for maths, but it soon drew me in as well. It is an early C64C, still with the long board and removable chips, and it still works.
 
-*On the Run* was not my first game, but it was my first major one, and the first of those I tried to get published. I was in high school. At the time I enjoyed games like *Turrican II* and *Katakis*, and playing with friends, with two joysticks. The idea came from the playground, and from wanting to make a game for more than one player. A computer opponent, at least a good one, seemed too hard for 2,048 bytes. I called myself Greez, because I thought the name sounded good.
+*On the Run* was not my first game, but it was my first major one, and the first of those I tried to get published. I was in high school. The 2K competition attracted me because it was true to the spirit of the C64: doing a lot with very little. Getting as much as I could out of very little code really appealed to me.
+
+At the time I enjoyed games like *Turrican II* and *Katakis*, and playing with friends, with two joysticks. The idea came from the playground, and from wanting to make a game for more than one player. A computer opponent, at least a good one, seemed too hard for 2,048 bytes. I called myself Greez, because I thought the name sounded good.
 
 I coded everything on the C64 itself. By then I also had a 1541-II floppy drive, another Christmas present, from 1988 or 1989, and a 12-inch monochrome monitor, a Philips BM7502. That screen meant a lot to me. I loved how crisp the image was, and its afterglow took away the flicker, to which I am very sensitive. To my eyes even the best LED screens I have used do not match it. With the computer, the drive and the monitor together I had the best development setup I could wish for. I have kept all three.
 
