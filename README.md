@@ -24,7 +24,7 @@ All three run on a plain C64. None needs a memory expansion.
 
 ### The magazine
 
-64'er was a German monthly devoted to the C64. Markt & Technik published it from April 1984, and the last issue with editorial content appeared in November 1996. Much of it was made to be used at the keyboard:
+64'er was a German monthly devoted to the C64. Markt & Technik published it in Haar, on the edge of Munich, from April 1984, and the last issue with editorial content appeared in November 1996. Much of it was made to be used at the keyboard:
 
 - It printed complete programs as listings for readers to type in. Its own tools, Checksummer and MSE, used checksums to catch typing errors.
 - Many of these programs came from readers, who competed for prizes. The listing of the month earned 2,000 marks, later 3,000. Chris Hülsbeck and Manfred Trenz, later known for *Turrican*, took part early in their careers.
