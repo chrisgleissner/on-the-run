@@ -24,7 +24,7 @@ All three run on a plain C64. None needs a memory expansion.
 
 ### What this game means to me
 
-I got my C64 for Christmas 1986. It was mainly a present for my older brother, who had told our parents he needed it for maths. Very quickly I took command of it. It is an early C64C, still with the long board and removable chips, and it still works.
+I got my C64 for Christmas 1986. It was mainly a present for my older brother, who needed it for maths, but it soon drew me in as well. It is an early C64C, still with the long board and removable chips, and it still works.
 
 *On the Run* was not my first game, but it was my first major one, and the first of those I tried to get published. I was in high school. At the time I enjoyed games like *Turrican II* and *Katakis*, and playing with friends, with two joysticks. The idea came from the playground, and from wanting to make a game for more than one player. A computer opponent, at least a good one, seemed too hard for 2,048 bytes. I called myself Greez, because I thought the name sounded good.
 
