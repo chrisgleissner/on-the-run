@@ -172,7 +172,14 @@ async function work(worker) {
                     ...(options.both ? { bothStandards: true } : {}),
                 },
             });
-            const text = result.content.filter((part) => part.type === "text").map((part) => part.text).join("\n");
+            let text = result.content.filter((part) => part.type === "text").map((part) => part.text).join("\n");
+            // A run on both standards prints only what differs, so a failure on both is found in the logs alone.
+            const logs = (text.match(/^The logs?: (.*)$/m)?.[1] ?? "").split(", ").filter((name) => name.endsWith(".txt"));
+            if (options.both && !logs.length && !result.isError) text += "\nFAILED: the logs of both runs are missing";
+            for (const name of logs) {
+                const lines = readFileSync(name.trim(), "utf8").split("\n").filter((line) => /\bFAIL(ED)?\b/.test(line));
+                if (lines.length) text += `\n${basename(name)}:\n${lines.join("\n")}`;
+            }
             const failed = Boolean(result.isError) || /\bFAIL(ED)?\b|"ok":\s*false|Stopped in frame/.test(text);
             failures += failed;
             console.log(`=== ${job.name}: ${failed ? "FAILED" : "passed"} in ${((Date.now() - started) / 1000).toFixed(0)} s`);
