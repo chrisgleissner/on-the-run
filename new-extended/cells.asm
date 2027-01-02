@@ -132,6 +132,11 @@ _row            ldy cellRow
                 tay
                 pla
                 sta (colourPointer),y
+                lda rectX                     ; The painter looks at the column left of a window, so none starts at 0.
+                bne +
+                inc rectX
+                dec rectWidth
++
                 inx                           ; The window at the tail of the other one.
                 inx
                 stx drawSlot

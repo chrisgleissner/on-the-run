@@ -42,7 +42,8 @@ for (let round = 0; round < rounds; round++) {
     });
     let video = peek(ZP.videoFrame);
     let tick = peek(ZP.frame);
-    let behind = 0;
+    let debt = lost;
+    const debts = [lost];
     const started = frame;
     run(1700, () => {
         const next = peek(ZP.videoFrame);
@@ -57,13 +58,13 @@ for (let round = 0; round < rounds; round++) {
             playTicks += (peek(ZP.frame) - tick) & 255;
         }
         tick = peek(ZP.frame);
-        // A late start counts its frame after the end of this one, and the next frame makes up for it.
-        const before = behind;
-        behind = Math.max(0, behind + 1 - ((next - video) & 255));
-        if (!peek(ZP.demo) || building) behind = 0;
-        if (peek(ZP.videoStandard) && behind && before) {
-            behind--;
-            lost++;
+        // A late start counts its frame after the end of this one, and a later frame makes up for it. What the
+        // game has not made up for within eight frames is lost.
+        if (peek(ZP.demo) && !building) debt += 1 - ((next - video) & 255);
+        debts.push(debt);
+        if (debts.length > 8) debts.shift();
+        if (peek(ZP.videoStandard) && Math.min(...debts) > lost) {
+            lost = Math.min(...debts);
             log(`lost in arena ${peek(LABELS.arena)} pause ${peek(ZP.levelPause)} catch ${peek(LABELS.catchTime)} lead ${peek(ZP.headStart)}`);
         }
         video = next;

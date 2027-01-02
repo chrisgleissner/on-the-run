@@ -13,8 +13,8 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 
 
-def measure(program, symbols, rivals, skills, matches):
-    """Play the matches and return the turns as (role, won), the long ticks and all ticks of each rival and skill."""
+def measure(program, symbols, rivals, skills, matches, ntsc=False):
+    """Play the matches on PAL or NTSC and return the turns as (role, won), the long ticks and all ticks of each rival and skill."""
     with tempfile.TemporaryDirectory(prefix="ontherun-") as folder, ThreadPoolExecutor(4) as pool:
         player = Path(folder) / "play"
         subprocess.run(["gcc", "-O3", "-w", "-o", player, ROOT / "play.c", "-lm"], check=True)
@@ -24,7 +24,7 @@ def measure(program, symbols, rivals, skills, matches):
             rounds = "24" if rival == 8 else str(2 * rival + 2)
             command = [player, program, symbols, str(min(rival, 7)), skill, *map(str, seeds)]
             # The turns of rounds 15 and 16 belong to rival 7 alone.
-            text = subprocess.run(command, env={**os.environ, "FREE": rounds}, check=True, capture_output=True, text=True).stdout
+            text = subprocess.run(command, env={**os.environ, "FREE": rounds, **({"NTSC": "1"} if ntsc else {})}, check=True, capture_output=True, text=True).stdout
             turns = [(role, won) for number, role, won in re.findall(r" (\d+)([cr])([+-])", text) if rival != 8 or int(number) > 16]
             return rival, skill, turns, [sum(map(int, n)) for n in zip(*re.findall(r"slow (\d+) of (\d+)", text))]
 

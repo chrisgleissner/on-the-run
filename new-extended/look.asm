@@ -2,7 +2,7 @@
 ; in which the stamps came: outer corners are rounded, and the light from the upper left falls on every
 ; pixel without a neighbour above or to the left. Turns, reversals and crossings therefore stay clean.
 ;
-; changeRectangle collects what has changed in five windows: behind both heads, at both tails and at a cut
+; changeRectangle collects what has changed in windows: five for both heads, both tails and a cut
 ; tail. The painter takes the heads first and the others in turn, a column of bytes at a time, as long as the
 ; beam leaves it the time.
 

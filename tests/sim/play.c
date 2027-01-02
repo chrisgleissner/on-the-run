@@ -70,7 +70,7 @@ int main(int n, char **a) {
         if (getenv("PACE")) memset(c.m + fleePace, atoi(getenv("PACE")), 48);     /* Both tables follow each other. */
         c.m[256 + c.s--] = (main - 1) >> 8; c.m[256 + c.s--] = (main - 1); c.pc = startMatch;
         long t = 0; int stick = 0, wait = 0, was = 0, ghosted[2] = {0}, froze[2] = {0}, freeTicks = 0, gapSum = 0, near = 0, slow = 0; uint64_t began = 0; char log[4000] = "", *l = log;
-        irqVector = 0; while (c.m[state] != 1 || c.pc != main) step(&c);
+        irqVector = 0; spriteSteal = 1; while (c.m[state] != 1 || c.pc != main) step(&c);
         irqVector = sym(s, "hardwareRasterIrq");
         while (1) {
             if (c.pc == main + 2) { long d = c.cycles - began; if (began && !c.m[levelPause] && !c.m[catchTime] && d > c.lines * c.perLine) slow++; waitTick(&c, c.m[main + 1], c.m[framesPassed]); began = c.cycles; }
