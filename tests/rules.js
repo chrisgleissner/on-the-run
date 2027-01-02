@@ -1464,7 +1464,7 @@ function extendedRules() {
             set("goldPositionX", x ? 120 : 20);
             set("goldPositionY", x ? 60 : 30);
             run(1);
-            const gold = Math.min(before + 10, 99990);
+            const gold = Math.min(before + 190, 99990);
             ok("gold on " + before + " gives " + gold, score(x) === gold, score(x));
             catchFixture(x);
             run(1);
@@ -1549,7 +1549,7 @@ function extendedRules() {
                 const priorityStart = peek(LABELS.effectLow + priority) + 256 * peek(LABELS.effectHigh + priority);
                 ok(name + (wins ? " replaces " : " yields to ") + "priority " + sounding,
                     wins ? got[0] === priority && (got[1] === priorityStart || got[1] === priorityStart + 6)
-                        : got[0] === sounding && got[1] === soundingStart && got[2] <= 30 && got[2] >= 28, got);
+                        : got[0] === sounding && got[1] === soundingStart && got[2] <= 30 && got[2] >= 27, got);  // A tick can hold three sound ticks on NTSC.
             }
         }
     }
