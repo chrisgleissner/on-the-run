@@ -24,7 +24,7 @@ All three run on a plain C64. None needs a memory expansion.
 
 ### What this game means to me
 
-I was in high school when I wrote *On the Run*. It was my first major game and the first one I tried to get published, and I learned a lot about assembly language along the way. Later I moved on to the 8086 and self-published a Tetris clone for the DOS command line.
+I was in high school when I wrote *On the Run*. It was my first major game and the first one I tried to get published, and I learned a lot about assembly language along the way. I still remember drawing the sprites on squared paper, the kind used in maths lessons. Later I moved on to the 8086 and self-published a Tetris clone for the DOS command line.
 
 I then went on to study computer science at university. Making this game sparked my joy in development and was an important step on my way to becoming an engineer. That is why I want to preserve it.
 
