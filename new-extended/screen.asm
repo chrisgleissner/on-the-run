@@ -500,7 +500,9 @@ playerColours   .byte greenColour,purpleColour,lightGreyColour ; The last one st
 
 ; Draw each player's sprint reserve pixel by pixel in six cells.
 ; In: player sprint energy. Out: bottom row. Clobbers: A, X, Y.
-drawSprintBars  ldx #1
+drawSprintBars  lda paused                    ; The words of a halted match cover the bars. Play draws them again.
+                bne _done
+                ldx #1
 _bar            lda sprintEnergy,x
                 cmp barCache,x
                 beq _nextBar
@@ -526,7 +528,7 @@ _cell           lda scratchByte
                 bne _cell
 _nextBar        dex
                 bpl _bar
-                rts
+_done           rts
 
 barStart        .byte 0,34
 barCache        .byte 255,255

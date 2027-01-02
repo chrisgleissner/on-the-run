@@ -497,6 +497,12 @@ function checkTwoPlayers() {
     tap(RUN_STOP);
     ok("RUN/STOP pauses with the stick held", get("paused") === 1 && text(24).trim() === "PAUSED  FIRE: PLAY ON  RUN/STOP: QUIT",
         [get("paused"), get("state"), peek(LABELS.catchTime), text(24)]);
+    // The bar of a tick that had no time for it must not be drawn over the words.
+    const energy = bytes(ZP.sprintEnergy, 2);
+    poke(ZP.sprintEnergy, energy.map((value) => value ^ 8));
+    step(2);
+    ok("no sprint bar covers the words of a pause", text(24).trim() === "PAUSED  FIRE: PLAY ON  RUN/STOP: QUIT", text(24));
+    poke(ZP.sprintEnergy, energy);
     x = get("playerX");
     step(100);
     ok("nothing moves while paused", get("playerX") === x && get("paused") === 1);
