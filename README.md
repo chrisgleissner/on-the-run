@@ -22,6 +22,12 @@ All three run on a plain C64. None needs a memory expansion.
 
 ## History
 
+### What this game means to me
+
+*On the Run* was my first game; the title of my competition disk says so: `THIS IS MY VERY 1ST GAME!` I learned a lot about assembly language while writing it. Later I moved on to the 8086 and wrote a small Tetris for the DOS command line.
+
+A few years after *On the Run* I began my computer science degree. Making this game sparked my joy in development and was an important step on my way to becoming an engineer. That is why I want to preserve it.
+
 ### The magazine
 
 64'er was a German monthly devoted to the C64. Markt & Technik published it in Haar, on the edge of Munich, from April 1984, and the last issue with editorial content appeared in November 1996. Much of it was made to be used at the keyboard:
@@ -46,9 +52,11 @@ Sources: the [scanned issues at the Internet Archive](https://archive.org/detail
 
 ### Then and now
 
-The [folder of the original](original-2k) holds the program I submitted and its source, which I wrote in 1991 with an assembler on the C64, German comments included. A version of that source for a modern assembler has English names and still produces the same 2,048 bytes. Every build checks this.
+I wrote the game on the C64 itself, in Professional-ASS 1.6, an editor and assembler in one program. Oliver Stiller wrote it in 1988 and Digital Marketing published it. The disk magazine Magic Disk 64 [reviewed it in German](https://magicdisk.untergrund.net/md/MD8912/MD8912-GAME-TEST-ANWENDERPROGRAMME.html), and it has an entry in the [Commodore Languages List](https://telarity.com/~dan/cbm/languages.html). My work disks still hold the assembler next to the source of the game.
 
-For the new versions I use a modern packer, which makes room for more game in the same space. Scripts play them in an emulator and check every video frame. A simulator plays hundreds of matches to measure how strong each rival is. The C64 itself needs no upgrade to run them.
+The [folder of the original](original-2k) holds the program I submitted and that source, German comments included. A second version of the source, with English names, is for [64tass](https://sourceforge.net/projects/tass64/) ([manual](https://tass64.sourceforge.net/)), an assembler that runs on today's computers. It still produces the same 2,048 bytes, and every build checks this. The two new versions are written for 64tass as well.
+
+For the new versions I also use a modern packer, [ZX02](https://github.com/dmsc/zx02), which makes room for more game in the same space. Scripts play them in an emulator and check every video frame. A simulator plays hundreds of matches to measure how strong each rival is. The C64 itself needs no upgrade to run them.
 
 ## The games
 
