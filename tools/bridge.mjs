@@ -194,7 +194,7 @@ async function work(worker) {
         }
     } finally {
         server.close();
-        rmSync(state, { recursive: true, force: true });
+        rmSync(state, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
     }
 }
 await Promise.all(Array.from({ length: Math.min(options.jobs, queue.length) }, (_, worker) => work(worker)));
