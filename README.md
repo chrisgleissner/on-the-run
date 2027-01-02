@@ -16,7 +16,7 @@ Videos with sound: [Original 2K](media/original-2k.mp4) (its border flashes quic
 |---|---:|---|---|
 | [Original 2K](original-2k), 1991 | 2,048 bytes | Two players take turns as hunter and hunted across five stages. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-original-2k.prg) |
 | [New 2K](new-2k), 2026 | 2,042 bytes | One or two players, three layouts with walls, and gold to collect. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-2k.prg) |
-| [New extended](new-extended), 2026 | 31,067 bytes | A climb against eight computer rivals, or ten rounds for two players. Forty arenas, sprints, growing tails, a ghost, eight songs and two halls of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) · [D64](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.d64) |
+| [New extended](new-extended), 2026 | 31,075 bytes | A climb against eight computer rivals, or ten rounds for two players. Forty arenas, sprints, growing tails, a ghost, eight songs and two halls of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) · [D64](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.d64) |
 
 All three run on a plain C64. None needs a memory expansion.
 
@@ -86,7 +86,7 @@ Each stage gives both players a 30-second turn as CHASER. The RUNNER uses port 1
 | Hall of fame | 8 places for one player and 8 for two, saved to disk |
 | Music | 8 songs, about 17 minutes before the first repeats |
 | Sound effects | on the lead voice, or on a second SID of their own |
-| Size | 31,067 bytes packed, for 64 KiB of memory without expansion |
+| Size | 31,075 bytes packed, for 64 KiB of memory without expansion |
 | Video standards | PAL and NTSC, both at 50 game steps per second |
 
 All forty arenas in the order of play. The first game starts at the first one, and every further game against the computer goes on where the last one stopped. Each calls for its own play: long walls to circle, a river with few bridges, rooms with two doors, or open ground where only breath counts.

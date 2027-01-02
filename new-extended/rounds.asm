@@ -26,7 +26,11 @@ firstRound      lda #startLives
                 jsr nextRandom                ; Two people start anywhere.
                 and #31
                 bpl _start
-_climb          lda tour                      ; A climb goes on where the last one stopped, so that all arenas get their turn.
+_climb          ldy demo
+                beq _tour
+                lda #0                        ; The rival of a demonstration decides about its arena.
+                beq _start
+_tour           lda tour                      ; A climb goes on where the last one stopped, so that all arenas get their turn.
                 sec
                 sbc roundIndex
                 bcs _start
