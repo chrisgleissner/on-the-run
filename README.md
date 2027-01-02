@@ -24,13 +24,19 @@ All three run on a plain C64. None needs a memory expansion.
 
 ### What this game means to me
 
-I was in high school when I wrote *On the Run*. It was my first major game and the first one I tried to get published, and I learned a lot about assembly language along the way.
+I got my C64 for Christmas 1986. It was mainly a present for my older brother, who had told our parents he needed it for maths. Very quickly I took command of it. It is an early C64C, still with the long board and removable chips, and it still works.
 
-I coded all of it on the C64 itself, and apart from an assembler I had next to no tools. I still remember drawing the sprites on squared paper, the kind used in maths lessons. To get under the limit of 2,048 bytes, I printed the code on my 9-pin dot matrix printer, again and again, and went through the opcodes on paper to look for ways to optimize it.
+*On the Run* was not my first game, but it was my first major one, and the first of those I tried to get published. I was in high school. At the time I enjoyed games like *Turrican II* and *Katakis*, and playing with friends, with two joysticks. The idea came from the playground, and from wanting to make a game for more than one player. A computer opponent, at least a good one, seemed too hard for 2,048 bytes. I called myself Greez, because I thought the name sounded good.
 
-The reviewers wrote back with suggestions for the gameplay and the sound, and I started a second version. Its source is dated 30 July 1991, with another round of improvements from 10 January 1992. Then I put school first and left that version unfinished.
+I coded everything on the C64 itself. By then I also had a 1541-II floppy drive, another Christmas present, from 1988 or 1989, and a 12-inch monochrome monitor, a Philips BM7502. That screen meant a lot to me. I loved how crisp the image was, and its afterglow took away the flicker, to which I am very sensitive. To my eyes even the best LED screens I have used do not match it. With the computer, the drive and the monitor together I had the best development setup I could wish for. I have kept all three.
 
-Later I moved on to the 8086 and self-published a Tetris clone for the DOS command line. I then went on to study computer science at university. Making this game sparked my joy in development and was an important step on my way to becoming an engineer. That is why I want to preserve it.
+Apart from the assembler I had next to no tools. I drew the sprites on squared maths paper. To get under the limit, I printed the whole game on continuous paper on my 9-pin dot matrix printer, crossed out opcodes with a pen, wrote in others and typed them back into the C64. It took a long time and many printouts. The moment it finally fit was a wonderful feeling. The sound stayed very limited, and I wish I had had more time for it.
+
+For me the C64 was always about the edge of what is possible, never about looking back, and I really wanted multiplexed sprites. The effect fascinated me, and I learned a lot about the machine and about assembly language. But it came with a split screen, and that makes the field so low that it is often very hard to avoid the opponent. For the gameplay, a single screen may have been better.
+
+The reviewers had suggestions for the gameplay and the sound. I started a second version, with gold to collect and mines, and then dropped it. Later I moved to the 8086 and self-published a small Tetris clone for the DOS command line, and I went on to study computer science at university. It was *On the Run* that had sparked my joy in development.
+
+I still feel that excitement, now with modern tools and AI. In the versions of 2026 it was important to me that the original idea lives on, one serpent hunting the other. New 2K still has the split screen. New extended has a single one, with eight computer rivals, eight songs, and the gold.
 
 ### The magazine
 
@@ -56,7 +62,7 @@ Sources: the [scanned issues at the Internet Archive](https://archive.org/detail
 
 ### Then and now
 
-The assembler I used was Professional-ASS 1.6, an editor and assembler in one program. Oliver Stiller wrote it in 1988 and Digital Marketing published it. The disk magazine Magic Disk 64 [reviewed it in German](https://magicdisk.untergrund.net/md/MD8912/MD8912-GAME-TEST-ANWENDERPROGRAMME.html), and it has an entry in the [Commodore Languages List](https://telarity.com/~dan/cbm/languages.html). My work disks still hold the assembler next to the source of the game.
+The assembler I used was Professional-ASS 1.6, an editor and assembler in one program. Oliver Stiller wrote it in 1988 and Digital Marketing published it. The disk magazine Magic Disk 64 [reviewed it in German](https://magicdisk.untergrund.net/md/MD8912/MD8912-GAME-TEST-ANWENDERPROGRAMME.html), and it has an entry in the [Commodore Languages List](https://telarity.com/~dan/cbm/languages.html). My work disks still hold the assembler next to the source of the game. They also hold the unfinished second version. The comments in its source date the work on it to 30 July 1991 and 10 January 1992.
 
 The [folder of the original](original-2k) holds the program I submitted and that source, German comments included. A second version of the source, with English names, is for [64tass](https://sourceforge.net/projects/tass64/) ([manual](https://tass64.sourceforge.net/)), an assembler that runs on today's computers. It still produces the same 2,048 bytes, and every build checks this. The two new versions are written for 64tass as well.
 
