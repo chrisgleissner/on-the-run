@@ -85,7 +85,7 @@ class Server {
         writeFileSync(config, JSON.stringify({ vice: { exe: process.env.VICE_BINARY ?? "x64sc" } }));
         this.pending = new Map();
         this.nextId = 1;
-        this.process = spawn("nice", ["-n", "10", "npx", "-y", process.env.C64BRIDGE_PACKAGE ?? "c64bridge@latest"], {
+        this.process = spawn("nice", ["-n", process.env.NICE ?? "10", "npx", "-y", process.env.C64BRIDGE_PACKAGE ?? "c64bridge@latest"], {
             cwd: root,
             detached: true,
             stdio: ["pipe", "pipe", "ignore"],
@@ -194,7 +194,7 @@ async function work(worker) {
         }
     } finally {
         server.close();
-        rmSync(state, { recursive: true, force: true });
+        rmSync(state, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
     }
 }
 await Promise.all(Array.from({ length: Math.min(options.jobs, queue.length) }, (_, worker) => work(worker)));

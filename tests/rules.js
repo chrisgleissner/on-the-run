@@ -816,6 +816,21 @@ function extendedRules() {
             [score(0), get("serpentLength")].join("/"));
         ok("the points pop up in sprite 7", peek(LABELS.popupTime) === CONST.popupTicks &&
             (run(1), Boolean(peek(0xd015) & 128)), [peek(LABELS.popupTime), peek(0xd015)]);
+        // Finds pay more in later rounds, up to round 19. The pop-up shows the same number.
+        const shown = () => bytes(LABELS.popupText, 3).map((code) => String.fromCharCode(code)).join("");
+        const paid = [];
+        for (const [round, slot] of [[1, 0], [1, 2], [7, 0], [7, 2], [12, 0], [12, 2], [19, 2], [20, 0], [34, 2]]) {
+            clearScores();
+            poke(LABELS.round, Math.floor(round / 10) * 16 + round % 10);
+            set("goldPositionX", get("playerX"), slot);
+            set("goldPositionY", get("playerY"), slot);
+            run(1);
+            const want = (slot === 2 ? 50 : 10) * Math.min(round, 19);
+            if (score(0) !== want || Number(shown().replace("+", "")) !== want) paid.push([round, slot, score(0), shown()].join("/"));
+        }
+        poke(LABELS.round, 1);
+        set("serpentLength", 12);
+        ok("gold and stars pay by the round", !paid.length, paid.join(" "));
         set("goldPositionX", 144);  // The new piece must not lie in the way.
         set("goldPositionY", 84);
         joy2("right");
@@ -1409,6 +1424,15 @@ function extendedRules() {
                 get("danger") === Math.min(rival, 4) && peek(LABELS.chosenRival) === rival,
                 [get("rival"), get("roundIndex"), peek(LABELS.round), get("danger")]);
         }
+        // A climb goes on with the arena after the last one of the climb before.
+        poke(LABELS.tour, 38);
+        const visited = [];
+        for (const rival of [0, 3, 7]) {
+            start(rival);
+            visited.push(peek(LABELS.arena));
+        }
+        ok("every climb starts where the last one stopped", visited.join() === "38,39,0" && peek(LABELS.tour) === 1,
+            [visited, peek(LABELS.tour)].join("/"));
         const arenas = new Set();
         for (let match = 0; match < 6; match++) {
             start();
@@ -1440,7 +1464,7 @@ function extendedRules() {
             set("goldPositionX", x ? 120 : 20);
             set("goldPositionY", x ? 60 : 30);
             run(1);
-            const gold = Math.min(before + 10, 99990);
+            const gold = Math.min(before + 190, 99990);
             ok("gold on " + before + " gives " + gold, score(x) === gold, score(x));
             catchFixture(x);
             run(1);
@@ -1525,7 +1549,7 @@ function extendedRules() {
                 const priorityStart = peek(LABELS.effectLow + priority) + 256 * peek(LABELS.effectHigh + priority);
                 ok(name + (wins ? " replaces " : " yields to ") + "priority " + sounding,
                     wins ? got[0] === priority && (got[1] === priorityStart || got[1] === priorityStart + 6)
-                        : got[0] === sounding && got[1] === soundingStart && got[2] <= 30 && got[2] >= 28, got);
+                        : got[0] === sounding && got[1] === soundingStart && got[2] <= 30 && got[2] >= 27, got);  // A tick can hold three sound ticks on NTSC.
             }
         }
     }

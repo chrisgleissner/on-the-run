@@ -376,7 +376,7 @@ famous          .macro
                 .text \1
                 .byte \2,\3,\4
                 .endmacro
-careerDefaults  .byte $4f,$54,$52,2           ; Mark and version of the file.
+careerDefaults  .byte $4f,$54,$52,3           ; Mark and version of the file.
                 .byte 0                       ; The first match starts with the first rival.
                 .famous "ACE",$05,$00,$08
                 .famous "SID",$03,$50,$07

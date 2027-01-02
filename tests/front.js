@@ -247,7 +247,7 @@ function checkMenu() {
     // Help.
     moveTo(3);
     press("fire");
-    const pages = ["THE RING MARKS THE CHASER", "GOLD: 10 POINTS", "THE GHOST FREEZES WHO IT TOUCHES"];
+    const pages = ["THE RING MARKS THE CHASER", "GOLD: 10 X ROUND", "THE GHOST FREEZES WHO IT TOUCHES"];
     ok("help opens on its first page", panel() === 2 && text(15, 8).startsWith(pages[0]), line(15));
     ok("the help pictures are shown", (peek(0xd015) & 7) === 7, peek(0xd015));
     // A press turns to the next page; the one after the last returns to the menu.

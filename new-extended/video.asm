@@ -300,11 +300,21 @@ movePopup       lda popupTime
                 dec spriteY+7
 _done           rts
 
-; Announce points above a head. In: A tens below ten, X player. X preserved. Clobbers: A, Y.
-showPoints      ora #"0"
+; Announce points above a head. In: A tens in packed decimal, X player. X preserved. Clobbers: A, Y.
+showPoints      pha
+                lsr
+                lsr
+                lsr
+                lsr
+                beq _plus
+                ora #"0"
+                bne _first
+_plus           lda #"+"
+_first          sta popupText
+                pla
+                and #15
+                ora #"0"
                 sta popupText+1
-                lda #"+"
-                sta popupText
                 lda #"0"
                 sta popupText+2
 

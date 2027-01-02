@@ -503,11 +503,11 @@ helpOne         .byte 15,8,whiteColour
                 .text "LOSE ONE: A LIFE IS GONE",0
                 .byte 255
 helpTwo         .byte 15,8,whiteColour
-                .text "GOLD: 10 POINTS",0
+                .text "GOLD: 10 X ROUND",0
                 .byte 16,8,lightGreyColour
                 .text "BUT YOUR TAIL GROWS",0
                 .byte 18,8,whiteColour
-                .text "STAR: 50 POINTS",0
+                .text "STAR: 50 X ROUND",0
                 .byte 19,8,lightGreyColour
                 .text "AND A FULL BREATH",0
                 .byte 21,8,whiteColour
