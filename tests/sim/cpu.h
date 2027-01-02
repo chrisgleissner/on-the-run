@@ -1,5 +1,5 @@
 /* A small 6502 with just enough of a C64 around it to run the packed game: RAM, memory port,
-   raster line, joysticks. Bad lines steal their cycles; sprites and sound are left out. Set irqVector to
+   raster line, joysticks. Bad lines steal their cycles; sound is left out, and sprites take time only with spriteSteal. Set irqVector to
    the game's raster interrupt to have it at the lines of a match. */
 #include <stdint.h>
 #include <stdio.h>
@@ -13,17 +13,32 @@ typedef struct {
 enum {C=1, Z=2, I=4, D=8, B=16, U=32, V=64, N=128};
 static inline int ioVisible(Machine *c) { return (c->m[1] & 4) && (c->m[1] & 3); }
 static inline int romVisible(Machine *c) { return c->m[1] & 2; }
+static int spriteSteal;
+/* Cycles that the sprites take from a line: two for each, and up to three to claim the bus. */
+static inline int spriteCycles(Machine *c) {
+    int last = -9, taken = 0, on = c->io[0x15], tall = c->io[0x17], y = c->line;
+    for (int i = 0; i < 8; i++) if (on >> i & 1) {
+        int row = (y - c->io[2 * i + 1]) & 255;
+        if (y < 256 && row < (tall >> i & 1 ? 42 : 21)) { taken += last == i - 1 ? 2 : last == i - 2 ? 4 : 5; last = i; }
+    }
+    return taken;
+}
 /* Follow the raster; a bad line takes 40 cycles away as it starts. */
 static inline void follow(Machine *c) {
     while (c->cycles >= c->lineEnd) {
         c->lineEnd += c->perLine; if (++c->line >= c->lines) c->line = 0;
         if (c->line >= 51 && c->line < 251 && !((c->line - 51) & 7)) c->cycles += 40;
+        if (spriteSteal) c->cycles += spriteCycles(c);
     }
 }
 static inline int rasterLine(Machine *c) { return c->line; }
 /* Skip the wait for a raster line. */
 static u16 irqVector; static int irqLine = 61;
 static inline void waitLine(Machine *c, int line) { while (c->line != line && !(irqVector && c->line == irqLine)) { c->cycles = c->lineEnd; follow(c); } }
+/* Skip the wait for the next tick. A tick that ended late starts the next one at once, before the field is shown. */
+static inline void waitTick(Machine *c, int line, int late) {
+    if (!late || (c->line >= 30 && c->line < line)) waitLine(c, line);
+}
 static u8 rd(Machine *c, u16 a) {
     if (a < 0xd000) return c->m[a];
     if (a < 0xe000) {

@@ -25,6 +25,8 @@ jobs:
           64tass --version
       - name: Build the three versions, check their size limits and the original
         run: ./build.sh
+      - name: Check the strength of the rivals
+        run: python3 tests/strength.py
       - name: Checksums
         run: sha256sum build/*.prg
       - uses: actions/upload-artifact@v4

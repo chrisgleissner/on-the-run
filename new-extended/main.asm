@@ -10,9 +10,16 @@ enterTitle      jsr quietScreen               ; Read the career first: the drive
 ; Wait for the frame raster and run the PAL-rate game on either video standard.
 ; In: video timing state. Out: game step or display-only tick.
 ; Clobbers: A, X, Y.
+; A tick that ends a little late starts the next one before the beam reaches the field, and no frame is lost.
 main            lda #frameRaster
--               cmp vicRaster
+-               ldy framesPassed
+                beq +
+                ldx vicRaster                 ; The lines from 256 on count from zero as well.
+                cpx #latestStart
+                bcc _start
++               cmp vicRaster
                 bne -
+_start
                 inc videoFrame
                 jsr updateSprites
                 ldx #0

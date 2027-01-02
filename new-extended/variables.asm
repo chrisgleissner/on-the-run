@@ -231,6 +231,9 @@ arenaStart              .fill 1   ; Arena of round 1.
 planMissed              .fill 1   ; Set when a computer had no time for its plan.
 turnWinner              .fill 1
 burstOwner              .fill 1   ; Index of the serpent that bursts.
+sweepPlace              .fill 1   ; Next stamp to look at, counted from the tail.
+sweepLeft               .fill 1
+burstWaits              .fill 1   ; Set while an earlier bite is erased first.
 turnChaser              .fill 1   ; Who chased in the turn that has just ended.
         ; paint.asm
 arena                   .fill 1   ; Index of the current arena.

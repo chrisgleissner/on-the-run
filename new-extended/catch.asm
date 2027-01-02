@@ -17,7 +17,15 @@ catchFrame      dec catchTime
                 cmp #celebrationTicks
                 beq drawCatch
                 pha
+                lda burstWaits                ; The rest of an earlier bite goes twice as fast.
+                beq +
                 jsr eraseCut
+                lda cutCount
+                bne +
+                ldx burstOwner
+                jsr burstSerpent
++               jsr eraseCut
+                jsr sweepCells
                 pla
                 sec
                 sbc #celebrationTicks-shakeTicks

@@ -144,6 +144,7 @@ node tools/bridge.mjs --both --disk '{"files":[]}' tests/career.js
 | [`career.js`](tests/career.js) | Saving and loading on a disk, a missing drive and a write-protected disk. |
 | [`recover.js`](tests/recover.js) | Recovery of a save that stopped before its last step. |
 | [`timing.js`](tests/timing.js) | Lost frames and the slowest tick per level. `--set ARENA=0..39` runs all arenas. |
+| [`strength.py`](tests/strength.py) | The strength of two rivals against a simulated good player on the 6502 simulator. It fails when a change makes them weaker or stronger. |
 | [`flicker.js`](tests/flicker.js) | The colours behind the title: every line of every frame, and the start of the timer that places them. |
 | [`soak.js`](tests/soak.js) | Repeated matches with randomized steering and checks for progress and field bounds. |
 | [`play.js`](tests/play.js) | Full matches with simulated players. New 2K also measures intervals between TAGs in computer-only matches. |
@@ -152,7 +153,7 @@ node tools/bridge.mjs --both --disk '{"files":[]}' tests/career.js
 | [`sid.js`](tests/sid.js) | Stable SID master volume and hum gates through effects, with smooth distance fades in both new versions. |
 | [`sound.py`](tests/sound.py) | PAL WAV checks for distance levels, gold and TAG peak margins, and the coin-ending thump on either SID model. |
 
-[`tests/sim`](tests/sim) runs the packed game on a small 6502 simulator, several hundred matches in minutes. `play.c` plays New extended with simulated people from beginner to expert and prints every turn; the clock and pace tables in [`rounds.asm`](new-extended/rounds.asm) come from its results. `trails.c` compares the field with the trails at every tick:
+[`tests/sim`](tests/sim) runs the packed game on a small 6502 simulator, several hundred matches in minutes. `play.c` plays New extended with simulated people from beginner to expert and prints every turn; the clock and pace tables in [`rounds.asm`](new-extended/rounds.asm) come from its results. `trails.c` compares the field with the trails at every tick. `pace.c` counts the lost frames of two computers in every arena, and `rates.py` prints how often a simulated person wins against each rival:
 
 ```
 gcc -O3 -o build/play tests/sim/play.c -lm

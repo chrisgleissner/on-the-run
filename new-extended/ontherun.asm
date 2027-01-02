@@ -33,6 +33,7 @@ storeOne
         .include "scoring.asm"
         .include "ghost.asm"
         .include "gold.asm"
+        .include "cells.asm"
         .include "tables.asm"
         .cerror * > characterRam, "game overlaps the character set"
         * = characterRam

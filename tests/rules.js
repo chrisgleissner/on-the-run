@@ -382,7 +382,7 @@ function extendedRules() {
     };
     const finishPainting = () => {
         for (let w = 0; w < CONST.windowCount; w++) {
-            if (peek(CONST.windowRight + w)) call(LABELS.paintWindow, { x: w });
+            if (peek(LABELS.windowRight + w)) call(LABELS.paintWindow, { x: w });
         }
     };
     const cellOf = ([x, y]) => 40 * (y >> 2) + (x >> 2);
@@ -554,7 +554,7 @@ function extendedRules() {
             picture.fill(0, 8 * cell, 8 * cell + 8);
             poke(0xd800 + cell, colour);
         });
-        poke(CONST.windowRight, new Uint8Array(CONST.windowCount));
+        poke(LABELS.windowRight, new Uint8Array(CONST.windowCount));
         for (let y = minY - 1; y <= maxY + 1; y++) {
             const counts = new Uint8Array(80);
             for (let x = 0; x < 160; x++) {
@@ -1797,7 +1797,7 @@ function extendedRules() {
             // The painter may leave a part for the next tick.
             const waiting = (x, y) => {
                 const [left, top, right, bottom] = ["Left", "Top", "Right", "Bottom"]
-                    .map((side) => bytes(CONST["window" + side], CONST.windowCount));
+                    .map((side) => bytes(LABELS["window" + side], CONST.windowCount));
                 return right.some((edge, w) => edge && x >= left[w] && x <= edge && y >= top[w] && y <= bottom[w]);
             };
             full();
