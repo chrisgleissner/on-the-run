@@ -28,6 +28,8 @@ I was in high school when I wrote *On the Run*. It was my first major game and t
 
 I coded all of it on the C64 itself, and apart from an assembler I had next to no tools. I still remember drawing the sprites on squared paper, the kind used in maths lessons. To get under the limit of 2,048 bytes, I printed the code on my 9-pin dot matrix printer, again and again, and went through the opcodes on paper to look for ways to optimize it.
 
+The reviewers wrote back with suggestions for the gameplay and the sound, and I started a second version. Its source is dated 30 July 1991, with another round of improvements from 10 January 1992. Then I put school first and left that version unfinished.
+
 Later I moved on to the 8086 and self-published a Tetris clone for the DOS command line. I then went on to study computer science at university. Making this game sparked my joy in development and was an important step on my way to becoming an engineer. That is why I want to preserve it.
 
 ### The magazine
