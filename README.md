@@ -2,7 +2,7 @@
 
 *On the Run* is a game of tag for the Commodore 64. Two serpents share a field: one hunts, the other runs.
 
-Christian Gleissner began it on 5 May 1991 and entered it in the 2K competition of the German magazine 64'er, where a whole program had to fit into 2,048 bytes. This repository preserves that game byte for byte. It also holds two new versions from 2026, made with modern tools for the same computer: one that keeps to the 2 KB limit, and a larger one with forty arenas, eight computer rivals and music.
+I began it on 5 May 1991 and entered it in the 2K competition of the German magazine 64'er, where a whole program had to fit into 2,048 bytes. This repository preserves my game byte for byte. It also holds two new versions from 2026, which I made with modern tools for the same computer: one that keeps to the 2 KB limit, and a larger one with forty arenas, eight computer rivals and music.
 
 [![New extended in play](media/new-extended.gif)](media/new-extended.mp4)
 
@@ -40,15 +40,15 @@ All three run on a plain C64. None needs a memory expansion.
 | First winners printed | Issue 1/1991: *Crash Ball*, *Vier gewinnt* (Connect Four) and *Cross-Reference* |
 | Prizes at the start | 400, 300, 200 and 100 marks, for up to four programs a month |
 | Followed by | A 5 KB competition, from early 1993 |
-| End | No announcement found. The last 2K program found is in issue 5/1994. |
+| End | I found no announcement. The last 2K program I found is in issue 5/1994. |
 
 Sources: the [scanned issues at the Internet Archive](https://archive.org/details/64er_1990_10), the [C64-Wiki](https://www.c64-wiki.com/wiki/64'er) and the [German Wikipedia](https://de.wikipedia.org/wiki/64%E2%80%99er).
 
 ### Then and now
 
-The [folder of the original](original-2k) holds the submitted program and its source, written in 1991 with an assembler on the C64, German comments included. A version of that source for a modern assembler has English names and still produces the same 2,048 bytes. Every build checks this.
+The [folder of the original](original-2k) holds the program I submitted and its source, which I wrote in 1991 with an assembler on the C64, German comments included. A version of that source for a modern assembler has English names and still produces the same 2,048 bytes. Every build checks this.
 
-For the new versions, a modern packer makes room for more game in the same space. Scripts play them in an emulator and check every video frame. A simulator plays hundreds of matches to measure how strong each rival is. The C64 itself needs no upgrade to run them.
+For the new versions I use a modern packer, which makes room for more game in the same space. Scripts play them in an emulator and check every video frame. A simulator plays hundreds of matches to measure how strong each rival is. The C64 itself needs no upgrade to run them.
 
 ## The games
 
