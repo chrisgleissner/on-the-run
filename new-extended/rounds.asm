@@ -101,13 +101,13 @@ huntPace        .byte 130,130,131,133,136,138,154,158,174,178,184,188
                 .byte 216,220,222,226,230,235,240,245,248,250,252,255
 
 ; Let the body of a caught serpent fall to pieces from its tail on. It starts the next turn short.
-; In: X serpent. Out: detached segments queued. Clobbers: A, Y; X preserved.
+; An earlier bite has to be gone first, for the tail has moved on since then: catchFrame erases the rest of it
+; and comes back here.
+; In: X serpent. Out: detached segments queued, or burstWaits set. Clobbers: A, Y; X preserved.
 burstSerpent    stx burstOwner
--               lda cutCount                  ; Finish an earlier bite: the tail has moved on since then.
-                beq +
-                jsr eraseCut
-                jmp -
-+               ldx burstOwner
+                lda cutCount
+                sta burstWaits
+                bne _done
                 lda visibleLength,x
                 sec
                 sbc #minimumLength

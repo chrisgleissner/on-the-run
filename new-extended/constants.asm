@@ -148,6 +148,7 @@ lightRedColour = 10
 greyColour = 12
 lightGreyColour = 15
 spritePointerOffset = $3f8
+latestStart = 20                    ; From here on a late tick would move the sprites while the beam shows them.
 frameRaster = 249
 ntscPhaseCount = 6
 vicTextControlY = $1b

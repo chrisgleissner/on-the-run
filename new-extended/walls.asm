@@ -82,6 +82,7 @@ prepareLevel
                 sta burstTime
                 sta starFlight
                 sta cutCount
+                sta burstWaits
                 sta popupTime
                 sta catchTime
                 sta tagArmed

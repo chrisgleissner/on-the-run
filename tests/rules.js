@@ -382,7 +382,7 @@ function extendedRules() {
     };
     const finishPainting = () => {
         for (let w = 0; w < CONST.windowCount; w++) {
-            if (peek(CONST.windowRight + w)) call(LABELS.paintWindow, { x: w });
+            if (peek(LABELS.windowRight + w)) call(LABELS.paintWindow, { x: w });
         }
     };
     const cellOf = ([x, y]) => 40 * (y >> 2) + (x >> 2);
@@ -554,7 +554,7 @@ function extendedRules() {
             picture.fill(0, 8 * cell, 8 * cell + 8);
             poke(0xd800 + cell, colour);
         });
-        poke(CONST.windowRight, new Uint8Array(CONST.windowCount));
+        poke(LABELS.windowRight, new Uint8Array(CONST.windowCount));
         for (let y = minY - 1; y <= maxY + 1; y++) {
             const counts = new Uint8Array(80);
             for (let x = 0; x < 160; x++) {
@@ -1271,12 +1271,20 @@ function extendedRules() {
             const banner = () => bytes(CONST.bannerScreen + 40, 920);
             const written = banner().some((code) => code !== 32);
             let shown = null;
+            let waits = null;
+            at(LABELS.prepareLevel, () => {       // A match can end while the rest of a bite is still erased.
+                poke(LABELS.burstWaits, 1);
+                return false;
+            });
             at(LABELS.levelBanner, () => {
                 shown = banner();
+                waits = peek(LABELS.burstWaits);
                 return false;
             });
             celebrate();
             at(LABELS.levelBanner, null);
+            at(LABELS.prepareLevel, null);
+            ok("no burst of an earlier turn waits after prepareLevel", waits === 0, waits);
             ok("no old round number is left on the banner screen after prepareLevel",
                 written && shown !== null && shown.every((code) => code === 32),
                 [written, shown && shown.filter((code) => code !== 32).length]);
@@ -1797,7 +1805,7 @@ function extendedRules() {
             // The painter may leave a part for the next tick.
             const waiting = (x, y) => {
                 const [left, top, right, bottom] = ["Left", "Top", "Right", "Bottom"]
-                    .map((side) => bytes(CONST["window" + side], CONST.windowCount));
+                    .map((side) => bytes(LABELS["window" + side], CONST.windowCount));
                 return right.some((edge, w) => edge && x >= left[w] && x <= edge && y >= top[w] && y <= bottom[w]);
             };
             full();
@@ -2272,7 +2280,7 @@ function extendedRules() {
         run(20, () => { seen.add(peek(LABELS.fieldShake)); });
         ok("an escape keeps both bodies and the field still", get("visibleLength") === 20 && !get("cutCount") &&
             [...seen].join() === "0" && peek(LABELS.turnWinner) === 0, [get("visibleLength"), [...seen]]);
-        // A catch while a bite is still falling off: the rest of the bite goes at once, the body bursts.
+        // A catch while a bite is still falling off: the rest of the bite goes twice as fast, then the body bursts.
         start();
         fixture([[74, 33], [53, 29]], [long(33), repeat(8, [133, 67])], [20, 8]);
         set("chaser", 1);
@@ -2282,9 +2290,13 @@ function extendedRules() {
         set("playerX", get("playerX") + 5, 1);
         set("playerY", get("playerY"), 1);
         run(1);
-        ok("a catch right after a bite finishes it and drops the rest", falling > 1 && left > 2 &&
-            peek(LABELS.catchTime) > 0 && get("visibleLength") === 2 && get("cutCount") === left - 2,
+        ok("a catch right after a bite first waits for the rest of it", falling > 1 && left > 2 &&
+            peek(LABELS.catchTime) > 0 && get("visibleLength") === left && peek(LABELS.burstWaits) > 0,
             [falling, left, get("cutCount"), peek(LABELS.catchTime)]);
+        run(falling, () => !peek(LABELS.burstWaits));
+        ok("then the body bursts, soon after", get("visibleLength") === 2 && get("cutCount") === left - 3 &&
+            CONST.celebrationTicks - peek(LABELS.catchTime) <= (falling >> 1) + 2,
+            [get("visibleLength"), get("cutCount"), peek(LABELS.catchTime)]);
         run(left);
         checkFieldOnly("after bite and burst");
 

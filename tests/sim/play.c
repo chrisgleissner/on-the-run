@@ -57,7 +57,7 @@ int main(int n, char **a) {
     static u8 image[65536]; const char *s = a[2]; FILE *f = fopen(a[1], "rb"); u8 h[2]; fread(h, 1, 2, f); fread(image + 0x801, 1, 40000, f);
 #define A(v) u16 v = sym(s, #v)
     A(state); A(rival); A(chaser); A(playerX); A(playerY); A(goldPositionX); A(goldPositionY); A(score); A(scoreHundreds); A(danger); A(levelPause); A(sprintEnergy);
-    A(ghostX); A(ghostY); A(ghostRest); A(ghostFreeze); A(updateMatch); A(startMatch); A(main); A(wallMap); A(headStart); A(goldCount); A(biteCount); A(headGap); A(randomSeed);
+    A(ghostX); A(ghostY); A(ghostRest); A(ghostFreeze); A(updateMatch); A(startMatch); A(main); A(wallMap); A(headStart); A(goldCount); A(biteCount); A(headGap); A(framesPassed); A(randomSeed);
     A(titleInput); A(fleePace); A(mode); A(demo); A(catchTime); A(endTurn); A(turn); A(lives); A(roundIndex); A(levelElapsed);
     int who = atoi(a[3]), spare = getenv("FREE") ? atoi(getenv("FREE")) : 0, ntsc = getenv("NTSC") != 0;
     const Skill *k = 0; for (int i = 0; i < 4; i++) if (!strcmp(skills[i].name, a[4])) k = &skills[i];
@@ -70,10 +70,10 @@ int main(int n, char **a) {
         if (getenv("PACE")) memset(c.m + fleePace, atoi(getenv("PACE")), 48);     /* Both tables follow each other. */
         c.m[256 + c.s--] = (main - 1) >> 8; c.m[256 + c.s--] = (main - 1); c.pc = startMatch;
         long t = 0; int stick = 0, wait = 0, was = 0, ghosted[2] = {0}, froze[2] = {0}, freeTicks = 0, gapSum = 0, near = 0, slow = 0; uint64_t began = 0; char log[4000] = "", *l = log;
-        irqVector = 0; while (c.m[state] != 1 || c.pc != main) step(&c);
+        irqVector = 0; spriteSteal = 1; while (c.m[state] != 1 || c.pc != main) step(&c);
         irqVector = sym(s, "hardwareRasterIrq");
         while (1) {
-            if (c.pc == main + 2) { long d = c.cycles - began; if (began && !c.m[levelPause] && !c.m[catchTime] && d > c.lines * c.perLine) slow++; waitLine(&c, c.m[main + 1]); began = c.cycles; }
+            if (c.pc == main + 2) { long d = c.cycles - began; if (began && !c.m[levelPause] && !c.m[catchTime] && d > c.lines * c.perLine) slow++; waitTick(&c, c.m[main + 1], c.m[framesPassed]); began = c.cycles; }
             if (c.pc == endTurn) { l += sprintf(l, " %d%c%c%d", c.m[roundIndex] + 1, c.m[turn] ? 'r' : 'c', c.x ? '-' : '+', c.m[levelElapsed]); if (spare) c.m[lives] = 3; }
             if (c.pc == updateMatch) {
                 View *v = &seen[t % HIST];

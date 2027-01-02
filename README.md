@@ -12,7 +12,7 @@ Videos with sound: [Original 2K](media/original-2k.mp4), [New 2K](media/new-2k.m
 |---|---:|---|---|
 | [Original 2K](original-2k) | 2,048 bytes | Two players alternate roles between rounds across five stages. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-original-2k.prg) |
 | [New 2K](new-2k) | 2,042 bytes | One or two players, three layouts, one piece of gold at a time. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-2k.prg) |
-| [New extended](new-extended) | 30,816 bytes | A climb through ever harder rounds against eight computer rivals, or ten rounds for two players. Forty arenas, gold, stars, growing tails, sprinting, a ghost that hunts the RUNNER, eight songs, and two halls of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) · [D64](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.d64) |
+| [New extended](new-extended) | 31,025 bytes | A climb through ever harder rounds against eight computer rivals, or ten rounds for two players. Forty arenas, gold, stars, growing tails, sprinting, a ghost that hunts the RUNNER, eight songs, and two halls of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) · [D64](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.d64) |
 
 ZX02 compresses the New 2K file to fit 2,048 bytes. The 1991 original is uncompressed. The extended build uses ZX02 twice. The whole program is packed, and inside it the songs, the arenas, the title picture and the code of the title are packed again and unpacked when they are needed. It runs on a C64 with 64 KiB and needs no memory expansion.
 
@@ -50,7 +50,7 @@ Each stage gives both players a 30-second turn as CHASER. The RUNNER uses port 1
 | Hall of fame | 8 places for one player and 8 for two, saved to disk |
 | Music | 8 songs, about 17 minutes before the first repeats |
 | Sound effects | on the lead voice, or on a second SID of their own |
-| Size | 30,816 bytes packed, for 64 KiB of memory without expansion |
+| Size | 31,025 bytes packed, for 64 KiB of memory without expansion |
 | Video standards | PAL and NTSC, both at 50 game steps per second |
 
 All forty arenas, in the order of the rounds:
@@ -144,6 +144,7 @@ node tools/bridge.mjs --both --disk '{"files":[]}' tests/career.js
 | [`career.js`](tests/career.js) | Saving and loading on a disk, a missing drive and a write-protected disk. |
 | [`recover.js`](tests/recover.js) | Recovery of a save that stopped before its last step. |
 | [`timing.js`](tests/timing.js) | Lost frames and the slowest tick per level. `--set ARENA=0..39` runs all arenas. |
+| [`strength.py`](tests/strength.py) | The strength of two rivals against a simulated good player on the 6502 simulator. It fails when a change makes them weaker or stronger. |
 | [`flicker.js`](tests/flicker.js) | The colours behind the title: every line of every frame, and the start of the timer that places them. |
 | [`soak.js`](tests/soak.js) | Repeated matches with randomized steering and checks for progress and field bounds. |
 | [`play.js`](tests/play.js) | Full matches with simulated players. New 2K also measures intervals between TAGs in computer-only matches. |
@@ -152,7 +153,7 @@ node tools/bridge.mjs --both --disk '{"files":[]}' tests/career.js
 | [`sid.js`](tests/sid.js) | Stable SID master volume and hum gates through effects, with smooth distance fades in both new versions. |
 | [`sound.py`](tests/sound.py) | PAL WAV checks for distance levels, gold and TAG peak margins, and the coin-ending thump on either SID model. |
 
-[`tests/sim`](tests/sim) runs the packed game on a small 6502 simulator, several hundred matches in minutes. `play.c` plays New extended with simulated people from beginner to expert and prints every turn; the clock and pace tables in [`rounds.asm`](new-extended/rounds.asm) come from its results. `trails.c` compares the field with the trails at every tick:
+[`tests/sim`](tests/sim) runs the packed game on a small 6502 simulator, several hundred matches in minutes. `play.c` plays New extended with simulated people from beginner to expert and prints every turn; the clock and pace tables in [`rounds.asm`](new-extended/rounds.asm) come from its results. `trails.c` compares the field with the trails at every tick. `pace.c` counts the lost frames of two computers in every arena, and `rates.py` prints how often a simulated person wins against each rival:
 
 ```
 gcc -O3 -o build/play tests/sim/play.c -lm

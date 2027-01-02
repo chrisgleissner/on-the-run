@@ -2,11 +2,11 @@
 ; in which the stamps came: outer corners are rounded, and the light from the upper left falls on every
 ; pixel without a neighbour above or to the left. Turns, reversals and crossings therefore stay clean.
 ;
-; changeRectangle collects what has changed in five windows: behind both heads, at both tails and at a cut
+; changeRectangle collects what has changed in windows: five for both heads, both tails and a cut
 ; tail. The painter takes the heads first and the others in turn, a column of bytes at a time, as long as the
 ; beam leaves it the time.
 
-windowCount     = 8
+windowCount     = 20
 firstSpare      = 5                           ; Windows from here on take what has become too large elsewhere.
 windowWidth     = 16
 windowHeight    = 12
@@ -14,14 +14,10 @@ doubleLines     = 20
 firstLook       = 2                           ; Rows of the first and the second player in the buffers.
 secondLook      = 18
 
-; The row behind the counts stays empty, for the pixels below the last one. The buffers and the windows follow it.
+; The row behind the counts stays empty, for the pixels below the last one. The buffers follow it.
 bodyShape       = coverageBlocks[0]+(coverageRows+1)*coverageWidth
 bodyLight       = bodyShape+32
-windowLeft      = bodyLight+32
-windowTop       = windowLeft+windowCount
-windowRight     = windowTop+windowCount       ; Zero marks an empty window.
-windowBottom    = windowRight+windowCount
-                .cerror windowBottom+windowCount > coverageLimits[0], "the buffers leave the area of the counts"
+                .cerror bodyLight+32 > coverageLimits[0], "the buffers leave the area of the counts"
 
 ; Paint what waits, in turn, until the time of this tick is used up. Clobbers: A, X, Y.
 paintSerpents   lda state                     ; The result uses the same memory.

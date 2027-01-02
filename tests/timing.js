@@ -1,5 +1,6 @@
-// Measure how long each tick of two computers takes, that PAL loses at most 25 video frames in a run of 1700 and
-// that NTSC keeps at least 0.80 ticks per video frame. Every lost frame is logged.
+// Measure how long each tick of two computers takes, that PAL loses at most 4 video frames in a run of 1700 and
+// that NTSC keeps at least 0.81 ticks per video frame. Every lost frame is logged.
+// A tick that ends a few lines late starts the next one before the beam reaches the field: that loses no frame.
 // The title starts the demonstration by itself. The test only skips the pages before it and
 // chooses the rival: LEVEL 0 to 4 plays rival 3 to 7. ARENA 0 to 39 puts any arena under every round.
 //
@@ -29,7 +30,9 @@ for (let round = 0; round < rounds; round++) {
     if (!peek(ZP.demo)) throw new Error("no demonstration started");
     const height = peek(ZP.videoStandard) ? 312 : 263;
     at(MAIN, (registers) => {
-        const used = (registers.line - 249 + height) % height;
+        // The interrupt at line 241 has come, and the line of the next tick has passed: this one ran into the next frame.
+        const late = peek(LABELS.framesPassed) && !(registers.line >= 241 && registers.line < 249);
+        const used = (registers.line - 249 + height) % height + (late ? height : 0);
         histogram[used >> 4] = (histogram[used >> 4] ?? 0) + 1;
         if (used > worst) {
             worst = used;
@@ -39,6 +42,8 @@ for (let round = 0; round < rounds; round++) {
     });
     let video = peek(ZP.videoFrame);
     let tick = peek(ZP.frame);
+    let debt = lost;
+    const debts = [lost];
     const started = frame;
     run(1700, () => {
         const next = peek(ZP.videoFrame);
@@ -53,8 +58,13 @@ for (let round = 0; round < rounds; round++) {
             playTicks += (peek(ZP.frame) - tick) & 255;
         }
         tick = peek(ZP.frame);
-        if (peek(ZP.videoStandard) && next !== ((video + 1) & 255) && peek(ZP.demo) && !building) {
-            lost++;
+        // A late start counts its frame after the end of this one, and a later frame makes up for it. What the
+        // game has not made up for within eight frames is lost.
+        if (peek(ZP.demo) && !building) debt += 1 - ((next - video) & 255);
+        debts.push(debt);
+        if (debts.length > 8) debts.shift();
+        if (peek(ZP.videoStandard) && Math.min(...debts) > lost) {
+            lost = Math.min(...debts);
             log(`lost in arena ${peek(LABELS.arena)} pause ${peek(ZP.levelPause)} catch ${peek(LABELS.catchTime)} lead ${peek(ZP.headStart)}`);
         }
         video = next;
@@ -66,8 +76,6 @@ for (let round = 0; round < rounds; round++) {
 log("ticks by sixteen lines", histogram.map((count) => count ?? 0).join(" "));
 slow.slice(-5).forEach((text) => log(text));
 const rate = playTicks / playFrames;
-// Long ticks on PAL are known and accepted: two computers of the strongest rival lose about one frame in four
-// seconds of play. To draw less or to plan less often costs more: bodies trail behind, or the rivals get weaker.
-const slowRun = peek(ZP.videoStandard) ? lost > 25 : !(rate >= 0.80);
-log((slowRun ? "FAIL " : "ok ") + `lost frames ${lost} (PAL limit 25), ${rate.toFixed(3)} ticks per video frame (NTSC limit 0.80), ` +
+const slowRun = peek(ZP.videoStandard) ? lost > 4 : !(rate >= 0.81);
+log((slowRun ? "FAIL " : "ok ") + `lost frames ${lost} (PAL limit 4), ${rate.toFixed(3)} ticks per video frame (NTSC limit 0.81), ` +
     `slowest tick ${worst} of ${peek(ZP.videoStandard) ? 312 : 263} lines`);
