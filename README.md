@@ -16,7 +16,7 @@ Videos with sound: [Original 2K](media/original-2k.mp4) (its border flashes quic
 |---|---:|---|---|
 | [Original 2K](original-2k), 1991 | 2,048 bytes | Two players take turns as hunter and hunted across five stages. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-original-2k.prg) |
 | [New 2K](new-2k), 2026 | 2,042 bytes | One or two players, three layouts with walls, and gold to collect. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-2k.prg) |
-| [New extended](new-extended), 2026 | 31,025 bytes | A climb against eight computer rivals, or ten rounds for two players. Forty arenas, sprints, growing tails, a ghost, eight songs and two halls of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) · [D64](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.d64) |
+| [New extended](new-extended), 2026 | 31,067 bytes | A climb against eight computer rivals, or ten rounds for two players. Forty arenas, sprints, growing tails, a ghost, eight songs and two halls of fame saved to disk. | [PRG](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.prg) · [D64](https://github.com/chrisgleissner/on-the-run/releases/latest/download/ontherun-new-extended.d64) |
 
 All three run on a plain C64. None needs a memory expansion.
 
@@ -86,7 +86,7 @@ Each stage gives both players a 30-second turn as CHASER. The RUNNER uses port 1
 | Hall of fame | 8 places for one player and 8 for two, saved to disk |
 | Music | 8 songs, about 17 minutes before the first repeats |
 | Sound effects | on the lead voice, or on a second SID of their own |
-| Size | 31,025 bytes packed, for 64 KiB of memory without expansion |
+| Size | 31,067 bytes packed, for 64 KiB of memory without expansion |
 | Video standards | PAL and NTSC, both at 50 game steps per second |
 
 All forty arenas in the order of play. The first game starts at the first one, and every further game against the computer goes on where the last one stopped. Each calls for its own play: long walls to circle, a river with few bridges, rooms with two doors, or open ground where only breath counts.
@@ -104,14 +104,16 @@ All forty arenas in the order of play. The first game starts at the first one, a
 | COBRA | 13–14 | Breathless speed |
 | HYDRA | from 15 | Master of all |
 
-How far does one get? The simulator below played 160 games from round 1, half of them on PAL and half on NTSC:
+The rivals get stronger step by step. In simulated matches an average player wins about 85 of 100 turns against WORMY, 45 against VIPER and 20 against HYDRA.
+
+How far does one get? The simulator described below played 160 games from round 1, starting in all forty arenas, half of them on PAL and half on NTSC:
 
 | Simulated player | Median last round | Best round | Mean score | Mean length |
 |---|---:|---:|---:|---:|
-| Beginner | 3 | 5 | 680 | 1:58 |
-| Average | 6 | 9 | 3,140 | 3:22 |
-| Good | 8 | 13 | 6,700 | 4:43 |
-| Expert | 13 | 16 | 14,340 | 6:29 |
+| Beginner | 3 | 6 | 920 | 2:09 |
+| Average | 6.5 | 10 | 3,860 | 3:24 |
+| Good | 9 | 14 | 9,620 | 5:00 |
+| Expert | 13 | 16 | 20,310 | 6:49 |
 
 ## Playing the new versions
 
@@ -191,7 +193,7 @@ node tools/bridge.mjs --both --disk '{"files":[]}' tests/career.js
 | [`sid.js`](tests/sid.js) | Stable SID master volume and hum gates through effects, with smooth distance fades in both new versions. |
 | [`sound.py`](tests/sound.py) | PAL WAV checks for distance levels, gold and TAG peak margins, and the coin-ending thump on either SID model. |
 
-[`tests/sim`](tests/sim) runs the packed game on a small 6502 simulator, several hundred matches in minutes. `play.c` plays New extended with simulated people from beginner to expert and prints every turn; the clock and pace tables in [`rounds.asm`](new-extended/rounds.asm) come from its results. `trails.c` compares the field with the trails at every tick. `pace.c` counts the lost frames of two computers in every arena, and `rates.py` prints how often a simulated person wins against each rival:
+[`tests/sim`](tests/sim) runs the packed game on a small 6502 simulator, several hundred matches in minutes. `play.c` plays New extended with simulated people from beginner to expert and prints every turn; the clock and pace tables in [`rounds.asm`](new-extended/rounds.asm) come from its results. `trails.c` compares the field with the trails at every tick. `pace.c` counts the lost frames of two computers in every arena, and `rates.py` prints how often a simulated person wins against each rival, and `arenas.py` how the arenas differ when everything else is equal:
 
 ```
 gcc -O3 -o build/play tests/sim/play.c -lm

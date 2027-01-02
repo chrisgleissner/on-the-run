@@ -829,6 +829,7 @@ function extendedRules() {
             if (score(0) !== want || Number(shown().replace("+", "")) !== want) paid.push([round, slot, score(0), shown()].join("/"));
         }
         poke(LABELS.round, 1);
+        set("serpentLength", 12);
         ok("gold and stars pay by the round", !paid.length, paid.join(" "));
         set("goldPositionX", 144);  // The new piece must not lie in the way.
         set("goldPositionY", 84);

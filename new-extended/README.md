@@ -41,10 +41,10 @@ survive rises from 10 to 16 seconds, and the rival moves in more and more of the
 
 | Player | Median round | Mean score |
 |---|---|---|
-| Beginner | 3 | 680 |
-| Average | 6 | 3,140 |
-| Good | 8 | 6,700 |
-| Expert | 13 | 14,340 |
+| Beginner | 3 | 920 |
+| Average | 6.5 | 3,860 |
+| Good | 9 | 9,620 |
+| Expert | 13 | 20,310 |
 
 There are forty arenas in fourteen styles of wall and floor. The first climb starts at the first, and
 every later climb goes on where the last one stopped, until the computer is switched off. Two players start at a random one.
